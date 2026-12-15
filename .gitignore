@@ -6,3 +6,9 @@ out/
 !.env.example
 .DS_Store
 .netlify/
+/coverage
+/build
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts

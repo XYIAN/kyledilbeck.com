@@ -1,9 +1,33 @@
 # kyledilbeck.com
 
-Source for Kyle Dilbeck's personal site, being rebuilt as code (Next.js static export) to replace the
+Source for Kyle Dilbeck's personal site: Next.js (App Router) exported as static files, replacing the
 current WordPress site.
 
-Status: scaffold only. The live site is still WordPress and is not deployed from this repo.
+Status: scaffold. The live site at kyledilbeck.com is still WordPress and is **not** deployed from this
+repo. No custom domain or DNS record points at a build of this repo.
+
+## Develop
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm run lint
+npm run typecheck
+npm run build      # writes the static site to out/
+npm test           # checks the export in out/ (run after build)
+```
+
+Node 22 or newer (`.nvmrc`).
+
+## Layout
+
+- `src/content/site.ts`: all wording (summary, roles, skills, projects). Edit content here.
+- `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
+- `src/components/`: header, footer, section and experience list.
+- `tests/export.test.mjs`: asserts the routes exist and that no age, phone number or unapproved role
+  wording is published.
+- `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
+- `netlify.toml`: build settings and security headers. Draft deploys send `X-Robots-Tag: noindex`.
 
 ## Branches
 
@@ -12,9 +36,7 @@ Status: scaffold only. The live site is still WordPress and is not deployed from
 
 ## Smoke test
 
-`scripts/smoke.sh` runs read-only HTTP checks against a deployed site.
-
 ```bash
-scripts/smoke.sh                                   # live WordPress site
-BASE=https://example.netlify.app MODE=static scripts/smoke.sh   # a build of this repo
+scripts/smoke.sh                                                    # live WordPress site
+PREVIEW=1 MODE=static BASE=https://<draft>.netlify.app scripts/smoke.sh   # a draft deploy of this repo
 ```
