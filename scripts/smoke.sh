@@ -55,7 +55,9 @@ curl -sS -m 30 -A "$UA" "$BASE/" -o "$TMP/home.html"
 size=$(wc -c < "$TMP/home.html" | tr -d ' ')
 if [ "$size" -gt 20000 ]; then ok "home has a body"; else bad "home body too small ($size bytes)"; fi
 expect_text "title names Kyle Dilbeck" "$TMP/home.html" '<title>[^<]*Kyle Dilbeck'
-for s in 'about me' 'my skills' 'experience' 'what i do'; do
+sections="about me|my skills|experience"; [ "$MODE" = "wp" ] && sections="$sections|what i do"
+IFS='|' read -r -a secs <<< "$sections"
+for s in "${secs[@]}"; do
   expect_text "section present: $s" "$TMP/home.html" "$s"
 done
 if grep -qE '<b>(Fatal error|Warning|Notice|Parse error|Deprecated)</b>:|There has been a critical error|Error establishing a database connection' "$TMP/home.html"; then
@@ -75,7 +77,8 @@ done
 info "resume PDFs linked from home: $n (target after cleanup: 1)"
 
 # --- 5. Assets the layout depends on --------------------------------------------------------------
-assets="$(grep -oE "(src|href)=\"https?://$HOST/[^\"]+\.(css|js|php)\?[^\"]*\"" "$TMP/home.html" | sed -E 's/^(src|href)="//;s/"$//;s/&#038;/\&/g;s/&amp;/\&/g' | sort -u)"
+# Absolute same-origin or root-relative CSS/JS (and Pagelayer's .php asset bundlers), with or without a query.
+assets="$(grep -oE "(src|href)=\"(https?://$HOST)?/[^\"/][^\"]*\.(css|js|php)(\?[^\"]*)?\"" "$TMP/home.html" | sed -E 's/^(src|href)="//;s/"$//;s/&#038;/\&/g;s/&amp;/\&/g' | sed -E "s#^/#$BASE/#" | sort -u)"
 an=0; abad=0
 for u in $assets; do
   an=$((an+1)); c="$(code "$u")"
@@ -118,7 +121,7 @@ for h in strict-transport-security content-security-policy x-content-type-option
 done
 
 # --- 8. Known content problems (informational; these should flip after phase 3) ---------------------------
-txt="$(sed -E 's/<(script|style)[^>]*>.*<\/(script|style)>//g;s/<[^>]+>/ /g' "$TMP/home.html")"
+txt="$(perl -0pe 's/<(script|style)\b.*?<\/\1>/ /gs; s/<[^>]+>/ /g' "$TMP/home.html")"
 info "content: mentions CPT -> $(echo "$txt" | grep -ciE 'CPT Group')"
 info "content: 'Age:' shown -> $(echo "$txt" | grep -ciE 'Age *:')"
 info "content: phone-number-shaped strings -> $(echo "$txt" | grep -oE '\(?[0-9]{3}\)?[ .-][0-9]{3}[ .-][0-9]{4}' | sort -u | wc -l | tr -d ' ')"
