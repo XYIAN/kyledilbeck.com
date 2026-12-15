@@ -14,7 +14,7 @@ test("every route is exported as its own HTML file", () => {
 
 test("home page is prerendered with the main sections", () => {
   const home = text(read("index.html"));
-  for (const s of ["Kyle Dilbeck", "About me", "Experience", "My skills", "CPT Group"]) {
+  for (const s of ["Kyle Dilbeck", "About me", "Experience", "My skills", "CPT Group", "Yamaha Motor", "Testimonials"]) {
     assert.ok(home.includes(s), `home page lacks "${s}"`);
   }
 });
@@ -33,4 +33,12 @@ test("unapproved role wording is not published", () => {
   const home = read("index.html");
   assert.match(home, /data-pending="true"/);
   assert.doesNotMatch(text(home), /five-person|per-site repositories|seven screens/i);
+});
+
+// The old page listed TypeScript and Java twice with different self-ratings.
+test("skills are listed once and without percentage ratings", () => {
+  const home = text(read("index.html"));
+  const skills = home.slice(home.indexOf("Tools I use"), home.indexOf("Education"));
+  assert.doesNotMatch(skills, /\d+\s*%/);
+  assert.equal(skills.split("TypeScript").length - 1, 1, "TypeScript appears more than once");
 });

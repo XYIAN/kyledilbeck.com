@@ -1,24 +1,43 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: `Get in touch with ${site.name}.`,
+};
 
 export default function Contact() {
   return (
-    <section className="py-14">
-      <h1 className="text-3xl font-semibold tracking-tight">Contact</h1>
-      <p className="mt-6 max-w-2xl">
-        The quickest way to reach me is email: <a href={`mailto:${site.email}`}>{site.email}</a>.
+    <section className="py-20">
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Get in touch</p>
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Contact</h1>
+      <p className="mt-6 max-w-2xl text-lg">
+        Whether you have a new project, a job opportunity or an idea you are ready to build, I would like to hear
+        about it. Interviews, tech talks and questions are all welcome.
       </p>
-      <ul className="mt-6 space-y-2">
+      <dl className="mt-10 grid max-w-2xl gap-6 sm:grid-cols-2">
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <dt className="text-sm text-muted">Email</dt>
+          <dd className="mt-1 font-semibold">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </dd>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <dt className="text-sm text-muted">Location</dt>
+          <dd className="mt-1 font-semibold">{site.location}</dd>
+        </div>
         {site.links.map((l) => (
-          <li key={l.href}>
-            <a href={l.href} rel="me noopener">
-              {l.label}
-            </a>
-          </li>
+          <div key={l.href} className="rounded-xl border border-line bg-surface p-5">
+            <dt className="text-sm text-muted">{l.label}</dt>
+            <dd className="mt-1 font-semibold">
+              <a href={l.href} rel="me noopener">
+                {l.href.replace("https://", "").replace("www.", "")}
+              </a>
+            </dd>
+          </div>
         ))}
-      </ul>
+      </dl>
+      <p className="mt-8 max-w-2xl text-muted">{site.availability}</p>
     </section>
   );
 }
