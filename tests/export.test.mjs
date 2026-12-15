@@ -1,6 +1,6 @@
 // Checks the static export in `out/`. Run `npm run build` first.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8");
@@ -41,4 +41,25 @@ test("skills are listed once and without percentage ratings", () => {
   const skills = home.slice(home.indexOf("Tools I use"), home.indexOf("Education"));
   assert.doesNotMatch(skills, /\d+\s*%/);
   assert.equal(skills.split("TypeScript").length - 1, 1, "TypeScript appears more than once");
+});
+
+// Kyle's Calendly booking, carried over from the WordPress site.
+test("Book a Call links to Calendly on every page, and Calendly loads only on click", () => {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
+    const html = read(p);
+    assert.match(html, /<a[^>]+href="https:\/\/calendly\.com\/xyian"[^>]*data-booking="calendly"[^>]*>Book a Call<\/a>/, `${p} lacks the booking link`);
+    assert.doesNotMatch(html, /assets\.calendly\.com/, `${p} loads Calendly before any click`);
+  }
+  assert.match(text(read("contact/index.html")), /calendly\.com\/xyian/);
+});
+
+test("the portrait is on the home page and shipped images carry no metadata", () => {
+  assert.match(read("index.html"), /<img[^>]+alt="Portrait of Kyle Dilbeck"/);
+  const dir = new URL("../out/images/", import.meta.url);
+  const files = readdirSync(dir);
+  assert.ok(files.length > 0, "no images exported");
+  for (const f of files) {
+    const bytes = readFileSync(new URL(f, dir)).toString("latin1");
+    assert.doesNotMatch(bytes, /Exif|GPS|xmpmeta|photoshop/i, `${f} still carries metadata`);
+  }
 });

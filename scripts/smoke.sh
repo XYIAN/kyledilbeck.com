@@ -66,6 +66,12 @@ else ok "no PHP/WordPress error text"; fi
 
 # --- 4. Pages and documents linked from home -----------------------------------------------------
 for p in /contact/ /portfolio/; do expect_code "page $p" "$BASE$p" 200; done
+# Calendly booking: the "Book a Call" badge on the home page and a booking widget or link on Contact.
+expect_text "Calendly booking link on home" "$TMP/home.html" 'calendly\.com/xyian'
+expect_text "Book a Call label on home" "$TMP/home.html" 'Book a Call'
+curl -sS -m 30 -A "$UA" "$BASE/contact/" -o "$TMP/contact.html"
+expect_text "Calendly booking on contact page" "$TMP/contact.html" 'calendly\.com/xyian'
+if [ "$MODE" = "wp" ]; then expect_text "Calendly badge script on home" "$TMP/home.html" 'initBadgeWidget'; fi
 pdfs="$(grep -oE "href=\"[^\"]+\.pdf\"" "$TMP/home.html" | sed 's/^href="//;s/"$//' | sort -u)"
 n=0
 for u in $pdfs; do
