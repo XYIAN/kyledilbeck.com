@@ -16,6 +16,9 @@ export const site = {
     "The thread through all of it is modernization. I take software that has become slow to change (an ExtJS dealer system, a legacy PHP site, a single repository with a branch per customer) and move it onto a stack and a workflow a team can keep shipping on.",
   ],
   email: "Jobs@kyledilbeck.com",
+  // Calendly page behind every "Book a Call" control, as on the WordPress site.
+  bookingUrl: "https://calendly.com/xyian",
+  photo: { src: "/images/kyle-dilbeck-720.webp", small: "/images/kyle-dilbeck-360.webp", width: 720, height: 991, alt: "Portrait of Kyle Dilbeck" },
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kxdilbeck" },
     { label: "GitHub", href: "https://github.com/XYIAN" },

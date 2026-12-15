@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BookCall } from "@/components/BookCall";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,20 @@ export default function Contact() {
         Whether you have a new project, a job opportunity or an idea you are ready to build, I would like to hear
         about it. Interviews, tech talks and questions are all welcome.
       </p>
-      <dl className="mt-10 grid max-w-2xl gap-6 sm:grid-cols-2">
+      <div className="mt-8 max-w-2xl rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-semibold">Book a call</h2>
+        <p className="mt-1 text-sm text-muted">
+          Pick a time that suits you on my calendar at{" "}
+          <a href={site.bookingUrl} rel="noopener">
+            {site.bookingUrl.replace("https://", "")}
+          </a>
+          . No back-and-forth emails.
+        </p>
+        <p className="mt-4">
+          <BookCall />
+        </p>
+      </div>
+      <dl className="mt-8 grid max-w-2xl gap-6 sm:grid-cols-2">
         <div className="rounded-xl border border-line bg-surface p-5">
           <dt className="text-sm text-muted">Email</dt>
           <dd className="mt-1 font-semibold">

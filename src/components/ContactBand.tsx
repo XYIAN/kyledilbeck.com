@@ -1,3 +1,4 @@
+import { BookCall } from "@/components/BookCall";
 import { site } from "@/content/site";
 
 export function ContactBand() {
@@ -8,7 +9,8 @@ export function ContactBand() {
       </h2>
       <p className="mt-2 max-w-2xl text-muted">{site.availability}</p>
       <p className="mt-6 flex flex-wrap gap-3">
-        <a className="btn btn-primary" href={`mailto:${site.email}`}>
+        <BookCall />
+        <a className="btn" href={`mailto:${site.email}`}>
           Email me
         </a>
         {site.links.map((l) => (

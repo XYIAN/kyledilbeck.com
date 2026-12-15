@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
 import { Experience } from "@/components/Experience";
 import { Section } from "@/components/Section";
@@ -8,26 +10,38 @@ import { education, services, site, skills } from "@/content/site";
 export default function Home() {
   return (
     <>
-      <section className="py-20 sm:py-28">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-          {site.title} · {site.location}
-        </p>
-        <h1 className="mt-4 text-5xl font-semibold tracking-tight sm:text-7xl">{site.name}</h1>
-        <p className="mt-6 max-w-3xl text-2xl leading-snug text-muted sm:text-3xl">{site.tagline}</p>
-        <p className="mt-6 max-w-2xl text-lg">{site.summary}</p>
-        <p className="mt-8 flex flex-wrap gap-3">
-          <Link className="btn btn-primary" href="/contact/">
-            Get in touch
-          </Link>
-          <Link className="btn" href="/#experience">
-            See my experience
-          </Link>
-          {site.resumeReady ? (
-            <a className="btn" href={site.resumeUrl}>
-              Resume (PDF)
-            </a>
-          ) : null}
-        </p>
+      <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1fr_18rem]">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            {site.title} · {site.location}
+          </p>
+          <h1 className="mt-4 text-5xl font-semibold tracking-tight sm:text-7xl">{site.name}</h1>
+          <p className="mt-6 max-w-3xl text-2xl leading-snug text-muted sm:text-3xl">{site.tagline}</p>
+          <p className="mt-6 max-w-2xl text-lg">{site.summary}</p>
+          <p className="mt-8 flex flex-wrap gap-3">
+            <BookCall />
+            <Link className="btn" href="/contact/">
+              Get in touch
+            </Link>
+            <Link className="btn" href="/#experience">
+              See my experience
+            </Link>
+            {site.resumeReady ? (
+              <a className="btn" href={site.resumeUrl}>
+                Resume (PDF)
+              </a>
+            ) : null}
+          </p>
+        </div>
+        <Image
+          src={site.photo.src}
+          alt={site.photo.alt}
+          width={site.photo.width}
+          height={site.photo.height}
+          sizes="(min-width: 768px) 18rem, 14rem"
+          priority
+          className="mx-auto w-56 rounded-2xl border border-line md:w-full"
+        />
       </section>
 
       <Section id="services" eyebrow="What I do" title="Software that ships and keeps shipping">
