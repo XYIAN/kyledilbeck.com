@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
 import { Experience } from "@/components/Experience";
+import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { education, services, site, skills } from "@/content/site";
@@ -10,6 +11,7 @@ import { education, services, site, skills } from "@/content/site";
 export default function Home() {
   return (
     <>
+      <PersonJsonLd />
       <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1fr_18rem]">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">

@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 export const metadata: Metadata = {
   title: "Contact",
   description: `Get in touch with ${site.name}.`,
+  alternates: { canonical: "/contact/" },
 };
 
 export default function Contact() {

@@ -6,6 +6,7 @@ import { projects, site } from "@/content/site";
 export const metadata: Metadata = {
   title: "Portfolio",
   description: `Selected public work by ${site.name}.`,
+  alternates: { canonical: "/portfolio/" },
 };
 
 export default function Portfolio() {

@@ -43,12 +43,14 @@ fi
 expect_code "unknown path is a 404" "$BASE/smoke-test-no-such-page-$$/" 404
 
 # --- 2. TLS ----------------------------------------------------------------------------------
+if [ "${BASE%%://*}" = "http" ]; then info "TLS skipped: $BASE is plain http (local build)"; else
 end="$(echo | openssl s_client -servername "$HOST" -connect "$HOST:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)"
 if [ -n "$end" ]; then
   if echo | openssl s_client -servername "$HOST" -connect "$HOST:443" 2>/dev/null | openssl x509 -noout -checkend $((14*86400)) >/dev/null; then
     ok "TLS cert valid for 14+ days"
   else bad "TLS cert expires within 14 days ($end)"; fi
 else bad "TLS cert unreadable"; fi
+fi
 
 # --- 3. Home page content ----------------------------------------------------------------------
 curl -sS -m 30 -A "$UA" "$BASE/" -o "$TMP/home.html"
@@ -65,7 +67,7 @@ if grep -qE '<b>(Fatal error|Warning|Notice|Parse error|Deprecated)</b>:|There h
 else ok "no PHP/WordPress error text"; fi
 
 # --- 4. Pages and documents linked from home -----------------------------------------------------
-for p in /contact/ /portfolio/; do expect_code "page $p" "$BASE$p" 200; done
+for p in /contact/ /portfolio/ /booking/ /meeting-confirmation/; do expect_code "page $p" "$BASE$p" 200; done
 # Calendly booking: the "Book a Call" badge on the home page and a booking widget or link on Contact.
 expect_text "Calendly booking link on home" "$TMP/home.html" 'calendly\.com/xyian'
 expect_text "Book a Call label on home" "$TMP/home.html" 'Book a Call'
