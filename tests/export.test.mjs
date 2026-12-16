@@ -93,11 +93,31 @@ test("robots, sitemap and canonical links agree with the exported pages", () => 
   assert.match(read("robots.txt"), /Sitemap: https:\/\/kyledilbeck\.com\/sitemap\.xml/);
   const locs = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/"]);
+  // Each page's own link-preview data: og:url, og:title and Twitter title name that page, not the
+  // home page; indexable pages have a canonical link, noindex pages and the 404 page have none.
+  const expected = {
+    "index.html": { url: "https://kyledilbeck.com/", title: "Kyle Dilbeck | Senior Software Engineer", canonical: true },
+    "portfolio/index.html": { url: "https://kyledilbeck.com/portfolio/", title: "Portfolio | Kyle Dilbeck", canonical: true },
+    "contact/index.html": { url: "https://kyledilbeck.com/contact/", title: "Contact | Kyle Dilbeck", canonical: true },
+    "booking/index.html": { url: "https://kyledilbeck.com/booking/", title: "Booking | Kyle Dilbeck", canonical: true },
+    "meeting-confirmation/index.html": { url: "https://kyledilbeck.com/meeting-confirmation/", title: "Meeting confirmation | Kyle Dilbeck", canonical: false },
+  };
+  const tag = (html, re) => html.match(re)?.[1];
   for (const p of pages) {
-    const path = p === "index.html" ? "/" : `/${p.replace("index.html", "")}`;
-    assert.match(read(p), new RegExp(`<link rel="canonical" href="https://kyledilbeck\\.com${path.replace(/\//g, "\\/")}"`), `${p} canonical`);
-    assert.match(read(p), /<meta property="og:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} og:image`);
+    const html = read(p);
+    const want = expected[p];
+    assert.equal(tag(html, /<meta property="og:url" content="([^"]+)"/), want.url, `${p} og:url`);
+    assert.equal(tag(html, /<meta property="og:title" content="([^"]+)"/), want.title, `${p} og:title`);
+    assert.equal(tag(html, /<meta name="twitter:title" content="([^"]+)"/), want.title, `${p} twitter:title`);
+    assert.equal(tag(html, /<title>([^<]+)<\/title>/), want.title, `${p} <title>`);
+    assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), want.canonical ? want.url : undefined, `${p} canonical`);
+    assert.match(html, /<meta property="og:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} og:image`);
+    assert.equal((html.match(/<meta property="og:image"/g) ?? []).length, 1, `${p} has one og:image`);
+    assert.match(html, /<meta name="twitter:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} twitter:image`);
   }
+  const notFound = read("404.html");
+  assert.doesNotMatch(notFound, /<link rel="canonical"/, "404 canonical");
+  assert.doesNotMatch(notFound, /<meta property="og:url"/, "404 og:url");
   const png = readFileSync(new URL("../out/opengraph-image.png", import.meta.url));
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);

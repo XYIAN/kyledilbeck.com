@@ -13,11 +13,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | ${site.title}`, template: `%s | ${site.name}` },
   description: site.summary,
-  alternates: { canonical: "/" },
+  // No canonical or og:url here: those are per page (src/lib/metadata.ts); the 404 page has none.
   openGraph: {
     title: `${site.name} | ${site.title}`,
     description: site.summary,
-    url: "/",
     siteName: site.name,
     locale: "en_US",
     type: "website",

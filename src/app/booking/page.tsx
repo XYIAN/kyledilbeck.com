@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { CalendlyInline } from "@/components/CalendlyInline";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
 // Wording follows the WordPress Booking page (kyledilbeck.com/booking/).
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/booking/",
   title: "Booking",
   description: `Schedule a meeting with ${site.name}. Select a meeting type to see availability and request a time up to 3 months in advance.`,
-  alternates: { canonical: "/booking/" },
-};
+});
 
 export default function Booking() {
   return (
