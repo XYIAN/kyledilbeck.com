@@ -69,5 +69,5 @@ export async function showInline(parent: HTMLElement): Promise<void> {
   await loadCalendly();
   if (!window.Calendly?.initInlineWidget) throw new Error("Calendly unavailable");
   parent.replaceChildren();
-  window.Calendly.initInlineWidget({ url: site.booking.popupUrl, parentElement: parent });
+  window.Calendly.initInlineWidget({ url: site.booking.inlineUrl, parentElement: parent });
 }

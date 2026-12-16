@@ -42,7 +42,8 @@ export function CalendlyInline() {
     <div
       ref={box}
       data-booking-inline="calendly"
-      className="mt-8 min-h-[700px] overflow-hidden rounded-xl border border-line bg-surface"
+      // Calendly sizes its frame to 100% of this box, so the box needs a fixed height (700px, as on WordPress).
+      className="mt-8 h-[700px] min-w-[320px] overflow-hidden rounded-xl border border-line bg-surface"
     >
       <p className="p-5 text-muted">
         {failed ? "The scheduler could not load here. " : "Loading the scheduler… "}
