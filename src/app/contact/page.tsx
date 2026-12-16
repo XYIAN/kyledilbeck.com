@@ -20,8 +20,8 @@ export default function Contact() {
         <h2 className="font-semibold">Book a call</h2>
         <p className="mt-1 text-sm text-muted">
           Pick a time that suits you on my calendar at{" "}
-          <a href={site.bookingUrl} rel="noopener">
-            {site.bookingUrl.replace("https://", "")}
+          <a href={site.booking.url} rel="noopener">
+            {site.booking.url.replace("https://", "")}
           </a>
           . No back-and-forth emails.
         </p>

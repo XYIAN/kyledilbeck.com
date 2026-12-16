@@ -44,7 +44,7 @@ test("skills are listed once and without percentage ratings", () => {
 });
 
 // Kyle's Calendly booking, carried over from the WordPress site.
-test("Book a Call links to Calendly on every page, and Calendly loads only on click", () => {
+test("Book a Call links to Calendly on every page, and the HTML does not load Calendly", () => {
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
     const html = read(p);
     assert.match(html, /<a[^>]+href="https:\/\/calendly\.com\/xyian"[^>]*data-booking="calendly"[^>]*>Book a Call<\/a>/, `${p} lacks the booking link`);
@@ -61,5 +61,17 @@ test("the portrait is on the home page and shipped images carry no metadata", ()
   for (const f of files) {
     const bytes = readFileSync(new URL(f, dir)).toString("latin1");
     assert.doesNotMatch(bytes, /Exif|GPS|xmpmeta|photoshop/i, `${f} still carries metadata`);
+  }
+});
+
+// The WordPress badge (Calendly.initBadgeWidget) is kept, with its colours, and loads after the page.
+test("Calendly's badge is set up in the client bundle, not in the HTML", () => {
+  const dir = new URL("../out/_next/static/chunks/", import.meta.url);
+  const js = readdirSync(dir).filter((f) => f.endsWith(".js")).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
+  assert.match(js, /initBadgeWidget/);
+  assert.match(js, /#ffc576/);
+  assert.match(js, /requestIdleCallback/);
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
+    assert.doesNotMatch(read(p), /widget\.js/, `${p} loads Calendly's script up front`);
   }
 });

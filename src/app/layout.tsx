@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { BookCall } from "@/components/BookCall";
+import { CalendlyBadge } from "@/components/CalendlyBadge";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <BookCall floating />
+        <CalendlyBadge />
       </body>
     </html>
   );
