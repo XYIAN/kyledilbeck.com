@@ -1,5 +1,5 @@
-// Single source of truth for the site's wording. The resume and LinkedIn drafts are meant to
-// agree with this file. Role text is condensed from Kyle's own published site and resume;
+// Single source of truth for the site's wording. The resume (XYIAN/Resume) and LinkedIn drafts are
+// meant to agree with this file. Role text is condensed from Kyle's own published site and resume;
 // entries marked `pending` render a neutral placeholder until Kyle approves the wording.
 
 export const site = {
@@ -23,9 +23,9 @@ export const site = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kxdilbeck" },
     { label: "GitHub", href: "https://github.com/XYIAN" },
   ],
-  // Published by the XYIAN/Resume repo once its first release exists.
+  // Published by the XYIAN/Resume repo (first release v2026.12); "latest" always serves the newest PDF.
   resumeUrl: "https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf",
-  resumeReady: false,
+  resumeReady: true,
 } as const;
 
 export const services: readonly { name: string; blurb: string }[] = [
@@ -52,11 +52,17 @@ export type Role = {
 export const roles: readonly Role[] = [
   {
     company: "CPT Group",
-    title: "Sr. Software Developer",
-    start: "Jun 2025",
+    title: "Sr. Software Engineer",
+    start: "Jul 2025",
     end: "Present",
-    pending: true,
-    bullets: [],
+    // The five sentences Kyle approved for the resume (XYIAN/Resume v2026.12), word for word.
+    bullets: [
+      "Lead developer of the internal operations platform on a five-person team: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.",
+      "Designed and run the team's AI-agent engineering workflow: parallel coding agents working under written standards, required CI checks, code review and staged promotion from development to production.",
+      "Rebuilt how settlement websites are delivered, replacing a single legacy repository with a branch per site by 100+ clean per-site repositories created from a standard template with build, lint and release automation.",
+      "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens, with device pairing and CI guards that block personal data from shipping.",
+      "Wrote the team's engineering standards and architecture documentation and automated Jira reporting into Slack.",
+    ],
   },
   {
     company: "XYIAN Software",
@@ -148,7 +154,7 @@ export const skills: readonly { group: string; items: readonly string[] }[] = [
 export const education = {
   degree: "BS Computer Science, Software Engineering concentration",
   school: "California State University, Monterey Bay",
-  years: "2018 to 2020",
+  years: "Aug 2018 to May 2021",
   note: "Led the computer science and dance clubs.",
 } as const;
 
