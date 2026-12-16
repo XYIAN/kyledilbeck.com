@@ -7,6 +7,9 @@ import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { education, services, site, skills } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({ path: "/", description: site.summary });
 
 export default function Home() {
   return (
