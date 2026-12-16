@@ -17,7 +17,7 @@ npm run build      # writes the static site to out/
 npm test           # checks the export in out/ (run after build)
 ```
 
-Node 22 or newer (`.nvmrc`).
+Node 26 (`.nvmrc`; Node 24 or newer works).
 
 ## Layout
 
