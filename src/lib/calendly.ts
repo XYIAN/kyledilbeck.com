@@ -10,6 +10,7 @@ declare global {
     Calendly?: {
       initPopupWidget(options: { url: string }): void;
       initBadgeWidget(options: BadgeOptions): void;
+      initInlineWidget?(options: { url: string; parentElement: HTMLElement }): void;
     };
   }
 }
@@ -61,4 +62,12 @@ export function showBadge(): boolean {
     branding: false,
   });
   return true;
+}
+
+/** Puts Calendly's inline scheduler into `parent` (initInlineWidget). */
+export async function showInline(parent: HTMLElement): Promise<void> {
+  await loadCalendly();
+  if (!window.Calendly?.initInlineWidget) throw new Error("Calendly unavailable");
+  parent.replaceChildren();
+  window.Calendly.initInlineWidget({ url: site.booking.popupUrl, parentElement: parent });
 }
