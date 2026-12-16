@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
 import { projects, site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/portfolio/",
   title: "Portfolio",
   description: `Selected public work by ${site.name}.`,
-  alternates: { canonical: "/portfolio/" },
-};
+});
 
 export default function Portfolio() {
   return (

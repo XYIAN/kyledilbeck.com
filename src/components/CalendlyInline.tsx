@@ -9,17 +9,21 @@ import { showInline } from "@/lib/calendly";
  * until the box scrolls near the viewport; until then (and without JavaScript) it shows a link.
  */
 export function CalendlyInline() {
-  const box = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  // Calendly's own node: React renders it empty and never puts children in it.
+  const host = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"waiting" | "ready" | "failed">("waiting");
 
   useEffect(() => {
-    const el = box.current;
+    const el = host.current;
     if (!el) return;
     let done = false;
     const start = () => {
       if (done) return;
       done = true;
-      showInline(el).catch(() => setFailed(true));
+      showInline(el).then(
+        () => setState("ready"),
+        () => setState("failed"),
+      );
     };
     if (!("IntersectionObserver" in window)) {
       start();
@@ -40,18 +44,21 @@ export function CalendlyInline() {
 
   return (
     <div
-      ref={box}
       data-booking-inline="calendly"
-      // Calendly sizes its frame to 100% of this box, so the box needs a fixed height (700px, as on WordPress).
-      className="mt-8 h-[700px] min-w-[320px] overflow-hidden rounded-xl border border-line bg-surface"
+      // Calendly sizes its frame to 100% of its node, so the box needs a fixed height (700px, as on WordPress).
+      className="mt-8 flex h-[700px] min-w-[320px] flex-col overflow-hidden rounded-xl border border-line bg-surface"
     >
-      <p className="p-5 text-muted">
-        {failed ? "The scheduler could not load here. " : "Loading the scheduler… "}
-        <a href={site.booking.url} rel="noopener">
-          Open my calendar on Calendly
-        </a>
-        .
-      </p>
+      {/* The fallback stays outside Calendly's node, so it survives a failure at any step. */}
+      {state === "ready" ? null : (
+        <p className="p-5 text-muted" data-booking-fallback>
+          {state === "failed" ? "The scheduler could not load here. " : "Loading the scheduler… "}
+          <a href={site.booking.url} rel="noopener">
+            Open my calendar on Calendly
+          </a>
+          .
+        </p>
+      )}
+      <div ref={host} data-calendly-host className="min-h-0 flex-1" />
     </div>
   );
 }
