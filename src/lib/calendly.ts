@@ -16,6 +16,14 @@ declare global {
 
 let loading: Promise<void> | null = null;
 
+/** How long a click waits for Calendly's script before opening calendly.com instead. */
+export const CLICK_TIMEOUT_MS = 3000;
+
+/** True when the visitor asked to save data (Save-Data / data saver): load nothing until a click. */
+export function saveData(): boolean {
+  return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+}
+
 /** Fetches Calendly's script and stylesheet once; never during the initial page load. */
 export function loadCalendly(): Promise<void> {
   loading ??= new Promise<void>((resolve, reject) => {
@@ -39,20 +47,34 @@ export function loadCalendly(): Promise<void> {
   return loading;
 }
 
-/** Opens Calendly's popup scheduler, or the Calendly page itself if the script cannot load. */
+/**
+ * Opens Calendly's popup scheduler. If the script fails or takes longer than CLICK_TIMEOUT_MS
+ * (for example a hanging connection to assets.calendly.com), opens the Calendly page instead.
+ */
 export async function openBooking(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Calendly took too long")), CLICK_TIMEOUT_MS);
+  });
   try {
-    await loadCalendly();
+    await Promise.race([loadCalendly(), timeout]);
     if (!window.Calendly) throw new Error("Calendly unavailable");
     window.Calendly.initPopupWidget({ url: site.booking.popupUrl });
   } catch {
     window.location.assign(site.booking.url);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-/** The same badge the WordPress site shows: same text, colours and popup theme. */
-export function showBadge(): boolean {
-  if (!window.Calendly || document.querySelector(".calendly-badge-widget")) return false;
+/**
+ * The same badge the WordPress site shows: same text, colours and popup theme. Calendly inserts it
+ * as the first element of <body>, which would make it the first Tab stop, ahead of the skip link;
+ * it is moved to the end of <body>, where the plain link it replaces was. Calendly's badge is a
+ * role="button" element with tabindex 0 that opens the popup on Enter or Space.
+ */
+export function showBadge(): HTMLElement | null {
+  if (!window.Calendly || document.querySelector(".calendly-badge-widget")) return null;
   window.Calendly.initBadgeWidget({
     url: site.booking.popupUrl,
     text: "Book a Call",
@@ -60,5 +82,7 @@ export function showBadge(): boolean {
     textColor: site.booking.badgeTextColor,
     branding: false,
   });
-  return true;
+  const widget = document.querySelector<HTMLElement>(".calendly-badge-widget");
+  if (widget) document.body.appendChild(widget);
+  return widget?.querySelector<HTMLElement>(".calendly-badge-content") ?? null;
 }
