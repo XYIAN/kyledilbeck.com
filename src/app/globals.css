@@ -64,6 +64,13 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Links inside running text are underlined, not told apart by colour alone (WCAG 1.4.1). */
+p a:not(.btn),
+li > p a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

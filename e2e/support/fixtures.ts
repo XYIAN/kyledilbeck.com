@@ -1,0 +1,57 @@
+import { test as base, expect } from "@playwright/test";
+
+// Stand-in for Calendly's widget.js: records each call in window.__calendly and draws the badge,
+// popup and inline frame as plain elements, so the tests never reach calendly.com.
+const STUB = `
+window.__calendly = window.__calendly || [];
+window.Calendly = {
+  initBadgeWidget(o) {
+    window.__calendly.push(["badge", o]);
+    const w = document.createElement("div");
+    w.className = "calendly-badge-widget";
+    const c = document.createElement("div");
+    c.className = "calendly-badge-content";
+    c.setAttribute("role", "button");
+    c.tabIndex = 0;
+    c.textContent = o.text;
+    c.style.cssText = "position:fixed;bottom:15px;right:20px;padding:12px;background:" + o.color + ";color:" + o.textColor;
+    c.onclick = () => window.Calendly.initPopupWidget({ url: o.url });
+    w.appendChild(c);
+    document.body.appendChild(w);
+  },
+  initPopupWidget(o) {
+    window.__calendly.push(["popup", o]);
+    const d = document.createElement("div");
+    d.className = "calendly-overlay";
+    document.body.appendChild(d);
+  },
+  initInlineWidget(o) {
+    window.__calendly.push(["inline", { url: o.url }]);
+    const f = document.createElement("iframe");
+    f.title = "Calendly scheduler (stub)";
+    o.parentElement.appendChild(f);
+  },
+};`;
+
+export type CalendlyCall = [string, { url: string; color?: string; textColor?: string; text?: string; branding?: boolean }];
+
+export const test = base.extend<{ calendlyRequests: string[] }>({
+  calendlyRequests: async ({ page }, provide) => {
+    const seen: string[] = [];
+    await page.route(/calendly\.com/, async (route) => {
+      const url = route.request().url();
+      seen.push(url);
+      if (url.endsWith("/widget.js")) return route.fulfill({ contentType: "text/javascript", body: STUB });
+      if (url.endsWith("/widget.css")) return route.fulfill({ contentType: "text/css", body: "" });
+      return route.abort();
+    });
+    // Fonts and anything else off the machine are blocked too.
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*calendly\.com)/, (route) => route.abort());
+    await provide(seen);
+  },
+});
+
+export const calendlyCalls = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => (window as unknown as { __calendly?: CalendlyCall[] }).__calendly ?? []);
+
+export { expect };
