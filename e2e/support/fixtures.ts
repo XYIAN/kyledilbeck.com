@@ -2,7 +2,7 @@ import { test as base, expect } from "@playwright/test";
 
 // Stand-in for Calendly's widget.js: records each call in window.__calendly and draws the badge,
 // popup and inline frame as plain elements, so the tests never reach calendly.com.
-const STUB = `
+export const STUB = `
 window.__calendly = window.__calendly || [];
 window.Calendly = {
   initBadgeWidget(o) {
@@ -16,8 +16,10 @@ window.Calendly = {
     c.textContent = o.text;
     c.style.cssText = "position:fixed;bottom:15px;right:20px;padding:12px;background:" + o.color + ";color:" + o.textColor;
     c.onclick = () => window.Calendly.initPopupWidget({ url: o.url });
+    c.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); c.onclick(); } };
     w.appendChild(c);
-    document.body.appendChild(w);
+    // Like the real widget.js: the badge goes in as the first element of <body>.
+    document.body.insertBefore(w, document.body.firstChild);
   },
   initPopupWidget(o) {
     window.__calendly.push(["popup", o]);
