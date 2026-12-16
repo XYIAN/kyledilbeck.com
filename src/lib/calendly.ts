@@ -88,10 +88,12 @@ export function showBadge(): HTMLElement | null {
   return widget?.querySelector<HTMLElement>(".calendly-badge-content") ?? null;
 }
 
-/** Puts Calendly's inline scheduler into `parent` (initInlineWidget). */
+/**
+ * Puts Calendly's inline scheduler into `parent` (initInlineWidget), which appends its spinner and
+ * frame. `parent` must be an element React renders empty, so nothing React owns is touched.
+ */
 export async function showInline(parent: HTMLElement): Promise<void> {
   await loadCalendly();
   if (!window.Calendly?.initInlineWidget) throw new Error("Calendly unavailable");
-  parent.replaceChildren();
   window.Calendly.initInlineWidget({ url: site.booking.inlineUrl, parentElement: parent });
 }
