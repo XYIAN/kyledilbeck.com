@@ -1,16 +1,23 @@
-# Security headers for every response, matching what the WordPress site sends since 2026-12-15
-# (.htaccess "KD hardening" block), plus a Content Security Policy that allows only this site
-# and Calendly. Netlify reads this file; for HostGator the same goes into .htaccess at cutover.
-# The main policy (script hashes per page, no 'unsafe-inline' for scripts) is a <meta> tag that
-# scripts/csp.mjs writes into each page at build time; this header adds what a <meta> policy
-# cannot carry (frame-ancestors). Browsers enforce both.
+# Response headers for the deployed site. This is the only place they are defined: netlify.toml
+# has none, and tests/headers.test.mjs fails if a header is set in two places.
+# Netlify reads this file; for HostGator the same lines go into .htaccess at cutover.
+#
+# Values, chosen on purpose:
+# - HSTS for one year, without includeSubDomains: HostGator serves other kyledilbeck.com
+#   subdomains (cPanel, webmail) that this site does not control. Same as the WordPress site.
+# - X-Frame-Options DENY and frame-ancestors 'none': nothing needs to frame this site.
+# - X-Robots-Tag noindex: the site is under evaluation on netlify.app. Remove at cutover.
+# - Content Security Policy: the main policy (per-page script hashes, no 'unsafe-inline' for
+#   scripts) is a <meta> tag that scripts/csp.mjs writes into each page at build time. This header
+#   adds what a <meta> policy cannot carry (frame-ancestors). Browsers enforce both.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
+  X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), microphone=(), camera=()
-  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable

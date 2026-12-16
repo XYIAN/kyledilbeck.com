@@ -6,10 +6,12 @@ test("pages send the security headers and a hash-based script policy", async ({ 
   for (const path of ["/", "/contact/", "/booking/"]) {
     const res = await page.goto(path);
     const h = res!.headers();
-    expect(h["content-security-policy"], path).toContain("frame-ancestors 'self'");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
     expect(h["strict-transport-security"], path).toBe("max-age=31536000");
     expect(h["x-content-type-options"], path).toBe("nosniff");
-    expect(h["x-frame-options"], path).toBe("SAMEORIGIN");
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["x-robots-tag"], path).toBe("noindex");
+    expect(h["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=()");
     const meta = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
     const scriptSrc = meta!.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src"))!;
     expect(scriptSrc, path).not.toContain("'unsafe-inline'");
