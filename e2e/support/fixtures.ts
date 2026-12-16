@@ -29,6 +29,9 @@ window.Calendly = {
     window.__calendly.push(["inline", { url: o.url }]);
     const f = document.createElement("iframe");
     f.title = "Calendly scheduler (stub)";
+    // Calendly's real frame is 100% of its parent's size.
+    f.width = "100%";
+    f.height = "100%";
     o.parentElement.appendChild(f);
   },
 };`;

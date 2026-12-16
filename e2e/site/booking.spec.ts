@@ -1,6 +1,9 @@
 import { calendlyCalls, expect, test } from "../support/fixtures";
 
 const THEMED = "https://calendly.com/xyian?background_color=020202&text_color=ffc576&primary_color=ffc576";
+// The WordPress Booking page's inline settings.
+const INLINE =
+  "https://calendly.com/xyian?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=1a1a1a&text_color=ffc576&primary_color=f4a132";
 
 test("Calendly's badge replaces the plain link only after the page has loaded", async ({ page, calendlyRequests }) => {
   // The prerendered page ships the plain link in the corner and no Calendly script.
@@ -42,11 +45,14 @@ test("visitors with Save-Data on get the plain link and no Calendly download", a
   expect(calendlyRequests).toEqual([]);
 });
 
-test("the Booking page embeds the themed scheduler", async ({ page, calendlyRequests }) => {
+test("the Booking page embeds the scheduler at full height with the WordPress settings", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
   await page.goto("/booking/");
-  await expect(page.locator("[data-booking-inline] iframe")).toHaveCount(1);
-  expect((await calendlyCalls(page)).find(([kind]) => kind === "inline")?.[1]).toEqual({ url: THEMED });
+  const frame = page.locator("[data-booking-inline] iframe");
+  await expect(frame).toHaveCount(1);
+  expect((await calendlyCalls(page)).find(([kind]) => kind === "inline")?.[1]).toEqual({ url: INLINE });
+  // Regression: the frame was 150px tall when its box had only a minimum height.
+  expect((await frame.boundingBox())!.height).toBeGreaterThanOrEqual(690);
 });
 
 test("without Calendly the Booking page still offers the link", async ({ page }) => {
