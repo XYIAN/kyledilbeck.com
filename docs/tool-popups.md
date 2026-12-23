@@ -9,7 +9,7 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
 2. **Example:** one sentence about real work with the tool, then a short code sample.
 3. **Where I used it:** each job with its title and dates, newest first. Each is a link that closes the
    popup and goes to that job in the Experience section.
-4. **Timeline:** one bar per job on a shared line of years. The bars show how long the *job* lasted, not
+4. **Timeline:** one bar per job, under its dates, on the same line of years for every job. The bars show how long the *job* lasted, not
    daily use of the tool, so the heading is "Jobs where I used it".
 5. **Repositories:** links to Kyle's public repositories that use the tool, once there are any.
 
@@ -72,8 +72,9 @@ All sizes are tokens in `src/styles/base/_tokens.scss`, all colours come from th
 ## Motion
 
 - The sheet slides up on a phone; the box fades and grows slightly on wider screens. Closing is quicker.
+- Pages are built ahead of time, so "Now" on the timeline is the day of the last build.
 - The timeline bars draw in from the left, one after another, once.
-- Only `transform` and `opacity` move, nothing loops, and with `prefers-reduced-motion` the popup simply
+- Only `transform` and `opacity` move (`display` and `overlay` switch at the end of closing), nothing loops, and with `prefers-reduced-motion` the popup simply
   appears, finished.
 
 ## Slices

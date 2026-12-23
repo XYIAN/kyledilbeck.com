@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Span } from "@/lib/timeline";
 
-export type ToolJob = { id: string; title: string; company: string; dates: string };
+export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
 export type ToolEntry = { name: string; jobs: readonly ToolJob[]; example?: { text: string; company: string } };
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 
@@ -10,7 +11,7 @@ export type ToolGroup = { group: string; items: readonly ToolEntry[] };
  * "Tools I use": each tool with content is a button that opens one shared popup. Design and rules:
  * docs/tool-popups.md. The native modal dialog makes the page behind it inert and closes on Escape.
  */
-export function Tools({ groups }: { groups: readonly ToolGroup[] }) {
+export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; firstYear: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -104,10 +105,18 @@ export function Tools({ groups }: { groups: readonly ToolGroup[] }) {
                       <span className="small quiet">
                         {job.title} · {job.dates}
                       </span>
+                      {/* The dates above say the same in words. */}
+                      <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                        <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
+                      </svg>
                     </a>
                   </li>
                 ))}
               </ul>
+              <p className="job-years small quiet" aria-hidden="true">
+                <span>{firstYear}</span>
+                <span>Now</span>
+              </p>
             </div>
           </div>
         ) : null}
