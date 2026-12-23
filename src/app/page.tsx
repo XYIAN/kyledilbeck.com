@@ -16,11 +16,11 @@ export default function Home() {
     <>
       <PersonJsonLd />
       <section className="hero hero-layout">
-        <div className="stack-6">
+        <div className="stack-6 rise">
           <p className="eyebrow">
             {site.title} · {site.location}
           </p>
-          <h1 className="display">{site.name}</h1>
+          <h1 className="display stroke">{site.name}</h1>
           <p className="tagline measure">{site.tagline}</p>
           <p className="lead measure-narrow">{site.summary}</p>
           <p className="row">
@@ -38,21 +38,23 @@ export default function Home() {
             ) : null}
           </p>
         </div>
-        <Image
-          src={site.photo.src}
-          alt={site.photo.alt}
-          width={site.photo.width}
-          height={site.photo.height}
-          sizes="(min-width: 768px) 18rem, 14rem"
-          priority
-          className="portrait"
-        />
+        <div className="portrait-frame">
+          <Image
+            src={site.photo.src}
+            alt={site.photo.alt}
+            width={site.photo.width}
+            height={site.photo.height}
+            sizes="18rem"
+            priority
+            className="portrait"
+          />
+        </div>
       </section>
 
       <Section id="services" eyebrow="What I do" title="Software that ships and keeps shipping">
         <ul className="card-grid sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
-            <li key={s.name} className="card stack-2">
+            <li key={s.name} className="card card-lift reveal stack-2">
               <h3 className="strong">{s.name}</h3>
               <p className="small quiet">{s.blurb}</p>
             </li>

@@ -10,9 +10,9 @@ export const metadata = pageMetadata({
 
 export default function Contact() {
   return (
-    <section className="page-intro stack-6">
+    <section className="page-intro stack-6 rise">
       <p className="eyebrow">Get in touch</p>
-      <h1 className="page-title">Contact</h1>
+      <h1 className="page-title stroke">Contact</h1>
       <p className="lead measure-narrow">
         Whether you have a new project, contract work or an idea you are ready to build, I would like to hear about
         it. Tech talks and questions are welcome too.

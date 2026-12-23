@@ -175,10 +175,11 @@ export const education = {
   note: "Led the computer science and dance clubs.",
 } as const;
 
-export const projects: readonly { name: string; href: string; kind: string; blurb: string }[] = [
-  { name: "Bluon", href: "https://bluon.com", kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
-  { name: "Mumbo Beatz", href: "https://mumbobeatz.com", kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
-  { name: "Juan Ruiz Sourcing", href: "https://juanruiz.work", kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
+// Pictures are the public home pages as captured on 2026-12-23.
+export const projects: readonly { name: string; href: string; kind: string; blurb: string; image?: string }[] = [
+  { name: "Bluon", href: "https://bluon.com", image: "/images/work-bluon.webp", kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
+  { name: "Mumbo Beatz", href: "https://mumbobeatz.com", image: "/images/work-mumbo-beatz.webp", kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
+  { name: "Juan Ruiz Sourcing", href: "https://juanruiz.work", image: "/images/work-juan-ruiz-sourcing.webp", kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
   { name: "Open source", href: "https://github.com/XYIAN", kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
 ];
 

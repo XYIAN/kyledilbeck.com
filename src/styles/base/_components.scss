@@ -36,8 +36,27 @@
     color: var(--header-fg);
   }
 
-  nav a:hover {
-    color: var(--accent-text);
+  nav a {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 calc(var(--space-1) * -1);
+      height: var(--focus-width);
+      background: var(--accent-text);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    &:hover {
+      color: var(--accent-text);
+      text-decoration: none;
+
+      &::after {
+        transform: none;
+      }
+    }
   }
 
   .page-shell {
@@ -237,7 +256,6 @@
 
 .portrait {
   width: 100%;
-  max-width: var(--portrait-width);
   border: var(--border-width) solid var(--surface-border);
   border-radius: var(--radius-panel);
 }
@@ -293,8 +311,17 @@
 // Experience
 .timeline {
   position: relative;
-  border-left: var(--border-width) solid var(--surface-border);
   padding-left: var(--timeline-indent);
+
+  // Gold where you are now, fading into the past.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--timeline-line) / -2);
+    width: var(--timeline-line);
+    background: linear-gradient(var(--primary), var(--surface-border) 60%);
+    transform-origin: top;
+  }
 
   > li {
     position: relative;

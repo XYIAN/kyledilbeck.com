@@ -11,9 +11,9 @@ export const metadata = pageMetadata({
 
 export default function Booking() {
   return (
-    <section className="page-intro stack-6">
+    <section className="page-intro stack-6 rise">
       <p className="eyebrow">Booking</p>
-      <h1 className="page-title">Book a meeting</h1>
+      <h1 className="page-title stroke">Book a meeting</h1>
       <p className="lead measure-narrow">
         Select a meeting type to see my availability and request a time, up to three months in advance.
       </p>

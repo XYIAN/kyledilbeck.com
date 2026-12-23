@@ -1,0 +1,117 @@
+// Every moving part, in one place. Only transform and opacity move, each runs once, and nothing here
+// applies to visitors who ask for reduced motion: they get the finished, still page.
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .card-lift,
+  .card-lift::after,
+  .work-picture img,
+  .site-nav a::after {
+    transition: transform var(--motion-quick) var(--ease-out), opacity var(--motion-quick) var(--ease-out);
+  }
+
+  .btn:hover {
+    transform: translateY(calc(var(--lift-button) * -1));
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .card-lift:hover {
+    transform: translateY(calc(var(--lift-card) * -1));
+  }
+
+  .card-lift:hover .work-picture img {
+    transform: scale(1.04);
+  }
+
+  // Page opening: the words rise in turn, the lamp comes on. Words never start invisible, so a slow
+  // phone still shows them at once.
+  .rise > * {
+    animation: rise var(--motion-slow) var(--ease-out) backwards;
+  }
+
+  @for $i from 2 through 6 {
+    .rise > :nth-child(#{$i}) {
+      animation-delay: calc(var(--motion-step) * #{$i - 1});
+    }
+  }
+
+  .portrait-frame::before {
+    animation: lamp var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  .portrait-frame::after {
+    animation: frame var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  .stroke::after {
+    animation: draw-across var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  // Scroll-driven, no script. Browsers without support show everything in place.
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16rem);
+    }
+
+    .timeline::before {
+      animation: draw-down linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 75%;
+    }
+
+    .timeline-dot {
+      animation: pop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 16rem;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes lamp {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes frame {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes draw-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
