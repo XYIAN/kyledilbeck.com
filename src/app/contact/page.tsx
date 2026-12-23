@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { BookCall } from "@/components/BookCall";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/contact/",
   title: "Contact",
   description: `Get in touch with ${site.name}.`,
-};
+});
 
 export default function Contact() {
   return (

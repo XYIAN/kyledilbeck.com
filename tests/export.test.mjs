@@ -95,3 +95,68 @@ test("Booking embeds the scheduler lazily and Meeting confirmation is not indexe
   assert.match(done, /<meta name="robots" content="noindex, follow"/);
   assert.match(text(done), /Thank you for scheduling a meeting/);
 });
+
+const pages = ["index.html", "portfolio/index.html", "contact/index.html", "booking/index.html", "meeting-confirmation/index.html"];
+
+test("robots, sitemap and canonical links agree with the exported pages", () => {
+  assert.match(read("robots.txt"), /Sitemap: https:\/\/kyledilbeck\.com\/sitemap\.xml/);
+  const locs = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/"]);
+  // Each page's own link-preview data: og:url, og:title and Twitter title name that page, not the
+  // home page; indexable pages have a canonical link, noindex pages and the 404 page have none.
+  const expected = {
+    "index.html": { url: "https://kyledilbeck.com/", title: "Kyle Dilbeck | Senior Software Engineer", canonical: true },
+    "portfolio/index.html": { url: "https://kyledilbeck.com/portfolio/", title: "Portfolio | Kyle Dilbeck", canonical: true },
+    "contact/index.html": { url: "https://kyledilbeck.com/contact/", title: "Contact | Kyle Dilbeck", canonical: true },
+    "booking/index.html": { url: "https://kyledilbeck.com/booking/", title: "Booking | Kyle Dilbeck", canonical: true },
+    "meeting-confirmation/index.html": { url: "https://kyledilbeck.com/meeting-confirmation/", title: "Meeting confirmation | Kyle Dilbeck", canonical: false },
+  };
+  const tag = (html, re) => html.match(re)?.[1];
+  for (const p of pages) {
+    const html = read(p);
+    const want = expected[p];
+    assert.equal(tag(html, /<meta property="og:url" content="([^"]+)"/), want.url, `${p} og:url`);
+    assert.equal(tag(html, /<meta property="og:title" content="([^"]+)"/), want.title, `${p} og:title`);
+    assert.equal(tag(html, /<meta name="twitter:title" content="([^"]+)"/), want.title, `${p} twitter:title`);
+    assert.equal(tag(html, /<title>([^<]+)<\/title>/), want.title, `${p} <title>`);
+    assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), want.canonical ? want.url : undefined, `${p} canonical`);
+    assert.match(html, /<meta property="og:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} og:image`);
+    assert.equal((html.match(/<meta property="og:image"/g) ?? []).length, 1, `${p} has one og:image`);
+    assert.match(html, /<meta name="twitter:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} twitter:image`);
+  }
+  const notFound = read("404.html");
+  assert.doesNotMatch(notFound, /<link rel="canonical"/, "404 canonical");
+  assert.doesNotMatch(notFound, /<meta property="og:url"/, "404 og:url");
+  const png = readFileSync(new URL("../out/opengraph-image.png", import.meta.url));
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+});
+
+test("home page carries schema.org Person data with no phone number", () => {
+  const m = read("index.html").match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(m, "no JSON-LD");
+  const data = JSON.parse(m[1]);
+  assert.equal(data["@type"], "Person");
+  assert.equal(data.name, "Kyle Dilbeck");
+  assert.ok(!("telephone" in data));
+});
+
+test("old WordPress URLs have redirects", () => {
+  const r = read("_redirects");
+  for (const from of ["/wp-content/uploads/2025/02/KyleDilbeck_Resume_2025.pdf", "/wp-content/uploads/2025/02/KyleDilbeck_Resume_Feb2025.pdf", "/sample-page/"]) {
+    assert.ok(r.includes(from), `no redirect for ${from}`);
+  }
+});
+
+// Basic accessibility checks that do not need a browser.
+test("pages have a language, one h1, image alt text and named links", () => {
+  for (const p of [...pages, "404.html"]) {
+    const html = read(p);
+    assert.match(html, /<html lang="en"/, `${p} lang`);
+    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${p} should have exactly one h1`);
+    for (const img of html.match(/<img[^>]*>/g) ?? []) assert.match(img, /\salt="[^"]+"/, `${p} image without alt`);
+    for (const a of html.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) ?? []) {
+      assert.ok(text(a).trim() || /aria-label="[^"]+"/.test(a), `${p} link without a name: ${a.slice(0, 80)}`);
+    }
+  }
+});

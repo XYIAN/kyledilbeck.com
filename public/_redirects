@@ -1,0 +1,9 @@
+# Old WordPress URLs, for Netlify if Kyle picks it at cutover (HostGator would need the same in .htaccess).
+# The two 2025 resume PDFs now point at the current resume release.
+/wp-content/uploads/2025/02/KyleDilbeck_Resume_2025.pdf      https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf  301
+/wp-content/uploads/2025/02/KyleDilbeck_Resume_Feb2025.pdf   https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf  301
+/sample-page/   /   301
+/feed/          /   301
+/comments/feed/ /   301
+/wp-admin/*     /   301
+/wp-login.php   /   301

@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
 // Kept at the WordPress URL because Calendly may send visitors here after they book. Not indexed.
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/meeting-confirmation/",
   title: "Meeting confirmation",
   description: `Thank you for scheduling a meeting with ${site.name}.`,
-  robots: { index: false, follow: true },
-  alternates: { canonical: "/meeting-confirmation/" },
-};
+  index: false,
+});
 
 export default function MeetingConfirmation() {
   return (

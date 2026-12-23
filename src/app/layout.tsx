@@ -13,7 +13,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | ${site.title}`, template: `%s | ${site.name}` },
   description: site.summary,
-  openGraph: { title: `${site.name} | ${site.title}`, description: site.summary, url: site.url, type: "website" },
+  // No canonical or og:url here: those are per page (src/lib/metadata.ts); the 404 page has none.
+  openGraph: {
+    title: `${site.name} | ${site.title}`,
+    description: site.summary,
+    siteName: site.name,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: `${site.name} | ${site.title}`, description: site.summary },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
