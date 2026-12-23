@@ -54,6 +54,67 @@
     animation: draw-across var(--motion-lamp) var(--ease-out) backwards;
   }
 
+  // Popup: the sheet slides up on a phone, the box fades and grows on wider screens. The rules under
+  // .popup are the closed state, so they also set how it leaves, which is quicker. `display` and
+  // `overlay` do not move anything: they keep the popup on screen until it has left. Browsers without
+  // @starting-style show and hide it at once.
+  .popup,
+  .popup::backdrop {
+    transition: transform var(--motion-quick) var(--ease-out), opacity var(--motion-quick) var(--ease-out),
+      display var(--motion-quick) allow-discrete, overlay var(--motion-quick) allow-discrete;
+  }
+
+  .popup {
+    transform: translateY(100%);
+
+    @media (min-width: 48rem) {
+      transform: translateY(var(--space-4)) scale(0.96);
+      opacity: 0;
+    }
+  }
+
+  .popup::backdrop {
+    opacity: 0;
+  }
+
+  .popup[open] {
+    transform: none;
+    opacity: 1;
+    transition-duration: var(--motion-popup);
+
+    &::backdrop {
+      opacity: var(--popup-scrim);
+      transition-duration: var(--motion-popup);
+    }
+  }
+
+  @starting-style {
+    .popup[open] {
+      transform: translateY(100%);
+
+      @media (min-width: 48rem) {
+        transform: translateY(var(--space-4)) scale(0.96);
+        opacity: 0;
+      }
+    }
+
+    .popup[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .job-bar {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: draw-across var(--motion-slow) var(--ease-out) var(--motion-popup) backwards;
+  }
+
+  @for $i from 2 through 8 {
+    .popup-jobs li:nth-child(#{$i}) .job-bar {
+      animation-delay: calc(var(--motion-popup) + var(--motion-step) * #{$i - 1});
+    }
+  }
+
   // Scroll-driven, no script. Browsers without support show everything in place.
   @supports (animation-timeline: view()) {
     .reveal {

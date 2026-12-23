@@ -10,10 +10,13 @@ import { Tools, type ToolGroup } from "@/components/Tools";
 import { education, roles, services, site, skills } from "@/content/site";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
+import { spans } from "@/lib/timeline";
 
 export const metadata = pageMetadata({ path: "/", description: site.summary });
 
 const role = (id: string) => roles.find((r) => r.id === id)!;
+// "Now" is the day the site is built.
+const line = spans(roles, new Date());
 
 // Only what the popups show goes to the browser. Titles and dates come from the jobs themselves.
 const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
@@ -22,7 +25,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     const tool = tools[name];
     return {
       name,
-      jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}` })),
+      jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
       example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
     };
   }),
@@ -93,7 +96,7 @@ export default function Home() {
 
       <Section id="skills" eyebrow="My skills" title="Tools I use">
         <p className="quiet needs-script">Pick a tool to see where I used it.</p>
-        <Tools groups={toolGroups} />
+        <Tools groups={toolGroups} firstYear={line.firstYear} />
       </Section>
 
       <Section id="education" eyebrow="Education" title={education.degree}>

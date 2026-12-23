@@ -344,8 +344,26 @@ html:has(.popup[open]) {
   padding-block: var(--space-2);
 }
 
+// The job on a line of years, the same line for every job.
+.job-line {
+  width: 100%;
+  height: var(--job-line);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-border);
+}
+
+.job-bar {
+  fill: var(--primary);
+}
+
+.job-years {
+  display: flex;
+  justify-content: space-between;
+}
+
 .popup-jobs li + li {
-  border-top: var(--border-width) solid var(--surface-border);
+  margin-top: var(--space-2);
 }
 
 .portrait {

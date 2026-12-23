@@ -65,6 +65,7 @@
   --popup-width: 36rem;
   --popup-height: 85dvh;
   --popup-scrim: 0.6;
+  --job-line: 0.375rem;
 
   // Timeline.
   --timeline-indent: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
@@ -81,6 +82,7 @@
 
   // Motion.
   --motion-quick: 220ms;
+  --motion-popup: 380ms;
   --motion-slow: 800ms;
   --motion-lamp: 1400ms;
   --motion-step: 70ms;

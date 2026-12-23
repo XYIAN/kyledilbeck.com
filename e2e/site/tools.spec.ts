@@ -67,6 +67,47 @@ test("the Close button and a click outside close it, a click inside does not, an
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {
+  await tool(page, "React").click();
+  const bars = await popup(page).locator(".job-bar").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
+  expect(bars).toHaveLength(8);
+  const track = (await popup(page).locator(".job-line").first().boundingBox())!;
+  // Newest first: CPT Group reaches "now", D&D starts at the left end in January 2016.
+  expect(bars[0].right).toBeCloseTo(track.x + track.width, 0);
+  expect(bars[7].left).toBeCloseTo(track.x, 0);
+  expect(bars[7].right).toBeLessThan(bars[2].left);
+  await expect(popup(page).locator(".job-years")).toHaveText("2016Now");
+});
+
+test("the popup only moves transform and opacity, once, and not at all with reduced motion", async ({ page }) => {
+  const moving = () =>
+    page.evaluate(() =>
+      document.getAnimations().flatMap((a) => {
+        const effect = a.effect as KeyframeEffect;
+        if (!effect.target?.closest("dialog")) return [];
+        return [{ props: effect.getKeyframes().flatMap((k) => Object.keys(k)), loops: effect.getTiming().iterations === Infinity }];
+      }),
+    );
+  await tool(page, "React").click();
+  expect(await moving()).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await tool(page, "React").click();
+  const found = await moving();
+  // The eight bars and the popup itself.
+  expect(found.length).toBeGreaterThan(8);
+  const allowed = new Set(["transform", "opacity", "display", "overlay", "offset", "easing", "composite", "computedOffset"]);
+  expect(found.flatMap((f) => f.props).filter((p) => !allowed.has(p))).toEqual([]);
+  expect(found.some((f) => f.loops)).toBe(false);
+  // It arrives, and it leaves.
+  await expect(popup(page)).toHaveCSS("transform", "none");
+  await expect(popup(page)).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toBeHidden();
+  await expect(tool(page, "React")).toBeFocused();
+});
+
 for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]] as const) {
   test(`fits at ${width} px: ${width < 768 ? "a sheet at the bottom" : "a centred box"}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
