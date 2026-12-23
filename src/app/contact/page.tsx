@@ -10,41 +10,41 @@ export const metadata = pageMetadata({
 
 export default function Contact() {
   return (
-    <section className="py-20">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Get in touch</p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Contact</h1>
-      <p className="mt-6 max-w-2xl text-lg">
+    <section className="page-intro stack-6">
+      <p className="eyebrow">Get in touch</p>
+      <h1 className="page-title">Contact</h1>
+      <p className="lead measure-narrow">
         Whether you have a new project, contract work or an idea you are ready to build, I would like to hear about
         it. Tech talks and questions are welcome too.
       </p>
-      <div className="mt-8 max-w-2xl rounded-xl border border-line bg-surface p-5">
-        <h2 className="font-semibold">Book a call</h2>
-        <p className="mt-1 text-sm text-muted">
+      <div className="card measure-narrow stack-4">
+        <h2 className="strong">Book a call</h2>
+        <p className="small quiet">
           Pick a time that suits you on my calendar at{" "}
           <a href={site.booking.url} rel="noopener">
             {site.booking.url.replace("https://", "")}
           </a>
           . No back-and-forth emails.
         </p>
-        <p className="mt-4">
+        <p>
           <BookCall />
         </p>
       </div>
-      <dl className="mt-8 grid max-w-2xl gap-6 sm:grid-cols-2">
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <dt className="text-sm text-muted">Email</dt>
-          <dd className="mt-1 font-semibold">
+      <dl className="card-grid measure-narrow sm:grid-cols-2">
+        <div className="card">
+          <dt className="small quiet">Email</dt>
+          <dd className="strong">
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </dd>
         </div>
-        <div className="rounded-xl border border-line bg-surface p-5">
-          <dt className="text-sm text-muted">Location</dt>
-          <dd className="mt-1 font-semibold">{site.location}</dd>
+        <div className="card">
+          <dt className="small quiet">Location</dt>
+          <dd className="strong">{site.location}</dd>
         </div>
         {site.links.map((l) => (
-          <div key={l.href} className="rounded-xl border border-line bg-surface p-5">
-            <dt className="text-sm text-muted">{l.label}</dt>
-            <dd className="mt-1 font-semibold">
+          <div key={l.href} className="card">
+            <dt className="small quiet">{l.label}</dt>
+            <dd className="strong">
               <a href={l.href} rel="me noopener">
                 {l.href.replace("https://", "").replace("www.", "")}
               </a>
@@ -52,7 +52,7 @@ export default function Contact() {
           </div>
         ))}
       </dl>
-      <p className="mt-8 max-w-2xl text-muted">{site.availability}</p>
+      <p className="quiet measure-narrow">{site.availability}</p>
     </section>
   );
 }

@@ -15,6 +15,16 @@ declare global {
   }
 }
 
+/** A colour token of the active theme, as written in src/styles/themes (for example "#ffc576"). */
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** Calendly takes its colours as address parameters: hex without the "#". */
+function themedUrl(kind: "popup" | "inline"): string {
+  const hex = (part: string) => token(`--scheduler-${kind}-${part}`).replace("#", "");
+  const colours = `background_color=${hex("bg")}&text_color=${hex("text")}&primary_color=${hex("primary")}`;
+  return `${site.booking.url}?${kind === "inline" ? `${site.booking.inlineOptions}&` : ""}${colours}`;
+}
+
 let loading: Promise<void> | null = null;
 
 /** How long a click waits for Calendly's script before opening calendly.com instead. */
@@ -60,7 +70,7 @@ export async function openBooking(): Promise<void> {
   try {
     await Promise.race([loadCalendly(), timeout]);
     if (!window.Calendly) throw new Error("Calendly unavailable");
-    window.Calendly.initPopupWidget({ url: site.booking.popupUrl });
+    window.Calendly.initPopupWidget({ url: themedUrl("popup") });
   } catch {
     window.location.assign(site.booking.url);
   } finally {
@@ -77,10 +87,10 @@ export async function openBooking(): Promise<void> {
 export function showBadge(): HTMLElement | null {
   if (!window.Calendly || document.querySelector(".calendly-badge-widget")) return null;
   window.Calendly.initBadgeWidget({
-    url: site.booking.popupUrl,
+    url: themedUrl("popup"),
     text: "Book a Call",
-    color: site.booking.badgeColor,
-    textColor: site.booking.badgeTextColor,
+    color: token("--primary"),
+    textColor: token("--primary-text"),
     branding: false,
   });
   const widget = document.querySelector<HTMLElement>(".calendly-badge-widget");
@@ -95,5 +105,5 @@ export function showBadge(): HTMLElement | null {
 export async function showInline(parent: HTMLElement): Promise<void> {
   await loadCalendly();
   if (!window.Calendly?.initInlineWidget) throw new Error("Calendly unavailable");
-  window.Calendly.initInlineWidget({ url: site.booking.inlineUrl, parentElement: parent });
+  window.Calendly.initInlineWidget({ url: themedUrl("inline"), parentElement: parent });
 }

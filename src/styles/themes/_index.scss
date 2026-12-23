@@ -1,0 +1,21 @@
+@use "sass:map";
+@use "derive" as d;
+@use "palettes" as p;
+
+// Default: gold on dark, or its light version when the visitor's system asks for light.
+:root {
+  @include d.tokens(map.get(p.$palettes, "studio-gold"));
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    @include d.tokens(map.get(p.$palettes, "studio-gold-light"));
+  }
+}
+
+// An explicit choice always wins.
+@each $id, $palette in p.$palettes {
+  :root[data-theme="#{$id}"] {
+    @include d.tokens($palette);
+  }
+}

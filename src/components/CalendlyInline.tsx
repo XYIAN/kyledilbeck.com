@@ -45,12 +45,12 @@ export function CalendlyInline() {
   return (
     <div
       data-booking-inline="calendly"
-      // Calendly sizes its frame to 100% of its node, so the box needs a fixed height (700px, as on WordPress).
-      className="mt-8 flex h-[700px] min-w-[320px] flex-col overflow-hidden rounded-xl border border-line bg-surface"
+      // Calendly sizes its frame to 100% of its node, so the box needs a fixed height (--scheduler-height, 700px as on WordPress).
+      className="card scheduler flex flex-col"
     >
       {/* The fallback stays outside Calendly's node, so it survives a failure at any step. */}
       {state === "ready" ? null : (
-        <p className="p-5 text-muted" data-booking-fallback>
+        <p className="scheduler-note quiet" data-booking-fallback>
           {state === "failed" ? "The scheduler could not load here. " : "Loading the scheduler… "}
           <a href={site.booking.url} rel="noopener">
             Open my calendar on Calendly

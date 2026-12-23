@@ -1,0 +1,335 @@
+// Shared classes. Sizes come from base/_tokens, colours from the theme; TSX adds layout only.
+
+// Hidden until it has keyboard focus, then it sits above the header.
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 30;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}
+
+// Page frame
+.page-shell {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--header-bg);
+  color: var(--header-fg);
+  border-bottom: var(--border-width) solid var(--surface-border);
+
+  a {
+    color: var(--header-fg);
+  }
+
+  nav a:hover {
+    color: var(--accent-text);
+  }
+
+  .page-shell {
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-4);
+  }
+}
+
+.site-name {
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+}
+
+.site-nav {
+  font-size: var(--text-small);
+}
+
+.site-footer {
+  border-top: var(--border-width) solid var(--surface-border);
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+
+  .page-shell {
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+  }
+}
+
+// Sections
+.hero {
+  padding-block: var(--space-hero);
+}
+
+.page-intro {
+  padding-block: var(--space-section);
+}
+
+.section {
+  padding-block: var(--space-section);
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
+.contact-band {
+  margin-block: var(--space-section);
+}
+
+// Two columns once there is room: words, then the portrait.
+.hero-layout {
+  display: grid;
+  gap: var(--gap-columns);
+  align-items: center;
+  justify-items: start;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr var(--portrait-width);
+  }
+}
+
+// Text
+.eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.eyebrow-quiet {
+  color: var(--text-secondary);
+}
+
+.display,
+.page-title,
+.heading {
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+.display {
+  font-size: var(--text-display);
+}
+
+.page-title {
+  font-size: var(--text-page);
+}
+
+.heading {
+  font-size: var(--text-heading);
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
+
+.strong {
+  font-weight: var(--weight-strong);
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: var(--text-tagline);
+  line-height: var(--leading-snug);
+}
+
+.lead {
+  font-size: var(--text-lead);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.quiet {
+  color: var(--text-secondary);
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+.measure-narrow {
+  max-width: var(--measure-narrow);
+}
+
+// Vertical rhythm between the children of a block
+.stack-2 > * + * {
+  margin-top: var(--space-2);
+}
+
+.stack-4 > * + * {
+  margin-top: var(--space-4);
+}
+
+.stack-6 > * + * {
+  margin-top: var(--space-6);
+}
+
+.stack-8 > * + * {
+  margin-top: var(--space-8);
+}
+
+// Groups
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+}
+
+.row-tight {
+  gap: var(--space-2);
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.skill-grid {
+  display: grid;
+  gap: var(--space-8) var(--gap-columns);
+}
+
+.card-grid {
+  display: grid;
+  gap: var(--gap-grid);
+}
+
+// Surfaces
+.card,
+.panel {
+  border: var(--border-width) solid var(--surface-border);
+  background: var(--surface-card);
+}
+
+.card {
+  border-radius: var(--radius-card);
+  padding: var(--card-padding);
+}
+
+.panel {
+  border-radius: var(--radius-panel);
+  padding: var(--space-10) var(--card-padding);
+  background: var(--surface-accent);
+}
+
+.chip {
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  padding: var(--chip-padding-y) var(--chip-padding-x);
+  font-size: var(--text-small);
+}
+
+.portrait {
+  width: 100%;
+  max-width: var(--portrait-width);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-panel);
+}
+
+.scheduler {
+  height: var(--scheduler-height);
+  min-width: var(--scheduler-min-width);
+  overflow: hidden;
+  padding: 0;
+}
+
+.scheduler-note {
+  padding: var(--card-padding);
+}
+
+// Controls
+.btn {
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  font-weight: var(--weight-medium);
+
+  &:hover {
+    border-color: var(--accent-text);
+    text-decoration: none;
+  }
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+
+  &:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+}
+
+// Plain-link stand-in for Calendly's badge until Calendly's own replaces it after load. Matches its
+// corner so the swap does not jump.
+.booking-badge {
+  position: fixed;
+  right: 20px;
+  bottom: 15px;
+  z-index: 20;
+}
+
+// Experience
+.timeline {
+  position: relative;
+  border-left: var(--border-width) solid var(--surface-border);
+  padding-left: var(--timeline-indent);
+
+  > li {
+    position: relative;
+  }
+
+  > li + li {
+    margin-top: var(--space-10);
+  }
+}
+
+.timeline-company {
+  font-weight: normal;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(var(--timeline-indent) * -1 - var(--timeline-dot) / 2);
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  outline: var(--timeline-dot-ring) solid var(--page-background);
+}
+
+.bullets {
+  list-style: disc;
+  padding-left: var(--space-5);
+  color: var(--text-secondary);
+
+  ::marker {
+    color: var(--accent-text);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+}

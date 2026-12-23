@@ -11,10 +11,10 @@ export const metadata = pageMetadata({
 
 export default function Booking() {
   return (
-    <section className="py-20">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Booking</p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Book a meeting</h1>
-      <p className="mt-6 max-w-2xl text-lg">
+    <section className="page-intro stack-6">
+      <p className="eyebrow">Booking</p>
+      <h1 className="page-title">Book a meeting</h1>
+      <p className="lead measure-narrow">
         Select a meeting type to see my availability and request a time, up to three months in advance.
       </p>
       <CalendlyInline />
