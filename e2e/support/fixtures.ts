@@ -34,6 +34,8 @@ window.Calendly = {
     window.__calendly.push(["inline", { url: o.url }]);
     const f = document.createElement("iframe");
     f.title = "Calendly scheduler (stub)";
+    // A loaded page without a dark scheme, like Calendly's: browsers paint a backdrop only behind a real page.
+    f.srcdoc = "<!doctype html><title>Stub</title><p>Stub</p>";
     // Calendly's real frame is 100% of its parent's size.
     f.width = "100%";
     f.height = "100%";

@@ -90,7 +90,6 @@ test("Calendly's frames show the page behind them in the dark theme, not a white
   void calendlyRequests;
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/booking/");
-  // An empty frame has a light scheme, like Calendly's page: any colour it shows is the browser's backdrop.
   const inline = page.locator("[data-booking-inline] iframe");
   await expect(inline).toHaveCount(1);
   await page.locator(".calendly-badge-content").click();
@@ -98,6 +97,8 @@ test("Calendly's frames show the page behind them in the dark theme, not a white
   for (const frame of [inline, popup]) {
     await expect(frame).toHaveCSS("color-scheme", "light");
   }
+  await expect(page.frameLocator("[data-booking-inline] iframe").getByText("Stub")).toBeVisible();
+  // The stub page has no background, so any colour here is the browser's backdrop.
   const pixel = await inline.evaluate((f) => {
     const { x, y } = f.getBoundingClientRect();
     return { x: x + 40, y: y + 40, width: 1, height: 1 };
