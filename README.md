@@ -25,7 +25,9 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 ## Layout
 
 - `src/content/site.ts`: all wording (summary, roles, skills, projects). Edit content here.
+- `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
+- `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
 - `src/components/`: header, theme button, sections, experience list, Calendly badge and scheduler.
 - `src/styles/`: base (sizes) and themes (colours). **[How themes work and how to add one](src/styles/README.md).**
 - `src/lib/`: page metadata, Calendly loading, theme switching.

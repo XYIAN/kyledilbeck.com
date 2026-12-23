@@ -9,10 +9,14 @@ export type ToolEntry = {
   name: string;
   jobs: readonly ToolJob[];
   example?: { text: string; company: string };
+  sample?: string;
   here?: string;
   projects: readonly ToolProject[];
 };
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
+
+/** A tool with nothing to show stays a plain label. */
+const hasContent = (t: ToolEntry) => Boolean(t.jobs.length || t.projects.length || t.example || t.sample || t.here);
 
 /**
  * "Tools I use": each tool with content is a button that opens one shared popup. Design and rules:
@@ -38,8 +42,8 @@ export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; fir
             <dd>
               <ul className="row row-tight">
                 {items.map((tool) => (
-                  <li key={tool.name} className={tool.jobs.length > 0 ? undefined : "chip"}>
-                    {tool.jobs.length > 0 ? (
+                  <li key={tool.name} className={hasContent(tool) ? undefined : "chip"}>
+                    {hasContent(tool) ? (
                       <button
                         type="button"
                         className="chip chip-btn"
@@ -102,29 +106,42 @@ export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; fir
               </figure>
             ) : null}
 
-            <div className="stack-2">
-              <h3 className="strong">{shown.tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
-              <ul className="popup-jobs">
-                {shown.tool.jobs.map((job) => (
-                  <li key={job.id}>
-                    <a href={`#job-${job.id}`} onClick={() => dialog.current?.close()}>
-                      <span className="strong">{job.company}</span>
-                      <span className="small quiet">
-                        {job.title} · {job.dates}
-                      </span>
-                      {/* The dates above say the same in words. */}
-                      <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
-                        <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
-                      </svg>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="job-years small quiet" aria-hidden="true">
-                <span>{firstYear}</span>
-                <span>Now</span>
-              </p>
-            </div>
+            {shown.tool.sample ? (
+              <div className="stack-2">
+                <h3 className="strong">Code sample</h3>
+                {/* Focusable, so the keyboard can scroll a long line into view. */}
+                <pre className="popup-code" tabIndex={0} role="region" aria-label={`${shown.tool.name} code sample`}>
+                  <code>{shown.tool.sample}</code>
+                </pre>
+                <p className="small quiet">Written for this page, not taken from a job.</p>
+              </div>
+            ) : null}
+
+            {shown.tool.jobs.length > 0 ? (
+              <div className="stack-2">
+                <h3 className="strong">{shown.tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
+                <ul className="popup-jobs">
+                  {shown.tool.jobs.map((job) => (
+                    <li key={job.id}>
+                      <a href={`#job-${job.id}`} onClick={() => dialog.current?.close()}>
+                        <span className="strong">{job.company}</span>
+                        <span className="small quiet">
+                          {job.title} · {job.dates}
+                        </span>
+                        {/* The dates above say the same in words. */}
+                        <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                          <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
+                        </svg>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="job-years small quiet" aria-hidden="true">
+                  <span>{firstYear}</span>
+                  <span>Now</span>
+                </p>
+              </div>
+            ) : null}
 
             {shown.tool.here || shown.tool.projects.length > 0 ? (
               <div className="stack-2">
