@@ -115,18 +115,21 @@ for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]] as const) {
       const heights = await page.locator("#skills .chip").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
       expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
     }
+    // Less than the window where scrollbars take space (Linux, Windows): that space stays
+    // reserved while the popup is open, so the page does not jump.
+    const space = await page.evaluate(() => document.documentElement.clientWidth);
     // React has the most jobs, so the longest popup.
     await tool(page, "React").click();
     const box = (await popup(page).boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
     if (width < 768) {
-      expect(box.width).toBeCloseTo(width);
+      expect(box.width).toBeCloseTo(space);
       expect(Math.round(box.y + box.height)).toBe(height);
       expect(box.height).toBeLessThanOrEqual(height * 0.85 + 1);
     } else {
       expect(box.width).toBeCloseTo(576);
-      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.x + box.width / 2 - space / 2)).toBeLessThanOrEqual(1);
       expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThanOrEqual(1);
     }
     expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
