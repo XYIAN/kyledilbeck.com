@@ -15,12 +15,12 @@ declare global {
   }
 }
 
-/** A colour token of the active theme, as written in src/styles/themes (for example "#ffc576"). */
+/** A colour token from src/styles/themes, as written there (a hex value). */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Calendly takes its colours as address parameters: hex without the "#". */
 function themedUrl(kind: "popup" | "inline"): string {
-  const hex = (part: string) => token(`--scheduler-${kind}-${part}`).replace("#", "");
+  const hex = (part: string) => token(`--calendly-${kind}-${part}`).replace("#", "");
   const colours = `background_color=${hex("bg")}&text_color=${hex("text")}&primary_color=${hex("primary")}`;
   return `${site.booking.url}?${kind === "inline" ? `${site.booking.inlineOptions}&` : ""}${colours}`;
 }
@@ -89,8 +89,8 @@ export function showBadge(): HTMLElement | null {
   window.Calendly.initBadgeWidget({
     url: themedUrl("popup"),
     text: "Book a Call",
-    color: token("--primary"),
-    textColor: token("--primary-text"),
+    color: token("--calendly-badge-bg"),
+    textColor: token("--calendly-badge-text"),
     branding: false,
   });
   const widget = document.querySelector<HTMLElement>(".calendly-badge-widget");

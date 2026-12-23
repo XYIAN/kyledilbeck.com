@@ -12,7 +12,7 @@ const toHex = (v) => {
   const rgb = v.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
   return rgb ? `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : v;
 };
-const declarations = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], toHex(m[2].trim())]));
+const declarations = (block) => Object.fromEntries([...block.matchAll(/(--(?!when-)[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], toHex(m[2].trim())]));
 const themes = Object.fromEntries([...css.matchAll(/:root\[data-theme=([\w-]+)\]\s*\{([^}]*)\}/g)].map((m) => [m[1], declarations(m[2])]));
 
 const luminance = (hex) => {
@@ -24,9 +24,11 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test("both themes are found, with the same tokens, all as plain hex", () => {
-  assert.deepEqual(Object.keys(themes).sort(), ["studio-gold", "studio-gold-light"]);
-  const names = Object.keys(themes["studio-gold"]).sort();
+test("every palette file is a registered theme, with the same tokens, all as plain hex", () => {
+  const files = readdirSync(join(root, "src/styles/themes/palettes")).map((f) => f.replace(/^_|\.scss$/g, "")).filter((f) => f !== "calendly");
+  assert.ok(files.length >= 2, "no palettes found");
+  assert.deepEqual(Object.keys(themes).sort(), files.sort());
+  const names = Object.keys(themes[files[0]]).sort();
   for (const [id, t] of Object.entries(themes)) {
     assert.deepEqual(Object.keys(t).sort(), names, `${id} has a different set of tokens`);
     for (const [name, value] of Object.entries(t)) assert.match(value, /^#[0-9a-f]{6}$/i, `${id} ${name}: ${value}`);
@@ -65,7 +67,7 @@ test("colours are written only in the palettes, and nothing uses inline styles",
   assert.ok(files.length > 20, "source files not found");
   for (const file of files) {
     const name = relative(root, file);
-    if (name === "src/styles/themes/_palettes.scss") continue;
+    if (name.startsWith("src/styles/themes/palettes/")) continue;
     const code = readFileSync(file, "utf8").replace("@return rgb(", "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
     assert.doesNotMatch(code, /#[0-9a-f]{3}(?:[0-9a-f]{3}(?:[0-9a-f]{2})?)?\b|\b(?:rgb|hsl|oklch|oklab|lab|lch)a?\(/i, `${name} has a colour literal`);
     assert.doesNotMatch(code, /\bstyle=\{/, `${name} has an inline style`);
@@ -77,4 +79,13 @@ test("every token that is used is defined", () => {
   const defined = new Set([...css.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
   const fromFonts = new Set(["--font-geist-sans", "--font-geist-mono"]);
   for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) assert.ok(defined.has(name) || fromFonts.has(name), `${name} is not defined`);
+});
+
+test("the switcher's pair is the stylesheet's default pair, one dark and one light", () => {
+  const source = readFileSync(join(root, "src/lib/theme.ts"), "utf8");
+  const pair = source.match(/themePair = \{ dark: "([\w-]+)", light: "([\w-]+)" \}/)?.slice(1);
+  const registry = readFileSync(join(root, "src/styles/themes/_registry.scss"), "utf8");
+  assert.deepEqual(pair, ["dark", "light"].map((m) => registry.match(new RegExp(`\\$default-${m}: "([\\w-]+)"`))?.[1]));
+  const mode = (id) => css.match(new RegExp(`data-theme=${id}\\]\\s*\\{\\s*color-scheme: (\\w+)`))?.[1];
+  assert.deepEqual(pair.map(mode), ["dark", "light"]);
 });

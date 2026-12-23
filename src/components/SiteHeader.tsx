@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { site } from "@/content/site";
 
 const nav = [
@@ -15,15 +16,18 @@ export function SiteHeader() {
         <Link href="/" className="site-name">
           {site.name}
         </Link>
-        <nav aria-label="Main">
-          <ul className="site-nav link-row">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href}>{n.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="row items-center">
+          <nav aria-label="Main">
+            <ul className="site-nav link-row">
+              {nav.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href}>{n.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

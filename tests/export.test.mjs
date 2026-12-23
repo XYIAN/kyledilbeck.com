@@ -82,7 +82,7 @@ test("Calendly's badge is set up in the client bundle, not in the HTML", () => {
   const dir = new URL("../out/_next/static/chunks/", import.meta.url);
   const js = readdirSync(dir).filter((f) => f.endsWith(".js")).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   assert.match(js, /initBadgeWidget/);
-  assert.match(js, /--primary-text/, "the badge takes its colours from the theme");
+  assert.match(js, /--calendly-badge-bg/, "the badge takes its colours from the tokens");
   assert.match(js, /requestIdleCallback/);
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
     assert.doesNotMatch(read(p), /widget\.js/, `${p} loads Calendly's script up front`);

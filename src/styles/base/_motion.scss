@@ -2,6 +2,7 @@
 // applies to visitors who ask for reduced motion: they get the finished, still page.
 @media (prefers-reduced-motion: no-preference) {
   .btn,
+  .icon-btn svg,
   .card-lift,
   .card-lift::after,
   .work-picture img,
@@ -11,6 +12,10 @@
 
   .btn:hover {
     transform: translateY(calc(var(--lift-button) * -1));
+  }
+
+  .icon-btn:hover svg {
+    transform: rotate(20deg) scale(1.08);
   }
 
   .btn:active {
