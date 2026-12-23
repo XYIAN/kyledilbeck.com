@@ -38,11 +38,16 @@ test("the skip link is the first stop and moves focus to the main content", asyn
   await expect(page).toHaveURL(/#main$/);
 });
 
-test("no page scrolls sideways", async ({ page, calendlyRequests }) => {
-  void calendlyRequests;
-  for (const path of pages) {
-    await page.goto(path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, path).toBeLessThanOrEqual(0);
-  }
-});
+for (const width of [360, 390, 768, 1024, 1280]) {
+  test(`no page is wider than the screen at ${width} px`, async ({ page, calendlyRequests }) => {
+    void calendlyRequests;
+    // Still, so the glow behind the portrait is at its full size.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of pages) {
+      await page.goto(path);
+      // Against the size we set: on touch devices window.innerWidth grows with a page that is too wide.
+      expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth)), path).toBe(width);
+    }
+  });
+}

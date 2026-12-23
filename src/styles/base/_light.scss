@@ -1,8 +1,15 @@
 // "Studio light": still light in the theme's main colour behind the page and the portrait. Drawn from theme tokens, so a new
 // theme lights itself. Nothing here moves; see _motion.
+// The light may reach past the edge of the screen; the page may not get wider for it. With only one of
+// the two rules the browser would move it to the window, where phones still zoom out to fit.
+html {
+  overflow-x: hidden;
+}
+
 body {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 body::before {
