@@ -6,7 +6,7 @@ const pages = ["/", "/portfolio/", "/contact/", "/booking/", "/meeting-confirmat
 // WCAG 2.2 AA per xy-standards/user-interface/accessibility.md, in both colour schemes.
 for (const scheme of ["light", "dark"] as const) {
   for (const path of pages) {
-    test(`${path} has no axe violations (${scheme})`, async ({ page, calendlyRequests }) => {
+    test(`${path} has no axe violations (${scheme})`, async ({ page, calendlyRequests, cspViolations }) => {
       void calendlyRequests;
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(path);
@@ -17,6 +17,11 @@ for (const scheme of ["light", "dark"] as const) {
         .exclude(".calendly-badge-widget")
         .exclude("[data-booking-inline] iframe")
         .analyze();
+      // axe-core fetches each cross-origin stylesheet itself to read its rules, and the page's
+      // connect-src 'self' blocks that. Only axe's own fetch of Calendly's stylesheet is dropped
+      // here; any other violation still fails the test.
+      const axeFetch = (v: string) => /widget\.css/.test(v) && /connect-src|Connecting to/.test(v);
+      cspViolations.splice(0, cspViolations.length, ...cspViolations.filter((v) => !axeFetch(v)));
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     });
   }

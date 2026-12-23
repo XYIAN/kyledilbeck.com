@@ -40,7 +40,25 @@ window.Calendly = {
 
 export type CalendlyCall = [string, { url: string; color?: string; textColor?: string; text?: string; branding?: boolean }];
 
-export const test = base.extend<{ calendlyRequests: string[] }>({
+export const test = base.extend<{ calendlyRequests: string[]; cspViolations: string[] }>({
+  // Every test fails if the page reports a Content Security Policy violation.
+  cspViolations: [
+    async ({ page }, provide) => {
+      const seen: string[] = [];
+      await page.exposeFunction("__reportCsp", (v: string) => seen.push(v));
+      await page.addInitScript(() =>
+        document.addEventListener("securitypolicyviolation", (e) =>
+          (window as unknown as { __reportCsp(v: string): void }).__reportCsp(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
+        ),
+      );
+      page.on("console", (m) => {
+        if (/Content Security Policy|Refused to (execute|load|apply)/i.test(m.text())) seen.push(m.text());
+      });
+      await provide(seen);
+      expect(seen, "Content Security Policy violations").toEqual([]);
+    },
+    { auto: true },
+  ],
   calendlyRequests: async ({ page }, provide) => {
     const seen: string[] = [];
     await page.route(/calendly\.com/, async (route) => {

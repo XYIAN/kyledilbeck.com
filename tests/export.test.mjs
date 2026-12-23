@@ -57,7 +57,7 @@ test("Book a Call links to Calendly on every page, and the HTML does not load Ca
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
     const html = read(p);
     assert.match(html, /<a[^>]+href="https:\/\/calendly\.com\/xyian"[^>]*data-booking="calendly"[^>]*>Book a Call<\/a>/, `${p} lacks the booking link`);
-    assert.doesNotMatch(html, /assets\.calendly\.com/, `${p} loads Calendly before any click`);
+    assert.doesNotMatch(html, /<(script|link)\b[^>]*assets\.calendly\.com/, `${p} loads Calendly before any click`);
   }
   assert.match(text(read("contact/index.html")), /calendly\.com\/xyian/);
 });
@@ -159,4 +159,22 @@ test("pages have a language, one h1, image alt text and named links", () => {
       assert.ok(text(a).trim() || /aria-label="[^"]+"/.test(a), `${p} link without a name: ${a.slice(0, 80)}`);
     }
   }
+});
+
+// Content Security Policy: per-page script hashes, no 'unsafe-inline' for scripts (scripts/csp.mjs).
+test("every page carries a hash-based script policy that covers all its inline scripts", async () => {
+  const { inlineScripts, sha256 } = await import("../scripts/csp.mjs");
+  for (const p of [...pages, "404.html"]) {
+    const html = read(p);
+    const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"\/>/);
+    assert.ok(m, `${p} has no CSP meta tag`);
+    assert.ok(html.indexOf(m[0]) < html.indexOf("<script"), `${p}: the CSP must come before the first script`);
+    const scriptSrc = m[1].split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src"));
+    assert.doesNotMatch(scriptSrc, /'unsafe-inline'|'unsafe-eval'/, `${p} script-src`);
+    const scripts = inlineScripts(html);
+    assert.ok(scripts.length > 0, `${p}: expected Next.js inline scripts`);
+    for (const s of scripts) assert.ok(scriptSrc.includes(sha256(s)), `${p}: inline script not hashed: ${s.slice(0, 60)}`);
+  }
+  const headerLines = read("_headers").split("\n").filter((l) => !l.trim().startsWith("#"));
+  assert.doesNotMatch(headerLines.join("\n"), /script-src|'unsafe-inline'/);
 });
