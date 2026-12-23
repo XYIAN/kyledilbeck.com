@@ -41,7 +41,11 @@ export const services: readonly { name: string; blurb: string }[] = [
   { name: "Team and delivery", blurb: "Agile delivery, CI/CD pipelines, code review, documentation and mentoring." },
 ];
 
+/** Never changes once live: links use it (`/#job-yamaha`). */
+export type JobId = "cpt" | "xyian" | "yamaha" | "bluon" | "ikaun" | "media-capital" | "freelance" | "dd";
+
 export type Role = {
+  id: JobId;
   company: string;
   title: string;
   start: string;
@@ -55,6 +59,7 @@ export type Role = {
 
 export const roles: readonly Role[] = [
   {
+    id: "cpt",
     company: "CPT Group Inc.",
     title: "Sr. Software Engineer",
     start: "Jul 2025",
@@ -70,6 +75,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "xyian",
     company: "XYIAN Software",
     title: "Founder & Tech Consultant",
     start: "Jan 2024",
@@ -84,6 +90,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "yamaha",
     company: "Yamaha Motor",
     title: "Sr. Software Developer",
     start: "Apr 2023",
@@ -100,6 +107,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "bluon",
     company: "Bluon",
     title: "Full-Stack Developer",
     start: "Aug 2022",
@@ -116,6 +124,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "ikaun",
     company: "Ikaun",
     title: "Full-Stack Developer",
     start: "May 2021",
@@ -128,6 +137,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "media-capital",
     company: "Media Capital",
     title: "Python Developer",
     start: "Dec 2020",
@@ -138,6 +148,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "freelance",
     company: "Freelance",
     title: "Developer",
     start: "2020",
@@ -148,6 +159,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "dd",
     company: "D&D Construction & Management",
     title: "Associate Software Engineer",
     start: "Jan 2016",
@@ -159,14 +171,16 @@ export const roles: readonly Role[] = [
   },
 ];
 
-export const skills: readonly { group: string; items: readonly string[] }[] = [
+export const skills = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "C#", "Java", "SQL", "PHP", "HTML", "CSS / SCSS"] },
   { group: "Front end", items: ["React", "Next.js", "React Native", "Redux Toolkit", "PrimeReact", "MUI", "Tailwind CSS"] },
   { group: "Back end and data", items: [".NET", "Node.js", "Express", "Django", "FastAPI", "Flask", "PostgreSQL", "MongoDB", "REST APIs"] },
   { group: "Cloud and delivery", items: ["Azure", "AWS", "GCP", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Linux", "Netlify"] },
   { group: "Analytics and SEO", items: ["GA4", "Google Search Console", "BigQuery", "Web performance"] },
   { group: "Practice", items: ["AI-agent workflows", "Code review", "Technical writing", "Team leadership", "Mentoring", "Agile", "Jira"] },
-];
+] as const satisfies readonly { group: string; items: readonly string[] }[];
+
+export type ToolName = (typeof skills)[number]["items"][number];
 
 export const education = {
   degree: "BS Computer Science, Software Engineering concentration",

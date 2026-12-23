@@ -1,0 +1,38 @@
+// Keeps the tool popups honest: see docs/tool-popups.md. Reads the content files themselves.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { roles, skills } from "../src/content/site.ts";
+import { tools } from "../src/content/tools.ts";
+
+const names = skills.flatMap((s) => s.items);
+const jobIds = roles.map((r) => r.id);
+
+test("job ids are the agreed ones, and each is a link target on the page", () => {
+  // Links and bookmarks use these. Add to the list; never rename or remove.
+  assert.deepEqual(jobIds, ["cpt", "xyian", "yamaha", "bluon", "ikaun", "media-capital", "freelance", "dd"]);
+  const home = readFileSync(new URL("../out/index.html", import.meta.url), "utf8");
+  for (const id of jobIds) assert.equal(home.split(`id="job-${id}"`).length - 1, 1, `job-${id}`);
+});
+
+test("every tool with content is in the skills list, and its jobs exist, newest first", () => {
+  assert.ok(Object.keys(tools).length > 40, "tools not found");
+  for (const [name, tool] of Object.entries(tools)) {
+    assert.ok(names.includes(name), `${name} is not in the skills list`);
+    assert.ok(tool.jobs.length > 0, `${name} has no job`);
+    assert.deepEqual(tool.jobs, jobIds.filter((id) => tool.jobs.includes(id)), `${name}: unknown, repeated or unsorted job`);
+  }
+});
+
+test("every example is word for word from a job that lists the tool", () => {
+  for (const [name, { jobs, example }] of Object.entries(tools)) {
+    if (!example) continue;
+    const role = roles.find((r) => r.id === example.job);
+    assert.ok(jobs.includes(example.job), `${name}: the example's job is not in its list`);
+    assert.ok([role.summary, ...role.bullets].includes(example.text), `${name}: the example is not in the ${example.job} text`);
+  }
+});
+
+test("only the tools without a known job have no content", () => {
+  assert.deepEqual(names.filter((n) => !(n in tools)), ["Express", "AWS"]);
+});
