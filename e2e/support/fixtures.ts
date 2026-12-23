@@ -27,6 +27,7 @@ window.Calendly = {
     window.__calendly.push(["popup", o]);
     const d = document.createElement("div");
     d.className = "calendly-overlay";
+    d.appendChild(document.createElement("iframe"));
     document.body.appendChild(d);
   },
   initInlineWidget(o) {
