@@ -341,13 +341,6 @@
   right: 20px;
   bottom: 15px;
   z-index: 20;
-
-  &,
-  &:hover {
-    background: var(--calendly-badge-bg);
-    border-color: var(--calendly-badge-bg);
-    color: var(--calendly-badge-text);
-  }
 }
 
 // Experience

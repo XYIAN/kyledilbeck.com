@@ -14,7 +14,6 @@ components own layout.** No colour is ever written in a component.
 | The colours of one theme | its file in `themes/palettes/` |
 | Which themes exist, and which are the defaults | `themes/_registry.scss` |
 | A new kind of colour, for every theme at once | `themes/_derive.scss` |
-| Calendly's colours (the same in every theme) | `themes/palettes/_calendly.scss` |
 | Placement on a page (grid, flex) | the TSX file; Tailwind is used for this only |
 
 ## Themes
@@ -32,6 +31,11 @@ components own layout.** No colour is ever written in a component.
    `<html data-theme="...">` and stores the id in `localStorage` under `theme`.
 3. On the next page a small script in `<head>` (`src/lib/theme.ts`) sets it again before anything is
    painted, so there is no flash. `scripts/csp.mjs` adds its hash to the security policy at build time.
+
+**Calendly** (the badge, its popup and the scheduler on the Booking page) takes the theme's colours too.
+It cannot read our tokens, so `src/lib/calendly.ts` hands it the hex values, and makes the badge again
+when the theme changes. A scheduler already open on the page keeps its colours until the page is
+reloaded, so nobody loses a half-filled booking.
 
 ## Add a theme
 

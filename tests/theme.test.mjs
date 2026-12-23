@@ -25,7 +25,7 @@ const contrast = (a, b) => {
 };
 
 test("every palette file is a registered theme, with the same tokens, all as plain hex", () => {
-  const files = readdirSync(join(root, "src/styles/themes/palettes")).map((f) => f.replace(/^_|\.scss$/g, "")).filter((f) => f !== "calendly");
+  const files = readdirSync(join(root, "src/styles/themes/palettes")).map((f) => f.replace(/^_|\.scss$/g, ""));
   assert.ok(files.length >= 2, "no palettes found");
   assert.deepEqual(Object.keys(themes).sort(), files.sort());
   const names = Object.keys(themes[files[0]]).sort();

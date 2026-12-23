@@ -12,6 +12,18 @@ const STORAGE_KEY = "theme";
  */
 export const themeScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(Object.values(themePair))}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`;
 
+/** Calls back when the visible theme may have changed: by the button or by the visitor's system. */
+export function onThemeChange(callback: () => void): () => void {
+  const attribute = new MutationObserver(callback);
+  attribute.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const system = window.matchMedia("(prefers-color-scheme: light)");
+  system.addEventListener("change", callback);
+  return () => {
+    attribute.disconnect();
+    system.removeEventListener("change", callback);
+  };
+}
+
 /** Switches to the other mode and remembers it. The page's current color-scheme is the truth. */
 export function toggleTheme(): void {
   const root = document.documentElement;

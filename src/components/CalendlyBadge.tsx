@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BookCall } from "@/components/BookCall";
-import { loadCalendly, saveData, showBadge } from "@/lib/calendly";
+import { loadCalendly, recolourBadge, saveData, showBadge } from "@/lib/calendly";
+import { onThemeChange } from "@/lib/theme";
 
 type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
 
@@ -14,6 +15,8 @@ type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, opts?: { tim
  */
 export function CalendlyBadge() {
   const [replaced, setReplaced] = useState(false);
+
+  useEffect(() => onThemeChange(recolourBadge), []);
 
   useEffect(() => {
     if (saveData()) return;

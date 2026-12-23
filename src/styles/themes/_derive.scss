@@ -2,7 +2,6 @@
 @use "sass:color";
 @use "sass:map";
 @use "sass:math";
-@use "palettes/calendly";
 
 // A mix, rounded to whole channels so the browser and the contrast test read plain hex.
 @function blend($top, $bottom, $amount) {
@@ -38,10 +37,6 @@
   --header-bg: #{map.get($palette, header-bg)};
   --header-fg: #{map.get($palette, header-fg)};
   --focus-ring: #{map.get($palette, accent-text)};
-
-  @each $name, $value in calendly.$colours {
-    --calendly-#{$name}: #{$value};
-  }
 
   // For things drawn once per mode, such as the sun and moon in the theme button.
   @if map.get($palette, mode) == dark {
