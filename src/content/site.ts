@@ -21,6 +21,9 @@ export const site = {
   booking: {
     url: "https://calendly.com/xyian",
     popupUrl: "https://calendly.com/xyian?background_color=020202&text_color=ffc576&primary_color=ffc576",
+    // The WordPress Booking page's inline scheduler settings, unchanged.
+    inlineUrl:
+      "https://calendly.com/xyian?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=1a1a1a&text_color=ffc576&primary_color=f4a132",
     badgeColor: "#ffc576",
     badgeTextColor: "#060606",
   },

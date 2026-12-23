@@ -10,6 +10,7 @@ declare global {
     Calendly?: {
       initPopupWidget(options: { url: string }): void;
       initBadgeWidget(options: BadgeOptions): void;
+      initInlineWidget?(options: { url: string; parentElement: HTMLElement }): void;
     };
   }
 }
@@ -85,4 +86,14 @@ export function showBadge(): HTMLElement | null {
   const widget = document.querySelector<HTMLElement>(".calendly-badge-widget");
   if (widget) document.body.appendChild(widget);
   return widget?.querySelector<HTMLElement>(".calendly-badge-content") ?? null;
+}
+
+/**
+ * Puts Calendly's inline scheduler into `parent` (initInlineWidget), which appends its spinner and
+ * frame. `parent` must be an element React renders empty, so nothing React owns is touched.
+ */
+export async function showInline(parent: HTMLElement): Promise<void> {
+  await loadCalendly();
+  if (!window.Calendly?.initInlineWidget) throw new Error("Calendly unavailable");
+  window.Calendly.initInlineWidget({ url: site.booking.inlineUrl, parentElement: parent });
 }

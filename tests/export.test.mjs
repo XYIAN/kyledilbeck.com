@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8"
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
 
 test("every route is exported as its own HTML file", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "404.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "booking/index.html", "meeting-confirmation/index.html", "404.html"]) {
     assert.ok(existsSync(new URL(`../out/${p}`, import.meta.url)), `${p} is missing`);
   }
 });
@@ -21,7 +21,7 @@ test("home page is prerendered with the main sections", () => {
 
 // Guards the privacy problems found on the old WordPress page.
 test("no age, no phone number, one contact address", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "booking/index.html", "meeting-confirmation/index.html"]) {
     const t = text(read(p));
     assert.doesNotMatch(t, /\bAge\s*:/i, `${p} shows an age`);
     assert.doesNotMatch(t, /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/, `${p} shows a phone number`);
@@ -83,4 +83,15 @@ test("Calendly's badge is set up in the client bundle, not in the HTML", () => {
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
     assert.doesNotMatch(read(p), /widget\.js/, `${p} loads Calendly's script up front`);
   }
+});
+
+// The WordPress Booking and Meeting confirmation pages keep their URLs.
+test("Booking embeds the scheduler lazily and Meeting confirmation is not indexed", () => {
+  const booking = read("booking/index.html");
+  assert.match(booking, /data-booking-inline="calendly"/);
+  assert.match(booking, /<a[^>]+href="https:\/\/calendly\.com\/xyian"[^>]*>Open my calendar on Calendly<\/a>/);
+  assert.doesNotMatch(booking, /widget\.js|calendly-inline-widget/, "the scheduler is in the HTML instead of loading on view");
+  const done = read("meeting-confirmation/index.html");
+  assert.match(done, /<meta name="robots" content="noindex, follow"/);
+  assert.match(text(done), /Thank you for scheduling a meeting/);
 });
