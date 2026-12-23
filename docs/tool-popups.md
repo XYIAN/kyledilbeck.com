@@ -6,13 +6,16 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
 ## What a popup shows
 
 1. **Name and group:** "React", "Front end".
-2. **Example:** one sentence about real work with the tool.
+2. **Example:** one sentence about real work with the tool, then a short code sample.
 3. **Where I used it:** each job with its title and dates, newest first. Each is a link that closes the
    popup and goes to that job in the Experience section.
 4. **Timeline:** one bar per job on a shared line of years. The bars show how long the *job* lasted, not
    daily use of the tool, so the heading is "Jobs where I used it".
+5. **Repositories:** links to Kyle's public repositories that use the tool, once there are any.
 
-A tool with no known job stays a plain label and is not a button. An empty popup is worse than none.
+A part with nothing to show is left out. A tool with nothing at all stays a plain label and is not a
+button. AWS and Express have no job in any published text: they get a popup with their code sample, and
+repository links when Kyle has made those repositories (his answer, 2026-12-23).
 
 ## Content
 
@@ -20,19 +23,28 @@ The jobs stay in `src/content/site.ts`. Each gets a short `id` that never change
 (`/#job-yamaha`). A new file, `src/content/tools.ts`, says which jobs belong to a tool:
 
 ```ts
-type ToolUse = {
-  job: JobId;        // a job in site.ts; title, company and dates come from there
-  example?: string;  // word for word from that job's text in site.ts
+type Tool = {
+  jobs?: readonly JobId[];  // jobs in site.ts; title, company and dates come from there
+  example?: { job: JobId; text: string };  // word for word from that job's text in site.ts
+  sample?: { language: string; code: string };
+  repos?: readonly { name: string; href: string }[];
 };
 
-const toolUses: Partial<Record<ToolName, readonly ToolUse[]>> = {
-  Java: [{ job: "yamaha", example: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." }],
+const tools: Partial<Record<ToolName, Tool>> = {
+  Java: {
+    jobs: ["yamaha"],
+    example: { job: "yamaha", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." },
+  },
 };
 ```
 
 - **Nothing is invented.** A test fails if an example is not in that job's text, if a job id is unknown,
   or if a tool is not in the skills list. Dates are never typed a second time.
-- **A job may have no example.** It is then listed with its dates only.
+- **Where the jobs come from:** the released resume and this site first. Where those are silent, the Feb
+  2025 resume and the WordPress site, which name the tools per job (Kyle approved this, 2026-12-23). Those
+  tools have no example sentence, because the old text only lists names.
+- **Code samples are generic.** They are written for this page, at most ten lines, labelled "Code sample",
+  and never taken from a job's code. The "Practice" group has none: mentoring is not a code sample.
 - **New wording needs Kyle's yes,** always for CPT Group.
 
 ## Behaviour
@@ -73,3 +85,5 @@ Each is its own pull request with its tests.
 3. The popup: buttons, dialog, example and job links. Playwright at 390, 768 and 1280 px, keyboard and
    focus, axe in both themes.
 4. The timeline and the motion, with the reduced-motion test.
+5. The code samples, for Kyle to review. AWS and Express become buttons here.
+6. Later: repository links, once the public repositories exist.
