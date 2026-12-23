@@ -42,6 +42,11 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `development`: default; work lands here by pull request.
 - `production`: what is deployed.
 
+## Planning
+
+Work is planned as issues on [the board for both sites](https://github.com/users/XYIAN/projects/9), following
+`planning/planning-and-triage.md` in the private `XYIAN/xy-standards` repo. The templates in `.github/` have its shape.
+
 ## Smoke test
 
 ```bash

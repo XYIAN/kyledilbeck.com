@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Not used here today. If they are ever added: PrimeReact 11+ and PrimeIcons 8+ are no longer MIT-licensed.
+      - dependency-name: primereact
+        versions: ['>=11']
+      - dependency-name: primeicons
+        versions: ['>=8']
+      # typescript-eslint (via eslint-config-next) supports TypeScript below 6.1 only.
+      - dependency-name: typescript
+        versions: ['>=6.1']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
