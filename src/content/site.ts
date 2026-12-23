@@ -8,9 +8,9 @@ export const site = {
   tagline: "Full-stack engineering, built to scale and built for impact.",
   url: "https://kyledilbeck.com",
   location: "Irvine, CA",
-  availability: "Open to full-time and contract (C2C) roles: on-site, hybrid or remote.",
+  availability: "Available for consulting and contract (C2C) work.",
   summary:
-    "Senior full-stack engineer with 9+ years of experience. I build React and TypeScript front ends on .NET, Node and Python back ends, lead legacy modernizations, and set up the pipelines, standards and AI-agent workflows that let small teams ship quickly.",
+    "Senior full-stack engineer with ten years of shipping web applications, from single-handed builds to leading a 13-developer migration of a global dealer platform. Strongest in React and TypeScript with .NET, Python and Node back ends on Azure. Known for modernizing legacy systems, teaching the teams who inherit them, and building AI-agent workflows that keep quality gates in place.",
   about: [
     "I started by building small things for fun: workout trackers, Arduino projects, simple games, a custom OS image for a Raspberry Pi. That turned into a first job automating work for a construction company, then a computer science degree, then freelance work for small businesses, and from there into startups and enterprise teams.",
     "The thread through all of it is modernization. I take software that has become slow to change (an ExtJS dealer system, a legacy PHP site, a single repository with a branch per customer) and move it onto a stack and a workflow a team can keep shipping on.",
@@ -60,13 +60,14 @@ export type Role = {
 
 export const roles: readonly Role[] = [
   {
-    company: "CPT Group",
+    company: "CPT Group Inc.",
     title: "Sr. Software Engineer",
     start: "Jul 2025",
     end: "Present",
-    // The five sentences Kyle approved for the resume (XYIAN/Resume v2026.12), word for word.
+    // Same text as the live WordPress site (2026-12-23). Bullets 2 to 5 are the resume's (XYIAN/Resume v2026.12);
+    // bullet 1 opens with "Senior engineer" because Kyle's official title is not lead.
     bullets: [
-      "Lead developer of the internal operations platform on a five-person team: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.",
+      "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.",
       "Designed and run the team's AI-agent engineering workflow: parallel coding agents working under written standards, required CI checks, code review and staged promotion from development to production.",
       "Rebuilt how settlement websites are delivered, replacing a single legacy repository with a branch per site by 100+ clean per-site repositories created from a standard template with build, lint and release automation.",
       "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens, with device pairing and CI guards that block personal data from shipping.",
@@ -75,17 +76,16 @@ export const roles: readonly Role[] = [
   },
   {
     company: "XYIAN Software",
-    title: "Founder and Lead Developer",
+    title: "Founder & Tech Consultant",
     start: "Jan 2024",
     end: "Present",
     summary:
-      "I run development from first concept to deployment: leading small teams, working directly with clients, and keeping quality and performance high.",
+      "I now work with XYIAN Software as a tech consultant. My primary full-time role is at CPT Group Inc. Before that, I oversaw all aspects of development, from initial concept to deployment.",
     bullets: [
-      "Lead teams of two to five from concept to launch, with hands-on code review.",
-      "Shipped 20+ Next.js web applications, several on Django and FastAPI back ends.",
-      "Built a custom TypeScript UI library with a full wiki.",
-      "Build and maintain CI/CD pipelines in GitHub Actions for testing and deployment.",
-      "Deliver and maintain private SaaS products for payments, analytics and real-time dashboards.",
+      "Led teams of two to five from concept to release, owning project goals, client communication and hands-on code review.",
+      "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends, and upgraded every existing application to Python 3, Next.js 15 and React 19.",
+      "Built a custom TypeScript UI component library with a full wiki, reused across client projects.",
+      "Delivered and maintained private SaaS products for payments, analytics, real-time dashboards and productivity, with GitHub Actions pipelines for automated testing and deployment.",
     ],
   },
   {
@@ -97,12 +97,11 @@ export const roles: readonly Role[] = [
     summary:
       "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team.",
     bullets: [
-      "Released YDS Canada on React with two other developers, then YDS USA leading a group of twelve.",
-      "Built and shipped 120+ screens that dealers use today.",
+      "Released YDS Canada on React with two other developers, then YDS USA with twelve.",
+      "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them.",
       "Created a TypeScript component library and snippet libraries to speed up development.",
       "Migrated 8 large codebases from CVS to GitHub and designed the team's Git workflow.",
-      "Published VS Code extensions used by the YDS team, and wrote the wiki for components, practices and workflow.",
-      "Built new REST APIs and maintained the Java back end.",
+      "Published a set of VS Code extensions to the Marketplace, and wrote the wiki for components, practices and workflow.",
     ],
   },
   {
@@ -116,19 +115,32 @@ export const roles: readonly Role[] = [
     bullets: [
       "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design.",
       "Designed user analytics with GA4 in React and React Native.",
-      "Built real-time dashboards for each internal team and presented KPIs to management and the board.",
-      "Started the internal development team and automated repetitive work for operations, support and finance.",
+      "Built real-time dashboards for each internal team, and presented progress and user analytics to the CEO and COO weekly and to the board.",
+      "Managed an internal development team and automated repetitive work for operations, support and finance.",
       "Redesigned pages for color-blind-safe contrast and faster loading.",
     ],
   },
   {
-    company: "Ikaun (via Neudesic)",
+    company: "Ikaun",
     title: "Full-Stack Developer",
-    start: "Nov 2021",
+    start: "May 2021",
     end: "Jul 2022",
     contract: true,
-    summary: "Joined a fast-moving software startup building a knowledge platform.",
-    bullets: ["Delivered 30+ features and web app capabilities in React, Node.js and C#."],
+    bullets: [
+      "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up.",
+      "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6.",
+      "Wrote a library of custom hooks that removed repeated business logic, and introduced web analytics.",
+    ],
+  },
+  {
+    company: "Media Capital",
+    title: "Python Developer",
+    start: "Dec 2020",
+    end: "May 2021",
+    contract: true,
+    bullets: [
+      "Built a Python and Flask system that tested high-traffic web features automatically, with a React dashboard for real-time monitoring and control.",
+    ],
   },
   {
     company: "Freelance",
@@ -142,22 +154,23 @@ export const roles: readonly Role[] = [
   },
   {
     company: "D&D Construction & Management",
-    title: "Software Developer",
+    title: "Associate Software Engineer",
     start: "Jan 2016",
     end: "Dec 2020",
-    summary:
-      "Automated large projects in commercial construction, 3D modeling, drone surveying and web development.",
-    bullets: [],
+    bullets: [
+      "Built an in-house image management application for site and RFI photos, and an employee portal for time, tasks, plans and schedules; migrated the company web application to React and Node.js.",
+      "Programmed automated drone flights at more than 200 sites for 3D modeling, measurement and time-lapse capture.",
+    ],
   },
 ];
 
 export const skills: readonly { group: string; items: readonly string[] }[] = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "C#", "Java", "SQL", "PHP", "HTML", "CSS / SCSS"] },
   { group: "Front end", items: ["React", "Next.js", "React Native", "Redux Toolkit", "PrimeReact", "MUI", "Tailwind CSS"] },
-  { group: "Back end and data", items: ["Node.js", ".NET", "Django", "FastAPI", "Flask", "PostgreSQL", "REST APIs"] },
-  { group: "Cloud and delivery", items: ["Azure", "AWS", "GCP", "GitHub Actions", "Docker", "Linux", "Netlify"] },
+  { group: "Back end and data", items: [".NET", "Node.js", "Express", "Django", "FastAPI", "Flask", "PostgreSQL", "MongoDB", "REST APIs"] },
+  { group: "Cloud and delivery", items: ["Azure", "AWS", "GCP", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Linux", "Netlify"] },
   { group: "Analytics and SEO", items: ["GA4", "Google Search Console", "BigQuery", "Web performance"] },
-  { group: "Practice", items: ["Agile delivery", "Code review", "Mentoring", "Documentation", "AI coding agents"] },
+  { group: "Practice", items: ["AI-agent workflows", "Code review", "Technical writing", "Team leadership", "Mentoring", "Agile", "Jira"] },
 ];
 
 export const education = {
