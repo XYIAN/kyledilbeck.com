@@ -344,6 +344,16 @@ html:has(.popup[open]) {
   padding-block: var(--space-2);
 }
 
+.popup-sites a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.popup-sites li + li {
+  margin-top: var(--space-4);
+}
+
 // The job on a line of years, the same line for every job.
 .job-line {
   width: 100%;

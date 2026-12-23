@@ -67,6 +67,19 @@ test("the Close button and a click outside close it, a click inside does not, an
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test("a tool used on this site and the portfolio sites says so, with links", async ({ page }) => {
+  await tool(page, "TypeScript").click();
+  const sites = popup(page).locator(".popup-sites");
+  await expect(sites.getByRole("listitem")).toHaveCount(3);
+  await expect(sites).toContainText("This site");
+  await expect(sites.getByRole("link", { name: "Open Mumbo Beatz" })).toHaveAttribute("href", "https://mumbobeatz.com");
+  await expect(sites.getByRole("link", { name: "Code of Juan Ruiz Sourcing on GitHub" })).toHaveAttribute("href", "https://github.com/XYIANSoftware/ruiz-sourcing");
+  await page.keyboard.press("Escape");
+  // A tool with jobs only has no empty heading.
+  await tool(page, "Java").click();
+  await expect(popup(page)).not.toContainText("Sites built with it");
+});
+
 test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {
   await tool(page, "React").click();
   const bars = await popup(page).locator(".job-bar").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));

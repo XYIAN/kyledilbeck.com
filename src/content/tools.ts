@@ -1,12 +1,16 @@
 // Where each tool was used, for the popups in "Tools I use". Design and rules: docs/tool-popups.md.
 // Company, title and dates live in site.ts. An example is copied word for word from that job's text
 // there; tests/tools.test.mjs fails if it is not. Nothing here may be a guess.
-import type { JobId, ToolName } from "./site";
+import type { JobId, ProjectName, ToolName } from "./site";
 
 export type Tool = {
   /** Newest first, as in site.ts. */
   jobs: readonly JobId[];
   example?: { job: JobId; text: string };
+  /** How this website uses the tool. Must be true of the code in this repository. */
+  here?: string;
+  /** Portfolio sites that use it, checked against their public code on 2026-12-23. */
+  projects?: readonly ProjectName[];
 };
 
 export const tools: Partial<Record<ToolName, Tool>> = {
@@ -14,6 +18,8 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   TypeScript: {
     jobs: ["cpt", "xyian", "yamaha"],
     example: { job: "yamaha", text: "Created a TypeScript component library and snippet libraries to speed up development." },
+    here: "Every component and all the content behind these pages.",
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
   Python: {
     jobs: ["xyian", "media-capital"],
@@ -34,10 +40,14 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   React: {
     jobs: ["cpt", "xyian", "yamaha", "bluon", "ikaun", "media-capital", "freelance", "dd"],
     example: { job: "yamaha", text: "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team." },
+    here: "Every part of these pages, this popup included.",
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
   "Next.js": {
     jobs: ["cpt", "xyian"],
     example: { job: "cpt", text: "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens, with device pairing and CI guards that block personal data from shipping." },
+    here: "Builds every page ahead of time, so there is no server to wait for.",
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
   "React Native": {
     jobs: ["bluon", "ikaun"],
@@ -82,9 +92,11 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   "GitHub Actions": {
     jobs: ["xyian"],
     example: { job: "xyian", text: "Delivered and maintained private SaaS products for payments, analytics, real-time dashboards and productivity, with GitHub Actions pipelines for automated testing and deployment." },
+    here: "Builds and tests every change before it is merged.",
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
   // Netlify: the XYIAN sites on the Portfolio page. BigQuery: the resume's Bluon entry.
-  Netlify: { jobs: ["xyian"] },
+  Netlify: { jobs: ["xyian"], projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"] },
   BigQuery: { jobs: ["bluon"] },
   GA4: {
     jobs: ["bluon"],
@@ -123,12 +135,12 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   // 2026-12-23. That text lists names only, so there is no example sentence.
   JavaScript: { jobs: ["bluon", "ikaun", "media-capital", "dd"] },
   SQL: { jobs: ["bluon", "dd"] },
-  HTML: { jobs: ["media-capital", "dd"] },
-  "CSS / SCSS": { jobs: ["xyian", "ikaun", "dd"] },
+  HTML: { jobs: ["media-capital", "dd"], here: "This popup is a plain HTML dialog, no library." },
+  "CSS / SCSS": { jobs: ["xyian", "ikaun", "dd"], here: "One set of sizes, one file per colour theme, and all of the motion." },
   "Redux Toolkit": { jobs: ["bluon"] },
-  PrimeReact: { jobs: ["yamaha"] },
+  PrimeReact: { jobs: ["yamaha"], projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"] },
   MUI: { jobs: ["yamaha"] },
-  "Tailwind CSS": { jobs: ["xyian"] },
+  "Tailwind CSS": { jobs: ["xyian"], here: "Places things on the page, such as these columns.", projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"] },
   MongoDB: { jobs: ["bluon"] },
   GCP: { jobs: ["bluon"] },
   Docker: { jobs: ["bluon", "media-capital"] },
