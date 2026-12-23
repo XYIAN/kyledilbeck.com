@@ -29,10 +29,19 @@ test("no age, no phone number, one contact address", () => {
   }
 });
 
-test("unapproved role wording is not published", () => {
+// The CPT entry carries the five sentences Kyle approved for the resume, and the resume link points
+// at the XYIAN/Resume release.
+test("CPT role and resume link match the published resume", () => {
   const home = read("index.html");
-  assert.match(home, /data-pending="true"/);
-  assert.doesNotMatch(text(home), /five-person|per-site repositories|seven screens/i);
+  const t = text(home).replace(/\s+/g, " ");
+  assert.doesNotMatch(home, /data-pending="true"/, "a role is still a placeholder");
+  assert.match(t, /Sr\. Software Engineer · CPT Group/);
+  assert.match(t, /Jul 2025 to Present/);
+  for (const s of ["five-person team", "100+ clean per-site repositories", "seven screens", "automated Jira reporting into Slack"]) {
+    assert.ok(t.includes(s), `CPT wording lacks "${s}"`);
+  }
+  assert.match(home, /href="https:\/\/github\.com\/XYIAN\/Resume\/releases\/latest\/download\/Kyle-Dilbeck-Resume\.pdf"/);
+  assert.match(t, /May 2021/);
 });
 
 // The old page listed TypeScript and Java twice with different self-ratings.
