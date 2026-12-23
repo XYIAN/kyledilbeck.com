@@ -6,10 +6,27 @@ import { Experience } from "@/components/Experience";
 import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
-import { education, services, site, skills } from "@/content/site";
+import { Tools, type ToolGroup } from "@/components/Tools";
+import { education, roles, services, site, skills } from "@/content/site";
+import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({ path: "/", description: site.summary });
+
+const role = (id: string) => roles.find((r) => r.id === id)!;
+
+// Only what the popups show goes to the browser. Titles and dates come from the jobs themselves.
+const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
+  group,
+  items: items.map((name) => {
+    const tool = tools[name];
+    return {
+      name,
+      jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}` })),
+      example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
+    };
+  }),
+}));
 
 export default function Home() {
   return (
@@ -75,22 +92,8 @@ export default function Home() {
       </Section>
 
       <Section id="skills" eyebrow="My skills" title="Tools I use">
-        <dl className="skill-grid sm:grid-cols-2">
-          {skills.map((s) => (
-            <div key={s.group} className="stack-2">
-              <dt className="strong">{s.group}</dt>
-              <dd>
-                <ul className="row row-tight">
-                  {s.items.map((i) => (
-                    <li key={i} className="chip">
-                      {i}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <p className="quiet needs-script">Pick a tool to see where I used it.</p>
+        <Tools groups={toolGroups} />
       </Section>
 
       <Section id="education" eyebrow="Education" title={education.degree}>

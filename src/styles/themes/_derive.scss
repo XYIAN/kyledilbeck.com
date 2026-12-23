@@ -18,9 +18,11 @@
   $primary: map.get($palette, primary);
   $tint: 28%;
   $hover: 12%;
+  $scrim: map.get($palette, text-primary);
   @if map.get($palette, mode) == dark {
     $tint: 12%;
     $hover: 25%;
+    $scrim: $page;
   }
 
   color-scheme: map.get($palette, mode);
@@ -36,6 +38,8 @@
   --primary-text: #{map.get($palette, primary-text)};
   --header-bg: #{map.get($palette, header-bg)};
   --header-fg: #{map.get($palette, header-fg)};
+  // What dims the page behind a popup: the darkest colour of the theme.
+  --scrim: #{$scrim};
   --focus-ring: #{map.get($palette, accent-text)};
 
   // For things drawn once per mode, such as the sun and moon in the theme button.

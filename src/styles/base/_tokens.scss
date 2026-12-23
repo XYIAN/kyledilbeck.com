@@ -57,8 +57,14 @@
   --control-padding-x: 1.15rem;
   --icon-button: 2.5rem;
   --icon-size: 1.25rem;
+  --touch-target: 2.75rem;
   --chip-padding-y: var(--space-1);
   --chip-padding-x: var(--space-3);
+
+  // Popup: a sheet on phones, a box from 48rem up.
+  --popup-width: 36rem;
+  --popup-height: 85dvh;
+  --popup-scrim: 0.6;
 
   // Timeline.
   --timeline-indent: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
