@@ -91,3 +91,19 @@ a:hover {
   border-color: var(--accent);
   color: var(--accent-contrast);
 }
+
+/* Plain-link stand-in for Calendly's badge, in the WordPress badge's colours, until Calendly's own
+   badge replaces it after load. Matches its corner and shape so the swap does not jump. */
+.booking-badge {
+  background: #ffc576;
+  border-color: #ffc576;
+  color: #060606;
+  border-radius: 9999px;
+  bottom: 15px;
+  right: 20px;
+}
+.booking-badge:hover {
+  background: #ffb347;
+  border-color: #ffb347;
+  color: #060606;
+}
