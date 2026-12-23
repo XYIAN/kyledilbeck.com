@@ -254,6 +254,100 @@
   font-size: var(--text-small);
 }
 
+// A chip that opens a popup.
+.chip-btn {
+  color: var(--accent-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  // It only works with JavaScript; without it, it is a plain label.
+  @media (scripting: none) {
+    color: inherit;
+    pointer-events: none;
+  }
+}
+
+.needs-script {
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+// On phones every tool is a full-size touch target, labels included so the rows line up.
+@media (max-width: 47.99rem) {
+  .skill-grid .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}
+
+// Popup. Phone first: a sheet at the bottom edge.
+.popup {
+  width: 100%;
+  max-width: none;
+  max-height: var(--popup-height);
+  margin: auto 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--border-width) solid var(--surface-border);
+  border-width: var(--border-width) 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--page-background);
+  color: var(--text-primary);
+
+  &::backdrop {
+    background: var(--scrim);
+    opacity: var(--popup-scrim);
+  }
+
+  @media (min-width: 48rem) {
+    width: var(--popup-width);
+    margin: auto;
+    border-width: var(--border-width);
+    border-radius: var(--radius-panel);
+  }
+}
+
+// The page behind a popup stays where it is.
+html:has(.popup[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.popup-body {
+  padding: var(--card-padding);
+  padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom));
+}
+
+.popup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+}
+
+.popup-example {
+  padding-left: var(--space-4);
+  border-left: var(--stroke-height) solid var(--primary);
+}
+
+.popup-jobs a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding-block: var(--space-2);
+}
+
+.popup-jobs li + li {
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
 .portrait {
   width: 100%;
   border: var(--border-width) solid var(--surface-border);

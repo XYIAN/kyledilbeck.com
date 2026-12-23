@@ -1,0 +1,107 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures";
+
+const tool = (page: Page, name: string) => page.locator("#skills").getByRole("button", { name, exact: true });
+const popup = (page: Page) => page.getByRole("dialog");
+
+test.beforeEach(async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+});
+
+test("a tool opens a popup with its example and jobs, and a job link goes to that job", async ({ page }) => {
+  await tool(page, "Java").click();
+  await expect(page.getByRole("dialog", { name: "Java" })).toBeVisible();
+  await expect(popup(page)).toContainText("with the Java REST services behind them.");
+  await expect(popup(page).getByRole("listitem")).toHaveCount(1);
+  await popup(page).getByRole("link", { name: "Yamaha Motor Sr. Software Developer · Apr 2023 to Sep 2024" }).click();
+  await expect(popup(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/#job-yamaha$/);
+  await expect(page.locator("#job-yamaha")).toBeInViewport();
+  await expect(page.locator("#job-yamaha")).toBeFocused();
+});
+
+test("every tool button opens its own popup, and only AWS and Express are plain labels", async ({ page }) => {
+  const buttons = page.locator("#skills .chip-btn");
+  await expect(buttons).toHaveCount(43);
+  for (const name of await buttons.allInnerTexts()) {
+    await tool(page, name).click();
+    await expect(popup(page).getByRole("heading", { level: 2 })).toHaveText(name);
+    expect(await popup(page).getByRole("link").count(), name).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expect(popup(page)).toHaveCount(0);
+  }
+  expect(await page.locator("#skills li.chip").allInnerTexts()).toEqual(["Express", "AWS"]);
+});
+
+test("keyboard: focus goes in, stays in, and returns to the tool", async ({ page }) => {
+  await tool(page, "React").focus();
+  await page.keyboard.press("Enter");
+  const close = popup(page).getByRole("button", { name: "Close" });
+  await expect(close).toBeFocused();
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    // Between rounds the focus may be on the browser's own controls (body), never on the page behind.
+    expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement?.closest("dialog"))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(popup(page)).toHaveCount(0);
+  await expect(tool(page, "React")).toBeFocused();
+});
+
+test("the Close button and a click outside close it, a click inside does not, and the page does not move", async ({ page }) => {
+  await tool(page, "React").scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await tool(page, "React").click();
+  await popup(page).getByRole("heading", { level: 2 }).click();
+  await expect(popup(page)).toBeVisible();
+  await popup(page).getByRole("button", { name: "Close" }).click();
+  await expect(popup(page)).toHaveCount(0);
+  await expect(tool(page, "React")).toBeFocused();
+  await tool(page, "React").click();
+  await page.mouse.click(10, 10);
+  await expect(popup(page)).toHaveCount(0);
+  await expect(tool(page, "React")).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]] as const) {
+  test(`fits at ${width} px: ${width < 768 ? "a sheet at the bottom" : "a centred box"}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    if (width < 768) {
+      const heights = await page.locator("#skills .chip").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    }
+    // React has the most jobs, so the longest popup.
+    await tool(page, "React").click();
+    const box = (await popup(page).boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+    if (width < 768) {
+      expect(box.width).toBeCloseTo(width);
+      expect(Math.round(box.y + box.height)).toBe(height);
+      expect(box.height).toBeLessThanOrEqual(height * 0.85 + 1);
+    } else {
+      expect(box.width).toBeCloseTo(576);
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThanOrEqual(1);
+    }
+    expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+    await popup(page).getByRole("link").last().scrollIntoViewIfNeeded();
+    await expect(popup(page).getByRole("link").last()).toBeInViewport();
+  });
+}
+
+for (const scheme of ["dark", "light"] as const) {
+  test(`an open popup has no axe violations (${scheme})`, async ({ page, cspViolations }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.waitForLoadState("networkidle");
+    await tool(page, "React").click();
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    // As in accessibility.spec.ts: axe's own fetch of Calendly's stylesheet is blocked by our policy.
+    cspViolations.splice(0, cspViolations.length, ...cspViolations.filter((v) => !(/widget\.css/.test(v) && /connect-src|Connecting to/.test(v))));
+  });
+}
