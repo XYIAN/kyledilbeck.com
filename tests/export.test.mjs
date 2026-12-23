@@ -77,12 +77,11 @@ test("the portrait is on the home page and shipped images carry no metadata", ()
   }
 });
 
-// The WordPress badge (Calendly.initBadgeWidget) is kept, with its colours, and loads after the page.
+// The WordPress badge (Calendly.initBadgeWidget) is kept, in the theme's colours, and loads after the page.
 test("Calendly's badge is set up in the client bundle, not in the HTML", () => {
   const dir = new URL("../out/_next/static/chunks/", import.meta.url);
   const js = readdirSync(dir).filter((f) => f.endsWith(".js")).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   assert.match(js, /initBadgeWidget/);
-  assert.match(js, /--primary-text/, "the badge takes its colours from the theme");
   assert.match(js, /requestIdleCallback/);
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html"]) {
     assert.doesNotMatch(read(p), /widget\.js/, `${p} loads Calendly's script up front`);

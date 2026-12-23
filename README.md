@@ -3,7 +3,7 @@
 Source for Kyle Dilbeck's personal site: Next.js (App Router) exported as static files, replacing the
 current WordPress site.
 
-Status: scaffold. The live site at kyledilbeck.com is still WordPress and is **not** deployed from this
+Status: built, not deployed. The live site at kyledilbeck.com is still WordPress and is **not** deployed from this
 repo. No custom domain or DNS record points at a build of this repo.
 
 ## Develop
@@ -14,20 +14,26 @@ npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
 npm run build      # writes the static site to out/
-npm test           # checks the export in out/ (run after build)
+npm test           # checks the export in out/ and the theme rules (run after build)
+npm run e2e        # browser tests with axe, against out/ (run after build)
+npm run preview    # serves out/ to look at the finished site
 ```
 
-Node 26 (`.nvmrc`; Node 24 or newer works).
+Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-test run needs
+`npx playwright install chromium`. CI runs the same steps on every pull request.
 
 ## Layout
 
 - `src/content/site.ts`: all wording (summary, roles, skills, projects). Edit content here.
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
-- `src/components/`: header, footer, section and experience list.
-- `tests/export.test.mjs`: asserts the routes exist and that no age, phone number or unapproved role
-  wording is published.
+- `src/components/`: header, theme button, sections, experience list, Calendly badge and scheduler.
+- `src/styles/`: base (sizes) and themes (colours). **[How themes work and how to add one](src/styles/README.md).**
+- `src/lib/`: page metadata, Calendly loading, theme switching.
+- `tests/`: checks on the built files: routes, privacy (no age or phone number), wording, headers, theme contrast.
+- `e2e/`: Playwright tests: accessibility in both themes, booking, theme switching, motion, security headers.
+- `scripts/csp.mjs`: runs after the build and writes each page's Content Security Policy.
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
-- `netlify.toml`: build settings and security headers. Draft deploys send `X-Robots-Tag: noindex`.
+- `netlify.toml`: build settings. `public/_headers`: security headers, with `noindex` until cutover.
 
 ## Branches
 

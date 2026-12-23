@@ -299,6 +299,41 @@
   }
 }
 
+// Round button that holds one icon.
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--accent-text);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  // It only works with JavaScript.
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+.when-dark {
+  display: var(--when-dark);
+}
+
+.when-light {
+  display: var(--when-light);
+}
+
 // Plain-link stand-in for Calendly's badge until Calendly's own replaces it after load. Matches its
 // corner so the swap does not jump.
 .booking-badge {
@@ -313,7 +348,7 @@
   position: relative;
   padding-left: var(--timeline-indent);
 
-  // Gold where you are now, fading into the past.
+  // Bright where you are now, fading into the past.
   &::before {
     content: "";
     position: absolute;

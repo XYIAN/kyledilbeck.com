@@ -15,13 +15,17 @@ declare global {
   }
 }
 
-/** A colour token of the active theme, as written in src/styles/themes (for example "#ffc576"). */
-const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/** A palette colour of the current theme, always as #rrggbb (the build shortens #ffffff to #fff). */
+function token(name: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value.replace(/^#(\w)(\w)(\w)$/, "#$1$1$2$2$3$3");
+}
 
-/** Calendly takes its colours as address parameters: hex without the "#". */
+/** Calendly takes its colours as address parameters, hex without the "#": those of the current theme. */
 function themedUrl(kind: "popup" | "inline"): string {
-  const hex = (part: string) => token(`--scheduler-${kind}-${part}`).replace("#", "");
-  const colours = `background_color=${hex("bg")}&text_color=${hex("text")}&primary_color=${hex("primary")}`;
+  const hex = (name: string) => token(name).replace("#", "");
+  const background = hex(kind === "inline" ? "--surface-card" : "--page-background");
+  const colours = `background_color=${background}&text_color=${hex("--text-primary")}&primary_color=${hex("--primary")}`;
   return `${site.booking.url}?${kind === "inline" ? `${site.booking.inlineOptions}&` : ""}${colours}`;
 }
 
@@ -79,13 +83,27 @@ export async function openBooking(): Promise<void> {
 }
 
 /**
- * The same badge the WordPress site shows: same text, colours and popup theme. Calendly inserts it
+ * The badge the WordPress site shows, in the current theme's colours. Calendly inserts it
  * as the first element of <body>, which would make it the first Tab stop, ahead of the skip link;
  * it is moved to the end of <body>, where the plain link it replaces was. Calendly's badge is a
  * role="button" element with tabindex 0 that opens the popup on Enter or Space.
  */
 export function showBadge(): HTMLElement | null {
-  if (!window.Calendly || document.querySelector(".calendly-badge-widget")) return null;
+  return document.querySelector(".calendly-badge-widget") ? null : drawBadge();
+}
+
+/** Calendly fixes the colours when it makes the badge, so a theme change makes it again. */
+export function recolourBadge(): void {
+  const current = document.querySelector(".calendly-badge-content");
+  if (!current) return;
+  const hadFocus = document.activeElement === current;
+  const badge = drawBadge();
+  if (hadFocus) badge?.focus();
+}
+
+/** initBadgeWidget removes the badge it made before, so calling this again leaves exactly one. */
+function drawBadge(): HTMLElement | null {
+  if (!window.Calendly) return null;
   window.Calendly.initBadgeWidget({
     url: themedUrl("popup"),
     text: "Book a Call",

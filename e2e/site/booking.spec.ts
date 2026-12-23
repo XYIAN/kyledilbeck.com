@@ -1,9 +1,11 @@
 import { calendlyCalls, expect, STUB, test } from "../support/fixtures";
 
-const THEMED = "https://calendly.com/xyian?background_color=020202&text_color=ffc576&primary_color=ffc576";
-// The WordPress Booking page's inline settings.
+// The colours of the blue themes (src/styles/themes/palettes); the browser's default scheme is light.
+const LIGHT = "https://calendly.com/xyian?background_color=ffffff&text_color=0b1b36&primary_color=1d5fd1";
+const DARK = "https://calendly.com/xyian?background_color=080c14&text_color=edf3fc&primary_color=7cb8f5";
+// The WordPress Booking page's inline settings, in the theme's colours.
 const INLINE =
-  "https://calendly.com/xyian?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=1a1a1a&text_color=ffc576&primary_color=f4a132";
+  "https://calendly.com/xyian?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=e9f1fc&text_color=0b1b36&primary_color=1d5fd1";
 
 test("Calendly's badge replaces the plain link only after the page has loaded", async ({ page, calendlyRequests }) => {
   // The prerendered page ships the plain link in the corner and no Calendly script.
@@ -14,8 +16,27 @@ test("Calendly's badge replaces the plain link only after the page has loaded", 
   await expect(page.locator(".calendly-badge-widget")).toHaveCount(1);
   await expect(page.locator("a.booking-badge")).toHaveCount(0);
   const badge = (await calendlyCalls(page)).find(([kind]) => kind === "badge");
-  expect(badge?.[1]).toMatchObject({ url: THEMED, text: "Book a Call", color: "#ffc576", textColor: "#060606", branding: false });
+  expect(badge?.[1]).toMatchObject({ url: LIGHT, text: "Book a Call", color: "#1d5fd1", textColor: "#ffffff", branding: false });
   expect(calendlyRequests.some((u) => u.endsWith("/widget.js"))).toBe(true);
+});
+
+test("the badge and its popup follow the theme, by the button and by the system", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.goto("/");
+  const badge = page.locator(".calendly-badge-content");
+  await expect(badge).toHaveCSS("background-color", "rgb(29, 95, 209)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(badge).toHaveCSS("background-color", "rgb(124, 184, 245)");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(badge).toHaveCSS("background-color", "rgb(29, 95, 209)");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(badge).toHaveCSS("background-color", "rgb(124, 184, 245)");
+  await expect(badge).toHaveCSS("color", "rgb(6, 16, 29)");
+  await badge.click();
+  expect((await calendlyCalls(page)).findLast(([kind]) => kind === "popup")?.[1]).toEqual({ url: DARK });
+  // Still one badge, still last in <body>, so the skip link stays the first Tab stop.
+  await expect(page.locator(".calendly-badge-widget")).toHaveCount(1);
+  expect(await page.evaluate(() => document.querySelector(".calendly-badge-widget")?.compareDocumentPosition(document.querySelector("main")!))).toBe(2);
 });
 
 test("client-side navigation keeps exactly one badge", async ({ page, calendlyRequests }) => {
@@ -32,7 +53,7 @@ test("a Book a Call button opens the themed popup", async ({ page, calendlyReque
   await page.goto("/contact/");
   await page.getByRole("main").getByRole("link", { name: "Book a Call" }).click();
   await expect(page.locator(".calendly-overlay")).toHaveCount(1);
-  expect((await calendlyCalls(page)).find(([kind]) => kind === "popup")?.[1]).toEqual({ url: THEMED });
+  expect((await calendlyCalls(page)).find(([kind]) => kind === "popup")?.[1]).toEqual({ url: LIGHT });
   await expect(page).toHaveURL(/\/contact\/$/);
 });
 

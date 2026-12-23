@@ -1,4 +1,4 @@
-// "Studio light": still gold light behind the page and the portrait. Drawn from theme tokens, so a new
+// "Studio light": still light in the theme's main colour behind the page and the portrait. Drawn from theme tokens, so a new
 // theme lights itself. Nothing here moves; see _motion.
 body {
   position: relative;
@@ -32,7 +32,7 @@ body::before {
     background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 42%, transparent), transparent);
   }
 
-  // A thin gold frame set off from the picture.
+  // A thin frame set off from the picture.
   &::after {
     content: "";
     position: absolute;
@@ -44,7 +44,7 @@ body::before {
   }
 }
 
-// A short gold stroke under the main heading of a page.
+// A short stroke under the main heading of a page.
 .stroke::after {
   content: "";
   display: block;
@@ -56,7 +56,7 @@ body::before {
   transform-origin: left;
 }
 
-// Cards have a lit top edge and, when lifted, a gold rim and a shadow. Rim and shadow sit on their own
+// Cards have a lit top edge and, when lifted, a bright rim and a shadow. Rim and shadow sit on their own
 // layer so only its opacity changes.
 .card-lift {
   position: relative;

@@ -7,7 +7,9 @@ window.__calendly = window.__calendly || [];
 window.Calendly = {
   initBadgeWidget(o) {
     window.__calendly.push(["badge", o]);
-    const w = document.createElement("div");
+    // Like the real widget.js: a new badge replaces the one it made before.
+    if (window.__badge) window.__badge.parentNode.removeChild(window.__badge);
+    const w = (window.__badge = document.createElement("div"));
     w.className = "calendly-badge-widget";
     const c = document.createElement("div");
     c.className = "calendly-badge-content";
