@@ -86,6 +86,35 @@ test("the Booking page embeds the scheduler at full height with the WordPress se
   expect((await frame.boundingBox())!.height).toBeGreaterThanOrEqual(690);
 });
 
+test("Calendly's frames show the page behind them in the dark theme, not a white box", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/booking/");
+  const inline = page.locator("[data-booking-inline] iframe");
+  await expect(inline).toHaveCount(1);
+  await page.locator(".calendly-badge-content").click();
+  const popup = page.locator(".calendly-overlay iframe");
+  for (const frame of [inline, popup]) {
+    await expect(frame).toHaveCSS("color-scheme", "light");
+  }
+  await expect(page.frameLocator("[data-booking-inline] iframe").getByText("Stub")).toBeVisible();
+  // The stub page has no background, so any colour here is the browser's backdrop.
+  const pixel = await inline.evaluate((f) => {
+    const { x, y } = f.getBoundingClientRect();
+    return { x: x + 40, y: y + 40, width: 1, height: 1 };
+  });
+  const shot = (await page.screenshot({ clip: pixel })).toString("base64");
+  const rgb = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement("canvas").getContext("2d")!;
+    c.drawImage(img, 0, 0);
+    return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, shot);
+  expect(Math.max(...rgb), `colour behind the frame: ${rgb}`).toBeLessThan(80);
+});
+
 test("without Calendly the Booking page still offers the link", async ({ page }) => {
   await page.route(/calendly\.com/, (route) => route.abort());
   await page.goto("/booking/");

@@ -399,6 +399,12 @@ html:has(.popup[open]) {
   padding: 0;
 }
 
+// Calendly's page has no dark scheme. Without this, browsers paint white behind its frame on our dark page.
+.scheduler iframe,
+.calendly-overlay iframe {
+  color-scheme: light;
+}
+
 .scheduler-note {
   padding: var(--card-padding);
 }
