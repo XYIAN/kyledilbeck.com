@@ -30,7 +30,7 @@ type Tool = {
   example?: { job: JobId; text: string };  // word for word from that job's text in site.ts
   here?: string;  // how this website uses it; a test ties each one to the code
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
-  sample?: { language: string; code: string };
+  sample?: string;  // a file in content/samples
   repos?: readonly { name: string; href: string }[];
 };
 
@@ -47,7 +47,7 @@ const tools: Partial<Record<ToolName, Tool>> = {
 - **Where the jobs come from:** the released resume and this site first. Where those are silent, the Feb
   2025 resume and the WordPress site, which name the tools per job (Kyle approved this, 2026-12-23). Those
   tools have no example sentence, because the old text only lists names.
-- **Code samples are generic.** They are written for this page, at most ten lines, labelled "Code sample",
+- **Code samples are generic.** They are written for this page, at most twelve short lines, labelled "Code sample",
   and never taken from a job's code. The "Practice" group has none: mentoring is not a code sample.
 - **New wording needs Kyle's yes,** always for CPT Group.
 

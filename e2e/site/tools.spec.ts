@@ -23,17 +23,16 @@ test("a tool opens a popup with its example and jobs, and a job link goes to tha
   await expect(page.locator("#job-yamaha")).toBeFocused();
 });
 
-test("every tool button opens its own popup, and only AWS and Express are plain labels", async ({ page }) => {
+test("every tool opens its own popup", async ({ page }) => {
   const buttons = page.locator("#skills .chip-btn");
-  await expect(buttons).toHaveCount(43);
+  await expect(buttons).toHaveCount(45);
   for (const name of await buttons.allInnerTexts()) {
     await tool(page, name).click();
     await expect(popup(page).getByRole("heading", { level: 2 })).toHaveText(name);
-    expect(await popup(page).getByRole("link").count(), name).toBeGreaterThan(0);
+    expect(await popup(page).locator("a, pre").count(), name).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
     await expect(popup(page)).toHaveCount(0);
   }
-  expect(await page.locator("#skills li.chip").allInnerTexts()).toEqual(["Express", "AWS"]);
 });
 
 test("keyboard: focus goes in, stays in, and returns to the tool", async ({ page }) => {
@@ -65,6 +64,20 @@ test("the Close button and a click outside close it, a click inside does not, an
   await expect(popup(page)).toHaveCount(0);
   await expect(tool(page, "React")).toBeFocused();
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+test("a code sample shows as written, and a long line scrolls inside its box", async ({ page }) => {
+  await tool(page, "AWS").click();
+  const sample = popup(page).getByRole("region", { name: "AWS code sample" });
+  await expect(sample).toContainText("getSignedUrl(s3, get, { expiresIn: 300 })");
+  // AWS has no job yet, so no empty heading.
+  await expect(popup(page)).not.toContainText("used it");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await sample.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(0);
+  expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+  await sample.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => sample.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
 });
 
 test("a tool used on this site and the portfolio sites says so, with links", async ({ page }) => {

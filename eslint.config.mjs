@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Shown on the page, not part of it. tests/tools.test.mjs checks them.
+    "content/samples/**",
   ]),
 ]);
 

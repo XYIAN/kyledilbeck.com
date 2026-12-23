@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
@@ -26,6 +28,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     return {
       name,
       jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
+      sample: tool?.sample && readFileSync(join(process.cwd(), "content/samples", tool.sample), "utf8").trimEnd(),
       here: tool?.here,
       projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },

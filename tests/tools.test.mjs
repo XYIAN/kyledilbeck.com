@@ -1,7 +1,9 @@
 // Keeps the tool popups honest: see docs/tool-popups.md. Reads the content files themselves.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import * as sass from "sass";
+import ts from "typescript";
 import { projects, roles, skills } from "../src/content/site.ts";
 import { tools } from "../src/content/tools.ts";
 
@@ -19,7 +21,6 @@ test("every tool with content is in the skills list, and its jobs exist, newest 
   assert.ok(Object.keys(tools).length > 40, "tools not found");
   for (const [name, tool] of Object.entries(tools)) {
     assert.ok(names.includes(name), `${name} is not in the skills list`);
-    assert.ok(tool.jobs.length > 0, `${name} has no job`);
     assert.deepEqual(tool.jobs, jobIds.filter((id) => tool.jobs.includes(id)), `${name}: unknown, repeated or unsorted job`);
   }
 });
@@ -55,6 +56,26 @@ test("portfolio sites named in a popup link to their public code", () => {
   for (const name of named) assert.match(projects.find((p) => p.name === name)?.source ?? "", /^https:\/\/github\.com\/XYIAN/, name);
 });
 
-test("only the tools without a known job have no content", () => {
-  assert.deepEqual(names.filter((n) => !(n in tools)), ["Express", "AWS"]);
+test("every tool has content, and only Express and AWS have no job", () => {
+  assert.deepEqual(names.filter((n) => !(n in tools)), []);
+  assert.deepEqual(names.filter((n) => tools[n].jobs.length === 0), ["Express", "AWS"]);
+});
+
+test("every tool outside Practice has its own short code sample, and no file is left over", () => {
+  const dir = new URL("../content/samples/", import.meta.url);
+  const practice = skills.find((s) => s.group === "Practice").items;
+  assert.deepEqual(names.filter((n) => !tools[n].sample), practice);
+  const used = names.flatMap((n) => tools[n].sample ?? []);
+  assert.deepEqual(used.toSorted(), readdirSync(dir).sort());
+  for (const file of used) {
+    const code = readFileSync(new URL(file, dir), "utf8");
+    const lines = code.trimEnd().split("\n");
+    assert.ok(lines.length <= 12, `${file} has ${lines.length} lines`);
+    assert.ok(Math.max(...lines.map((l) => l.length)) <= 66, `${file} has a line that is too long for a phone`);
+    if (/\.(m?js|tsx?)$/.test(file)) {
+      const { parseDiagnostics } = ts.createSourceFile(file, code, ts.ScriptTarget.Latest);
+      assert.deepEqual(parseDiagnostics.map((d) => d.messageText), [], file);
+    }
+    if (file.endsWith(".scss")) sass.compileString(code);
+  }
 });

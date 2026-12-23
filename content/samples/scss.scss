@@ -1,0 +1,12 @@
+.card {
+  padding: var(--card-padding);
+  background: var(--surface-card);
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  @media (min-width: 48rem) {
+    display: grid;
+  }
+}
