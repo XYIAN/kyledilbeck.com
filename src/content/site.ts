@@ -190,10 +190,12 @@ export const education = {
 } as const;
 
 // Pictures are the public home pages as captured on 2026-12-23.
-export const projects: readonly { name: string; href: string; kind: string; blurb: string; image?: string }[] = [
+// `source` is the site's public code.
+export type ProjectName = "Bluon" | "Mumbo Beatz" | "Juan Ruiz Sourcing" | "Open source";
+export const projects: readonly { name: ProjectName; href: string; source?: string; kind: string; blurb: string; image?: string }[] = [
   { name: "Bluon", href: "https://bluon.com", kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
-  { name: "Mumbo Beatz", href: "https://mumbobeatz.com", image: "/images/work-mumbo-beatz.webp", kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
-  { name: "Juan Ruiz Sourcing", href: "https://juanruiz.work", image: "/images/work-juan-ruiz-sourcing.webp", kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
+  { name: "Mumbo Beatz", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", image: "/images/work-mumbo-beatz.webp", kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
+  { name: "Juan Ruiz Sourcing", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", image: "/images/work-juan-ruiz-sourcing.webp", kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
   { name: "Open source", href: "https://github.com/XYIAN", kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
 ];
 

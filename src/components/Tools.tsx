@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Span } from "@/lib/timeline";
 
 export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
-export type ToolEntry = { name: string; jobs: readonly ToolJob[]; example?: { text: string; company: string } };
+export type ToolProject = { name: string; href: string; source?: string; blurb: string };
+export type ToolEntry = {
+  name: string;
+  jobs: readonly ToolJob[];
+  example?: { text: string; company: string };
+  here?: string;
+  projects: readonly ToolProject[];
+};
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 
 /**
@@ -118,6 +125,36 @@ export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; fir
                 <span>Now</span>
               </p>
             </div>
+
+            {shown.tool.here || shown.tool.projects.length > 0 ? (
+              <div className="stack-2">
+                <h3 className="strong">Sites built with it</h3>
+                <ul className="popup-sites">
+                  {shown.tool.here ? (
+                    <li>
+                      <p className="strong">This site</p>
+                      <p className="small quiet">{shown.tool.here}</p>
+                    </li>
+                  ) : null}
+                  {shown.tool.projects.map((project) => (
+                    <li key={project.name}>
+                      <p className="strong">{project.name}</p>
+                      <p className="small quiet">{project.blurb}</p>
+                      <p className="link-row small">
+                        <a href={project.href} rel="noopener">
+                          Open<span className="sr-only"> {project.name}</span>
+                        </a>
+                        {project.source ? (
+                          <a href={project.source} rel="noopener">
+                            Code<span className="sr-only"> of {project.name}</span> on GitHub
+                          </a>
+                        ) : null}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </dialog>

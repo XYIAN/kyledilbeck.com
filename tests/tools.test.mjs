@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { roles, skills } from "../src/content/site.ts";
+import { projects, roles, skills } from "../src/content/site.ts";
 import { tools } from "../src/content/tools.ts";
 
 const names = skills.flatMap((s) => s.items);
@@ -31,6 +31,28 @@ test("every example is word for word from a job that lists the tool", () => {
     assert.ok(jobs.includes(example.job), `${name}: the example's job is not in its list`);
     assert.ok([role.summary, ...role.bullets].includes(example.text), `${name}: the example is not in the ${example.job} text`);
   }
+});
+
+test("what the popups say about this site is true of this repository", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const installed = { ...pkg.dependencies, ...pkg.devDependencies };
+  const proof = {
+    TypeScript: "typescript" in installed,
+    React: "react" in installed,
+    "Next.js": "next" in installed,
+    "Tailwind CSS": "tailwindcss" in installed,
+    "CSS / SCSS": "sass" in installed,
+    HTML: readFileSync(new URL("../src/components/Tools.tsx", import.meta.url), "utf8").includes("<dialog"),
+    "GitHub Actions": readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").includes("pull_request"),
+  };
+  assert.deepEqual(Object.keys(tools).filter((n) => tools[n].here).sort(), Object.keys(proof).sort(), "a claim has no proof here");
+  for (const [name, ok] of Object.entries(proof)) assert.ok(ok, `${name} is not used here`);
+});
+
+test("portfolio sites named in a popup link to their public code", () => {
+  const named = new Set(Object.values(tools).flatMap((t) => t.projects ?? []));
+  assert.ok(named.size > 0);
+  for (const name of named) assert.match(projects.find((p) => p.name === name)?.source ?? "", /^https:\/\/github\.com\/XYIAN/, name);
 });
 
 test("only the tools without a known job have no content", () => {

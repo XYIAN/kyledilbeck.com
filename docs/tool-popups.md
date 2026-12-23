@@ -11,7 +11,9 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
    popup and goes to that job in the Experience section.
 4. **Timeline:** one bar per job, under its dates, on the same line of years for every job. The bars show how long the *job* lasted, not
    daily use of the tool, so the heading is "Jobs where I used it".
-5. **Repositories:** links to Kyle's public repositories that use the tool, once there are any.
+5. **Sites built with it:** this website, with a line on how it uses the tool, and the portfolio sites
+   with links to the site and its public code (Kyle's idea, 2026-12-23).
+6. **Repositories:** links to example repositories, once there are any.
 
 A part with nothing to show is left out. A tool with nothing at all stays a plain label and is not a
 button. AWS and Express have no job in any published text: they get a popup with their code sample, and
@@ -26,6 +28,8 @@ The jobs stay in `src/content/site.ts`. Each gets a short `id` that never change
 type Tool = {
   jobs?: readonly JobId[];  // jobs in site.ts; title, company and dates come from there
   example?: { job: JobId; text: string };  // word for word from that job's text in site.ts
+  here?: string;  // how this website uses it; a test ties each one to the code
+  projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: { language: string; code: string };
   repos?: readonly { name: string; href: string }[];
 };
@@ -86,5 +90,6 @@ Each is its own pull request with its tests.
 3. The popup: buttons, dialog, example and job links. Playwright at 390, 768 and 1280 px, keyboard and
    focus, axe in both themes.
 4. The timeline and the motion, with the reduced-motion test.
-5. The code samples, for Kyle to review. AWS and Express become buttons here.
-6. Later: repository links, once the public repositories exist.
+5. This site and the portfolio sites.
+6. The code samples, for Kyle to review. AWS and Express become buttons here.
+7. Later: repository links, once the public repositories exist.

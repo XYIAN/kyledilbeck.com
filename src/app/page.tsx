@@ -7,7 +7,7 @@ import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { Tools, type ToolGroup } from "@/components/Tools";
-import { education, roles, services, site, skills } from "@/content/site";
+import { education, projects, roles, services, site, skills } from "@/content/site";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 import { spans } from "@/lib/timeline";
@@ -26,6 +26,8 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     return {
       name,
       jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
+      here: tool?.here,
+      projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
     };
   }),
