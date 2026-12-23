@@ -1,0 +1,45 @@
+// Palette in, colour tokens out. Nothing here names a colour, so every theme derives the same way.
+@use "sass:color";
+@use "sass:map";
+@use "sass:math";
+@use "palettes" as p;
+
+// A mix, rounded to whole channels so the browser and the contrast test read plain hex.
+@function blend($top, $bottom, $amount) {
+  $c: color.mix($top, $bottom, $amount);
+  @return rgb(
+    math.round(color.channel($c, "red", $space: rgb)),
+    math.round(color.channel($c, "green", $space: rgb)),
+    math.round(color.channel($c, "blue", $space: rgb))
+  );
+}
+
+@mixin tokens($palette) {
+  $page: map.get($palette, page-background);
+  $primary: map.get($palette, primary);
+  $tint: 28%;
+  $hover: 12%;
+  @if map.get($palette, mode) == dark {
+    $tint: 12%;
+    $hover: 25%;
+  }
+
+  color-scheme: map.get($palette, mode);
+  --page-background: #{$page};
+  --surface-card: #{map.get($palette, surface-card)};
+  --surface-border: #{map.get($palette, surface-border)};
+  --surface-accent: #{blend($primary, $page, $tint)};
+  --text-primary: #{map.get($palette, text-primary)};
+  --text-secondary: #{map.get($palette, text-secondary)};
+  --accent-text: #{map.get($palette, accent-text)};
+  --primary: #{$primary};
+  --primary-hover: #{blend(map.get($palette, text-primary), $primary, $hover)};
+  --primary-text: #{map.get($palette, primary-text)};
+  --header-bg: #{map.get($palette, header-bg)};
+  --header-fg: #{map.get($palette, header-fg)};
+  --focus-ring: #{map.get($palette, accent-text)};
+
+  @each $name, $value in p.$scheduler {
+    --scheduler-#{$name}: #{$value};
+  }
+}

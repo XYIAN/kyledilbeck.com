@@ -21,7 +21,7 @@ export function BookCall({ floating = false, primary = true }: { floating?: bool
   const warm = () => {
     if (!saveData()) void loadCalendly().catch(() => {});
   };
-  const classes = ["btn", primary ? "btn-primary" : "", floating ? "booking-badge fixed bottom-5 right-5 z-20 shadow-lg" : ""]
+  const classes = ["btn", primary ? "btn-primary" : "", floating ? "booking-badge" : ""]
     .filter(Boolean)
     .join(" ");
 

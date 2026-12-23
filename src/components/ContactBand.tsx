@@ -3,12 +3,12 @@ import { site } from "@/content/site";
 
 export function ContactBand() {
   return (
-    <section aria-labelledby="contact-band-title" className="my-16 rounded-2xl bg-accent-soft px-6 py-10 sm:px-10">
-      <h2 id="contact-band-title" className="text-2xl font-semibold tracking-tight">
+    <section aria-labelledby="contact-band-title" className="panel contact-band stack-4">
+      <h2 id="contact-band-title" className="heading">
         Have a project or an idea?
       </h2>
-      <p className="mt-2 max-w-2xl text-muted">{site.availability}</p>
-      <p className="mt-6 flex flex-wrap gap-3">
+      <p className="quiet measure-narrow">{site.availability}</p>
+      <p className="row">
         <BookCall />
         <a className="btn" href={`mailto:${site.email}`}>
           Email me

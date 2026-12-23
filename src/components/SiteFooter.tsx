@@ -2,12 +2,12 @@ import { site } from "@/content/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-4 px-6 py-8 text-sm text-muted">
+    <footer className="site-footer">
+      <div className="page-shell flex flex-wrap justify-between">
         <p>
           {site.name} · {site.location}
         </p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+        <ul className="link-row">
           <li>
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </li>

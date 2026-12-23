@@ -15,15 +15,15 @@ export default function Home() {
   return (
     <>
       <PersonJsonLd />
-      <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1fr_18rem]">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="hero hero-layout">
+        <div className="stack-6">
+          <p className="eyebrow">
             {site.title} · {site.location}
           </p>
-          <h1 className="mt-4 text-5xl font-semibold tracking-tight sm:text-7xl">{site.name}</h1>
-          <p className="mt-6 max-w-3xl text-2xl leading-snug text-muted sm:text-3xl">{site.tagline}</p>
-          <p className="mt-6 max-w-2xl text-lg">{site.summary}</p>
-          <p className="mt-8 flex flex-wrap gap-3">
+          <h1 className="display">{site.name}</h1>
+          <p className="tagline measure">{site.tagline}</p>
+          <p className="lead measure-narrow">{site.summary}</p>
+          <p className="row">
             <BookCall />
             <Link className="btn" href="/contact/">
               Get in touch
@@ -45,23 +45,23 @@ export default function Home() {
           height={site.photo.height}
           sizes="(min-width: 768px) 18rem, 14rem"
           priority
-          className="mx-auto w-56 rounded-2xl border border-line md:w-full"
+          className="portrait"
         />
       </section>
 
       <Section id="services" eyebrow="What I do" title="Software that ships and keeps shipping">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="card-grid sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
-            <li key={s.name} className="rounded-xl border border-line bg-surface p-5">
-              <h3 className="font-semibold">{s.name}</h3>
-              <p className="mt-1 text-sm text-muted">{s.blurb}</p>
+            <li key={s.name} className="card stack-2">
+              <h3 className="strong">{s.name}</h3>
+              <p className="small quiet">{s.blurb}</p>
             </li>
           ))}
         </ul>
       </Section>
 
       <Section id="about" eyebrow="About me" title="From hobby projects to enterprise migrations">
-        <div className="max-w-3xl space-y-4">
+        <div className="measure stack-4">
           {site.about.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -73,14 +73,14 @@ export default function Home() {
       </Section>
 
       <Section id="skills" eyebrow="My skills" title="Tools I use">
-        <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        <dl className="skill-grid sm:grid-cols-2">
           {skills.map((s) => (
-            <div key={s.group}>
-              <dt className="font-semibold">{s.group}</dt>
-              <dd className="mt-3">
-                <ul className="flex flex-wrap gap-2">
+            <div key={s.group} className="stack-2">
+              <dt className="strong">{s.group}</dt>
+              <dd>
+                <ul className="row row-tight">
                   {s.items.map((i) => (
-                    <li key={i} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">
+                    <li key={i} className="chip">
                       {i}
                     </li>
                   ))}
@@ -95,7 +95,7 @@ export default function Home() {
         <p>
           {education.school} · {education.years}
         </p>
-        <p className="mt-1 text-muted">{education.note}</p>
+        <p className="quiet">{education.note}</p>
       </Section>
 
       <Section id="testimonials" eyebrow="Testimonials" title="What clients and managers say">

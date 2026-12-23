@@ -16,16 +16,11 @@ export const site = {
     "The thread through all of it is modernization. I take software that has become slow to change (an ExtJS dealer system, a legacy PHP site, a single repository with a branch per customer) and move it onto a stack and a workflow a team can keep shipping on.",
   ],
   email: "Jobs@kyledilbeck.com",
-  // Calendly page behind every "Book a Call" control, as on the WordPress site. The popup and badge
-  // use the same colours as the WordPress badge (Calendly.initBadgeWidget on kyledilbeck.com).
+  // Calendly page behind every "Book a Call" control, as on the WordPress site. Its colours come from
+  // the theme (src/styles/themes); inlineOptions are the WordPress Booking page's settings.
   booking: {
     url: "https://calendly.com/xyian",
-    popupUrl: "https://calendly.com/xyian?background_color=020202&text_color=ffc576&primary_color=ffc576",
-    // The WordPress Booking page's inline scheduler settings, unchanged.
-    inlineUrl:
-      "https://calendly.com/xyian?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=1a1a1a&text_color=ffc576&primary_color=f4a132",
-    badgeColor: "#ffc576",
-    badgeTextColor: "#060606",
+    inlineOptions: "hide_landing_page_details=1&hide_gdpr_banner=1",
   },
   photo: { src: "/images/kyle-dilbeck-720.webp", small: "/images/kyle-dilbeck-360.webp", width: 720, height: 991, alt: "Portrait of Kyle Dilbeck" },
   links: [
