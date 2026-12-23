@@ -4,7 +4,7 @@ export function Experience() {
   return (
     <ol className="timeline">
       {roles.map((r) => (
-        <li key={`${r.company}-${r.start}`} className="measure stack-2 reveal">
+        <li key={r.id} id={`job-${r.id}`} className="measure stack-2 reveal">
           <span aria-hidden="true" className="timeline-dot" />
           <p className="eyebrow eyebrow-quiet">
             {r.start} to {r.end}
