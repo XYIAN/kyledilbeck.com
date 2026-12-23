@@ -29,13 +29,17 @@ test("no age, no phone number, one contact address", () => {
   }
 });
 
-// The CPT entry carries the five sentences Kyle approved for the resume, and the resume link points
-// at the XYIAN/Resume release.
-test("CPT role and resume link match the published resume", () => {
+// The CPT and XYIAN entries carry the text Kyle approved for the live site on 2026-12-23, and the
+// resume link points at the XYIAN/Resume release.
+test("CPT and XYIAN roles match the live site, and the resume link its release", () => {
   const home = read("index.html");
   const t = text(home).replace(/\s+/g, " ");
   assert.doesNotMatch(home, /data-pending="true"/, "a role is still a placeholder");
-  assert.match(t, /Sr\. Software Engineer · CPT Group/);
+  assert.match(t, /Sr\. Software Engineer · CPT Group Inc\./);
+  assert.doesNotMatch(t, /Lead developer/i, "Kyle's official title is not lead");
+  assert.ok(t.includes("Founder &amp; Tech Consultant · XYIAN Software"));
+  assert.ok(t.includes("My primary full-time role is at CPT Group Inc."));
+  assert.doesNotMatch(t, /open to full-time/i);
   assert.match(t, /Jul 2025 to Present/);
   for (const s of ["five-person team", "100+ clean per-site repositories", "seven screens", "automated Jira reporting into Slack"]) {
     assert.ok(t.includes(s), `CPT wording lacks "${s}"`);

@@ -14,8 +14,8 @@ export default function Contact() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Get in touch</p>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">Contact</h1>
       <p className="mt-6 max-w-2xl text-lg">
-        Whether you have a new project, a job opportunity or an idea you are ready to build, I would like to hear
-        about it. Interviews, tech talks and questions are all welcome.
+        Whether you have a new project, contract work or an idea you are ready to build, I would like to hear about
+        it. Tech talks and questions are welcome too.
       </p>
       <div className="mt-8 max-w-2xl rounded-xl border border-line bg-surface p-5">
         <h2 className="font-semibold">Book a call</h2>
