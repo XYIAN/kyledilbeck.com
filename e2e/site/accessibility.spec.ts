@@ -8,7 +8,8 @@ for (const scheme of ["light", "dark"] as const) {
   for (const path of pages) {
     test(`${path} has no axe violations (${scheme})`, async ({ page, calendlyRequests, cspViolations }) => {
       void calendlyRequests;
-      await page.emulateMedia({ colorScheme: scheme });
+      // Reduced motion shows every section at full opacity; axe skips text that has not faded in yet.
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const results = await new AxeBuilder({ page })

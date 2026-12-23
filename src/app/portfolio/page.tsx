@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
 import { projects, site } from "@/content/site";
@@ -12,22 +13,33 @@ export const metadata = pageMetadata({
 export default function Portfolio() {
   return (
     <>
-      <section className="page-intro stack-6">
+      <section className="page-intro stack-6 rise">
         <p className="eyebrow">Portfolio</p>
-        <h1 className="page-title">Selected public work</h1>
+        <h1 className="page-title stroke">Selected public work</h1>
         <p className="lead quiet measure-narrow">
           Most of my work lives inside company systems. These are the pieces anyone can open.
         </p>
         <ul className="card-grid sm:grid-cols-2">
           {projects.map((p) => (
-            <li key={p.href} className="card stack-2">
-              <p className="eyebrow eyebrow-quiet">{p.kind}</p>
-              <h2 className="title">
-                <a href={p.href} rel="noopener">
-                  {p.name}
-                </a>
-              </h2>
-              <p className="quiet">{p.blurb}</p>
+            <li key={p.href} className="card card-lift work-card">
+              <div className="work-picture">
+                {p.image ? (
+                  <Image src={p.image} alt={`Home page of ${p.href.replace("https://", "")}`} width={960} height={600} sizes="(min-width: 40rem) 30rem, 100vw" />
+                ) : (
+                  <span aria-hidden="true" className="work-mark">
+                    {"</>"}
+                  </span>
+                )}
+              </div>
+              <div className="work-text stack-2">
+                <p className="eyebrow eyebrow-quiet">{p.kind}</p>
+                <h2 className="title">
+                  <a href={p.href} rel="noopener">
+                    {p.name}
+                  </a>
+                </h2>
+                <p className="quiet">{p.blurb}</p>
+              </div>
             </li>
           ))}
         </ul>

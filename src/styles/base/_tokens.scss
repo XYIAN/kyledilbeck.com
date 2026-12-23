@@ -62,4 +62,22 @@
   --timeline-indent: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   --timeline-dot: 0.75rem;
   --timeline-dot-ring: 0.25rem;
+  --timeline-line: 2px;
+
+  // Studio light.
+  --light-height: 60rem;
+  --portrait-glow: 5rem;
+  --stroke-width: 6rem;
+  --stroke-height: 3px;
+  --lift-shadow: 0 1.25rem 2.5rem -1.25rem;
+
+  // Motion.
+  --motion-quick: 220ms;
+  --motion-slow: 800ms;
+  --motion-lamp: 1400ms;
+  --motion-step: 70ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rise: 1.75rem;
+  --lift-button: 2px;
+  --lift-card: 6px;
 }

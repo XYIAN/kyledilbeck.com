@@ -12,9 +12,9 @@ export const metadata = pageMetadata({
 
 export default function MeetingConfirmation() {
   return (
-    <section className="page-intro stack-6">
+    <section className="page-intro stack-6 rise">
       <p className="eyebrow">Booked</p>
-      <h1 className="page-title">Meeting confirmation</h1>
+      <h1 className="page-title stroke">Meeting confirmation</h1>
       <p className="lead measure-narrow">
         Thank you for scheduling a meeting with me. I am looking forward to speaking with you. If you have notes or
         need a change, email me at <a href={`mailto:${site.email}`}>{site.email}</a>.

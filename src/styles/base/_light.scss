@@ -1,0 +1,113 @@
+// "Studio light": still gold light behind the page and the portrait. Drawn from theme tokens, so a new
+// theme lights itself. Nothing here moves; see _motion.
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--light-height);
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 82% 12%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 8% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+}
+
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  max-width: var(--portrait-width);
+
+  // The lamp behind the portrait.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--portrait-glow) * -1);
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 42%, transparent), transparent);
+  }
+
+  // A thin gold frame set off from the picture.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: var(--border-width) solid var(--accent-text);
+    border-radius: var(--radius-panel);
+    transform: translate(var(--space-4), var(--space-4));
+  }
+}
+
+// A short gold stroke under the main heading of a page.
+.stroke::after {
+  content: "";
+  display: block;
+  width: var(--stroke-width);
+  height: var(--stroke-height);
+  margin-top: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary), transparent);
+  transform-origin: left;
+}
+
+// Cards have a lit top edge and, when lifted, a gold rim and a shadow. Rim and shadow sit on their own
+// layer so only its opacity changes.
+.card-lift {
+  position: relative;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--primary) 7%, var(--surface-card)), var(--surface-card) 45%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--border-width) * -1);
+    border: var(--border-width) solid var(--accent-text);
+    border-radius: inherit;
+    box-shadow: var(--lift-shadow) color-mix(in srgb, var(--primary) 22%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover::after,
+  &:focus-within::after {
+    opacity: 1;
+  }
+}
+
+// Portfolio pictures
+.work-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.work-text {
+  padding: var(--card-padding);
+}
+
+.work-picture {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-bottom: var(--border-width) solid var(--surface-border);
+  background: var(--surface-accent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.work-mark {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--accent-text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-page);
+}

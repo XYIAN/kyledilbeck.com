@@ -13,7 +13,7 @@ export function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="section stack-8">
-      <div className="stack-2">
+      <div className="stack-2 reveal">
         <p className="eyebrow">{eyebrow}</p>
         <h2 id={`${id}-title`} className="heading">
           {title}
