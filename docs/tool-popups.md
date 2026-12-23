@@ -1,0 +1,75 @@
+# Tool popups
+
+Design for the "Tools I use" section, written before the code. Each tool is a button. A tap or click
+opens a popup with an example, the jobs where Kyle used the tool, and a small timeline.
+
+## What a popup shows
+
+1. **Name and group:** "React", "Front end".
+2. **Example:** one sentence about real work with the tool.
+3. **Where I used it:** each job with its title and dates, newest first. Each is a link that closes the
+   popup and goes to that job in the Experience section.
+4. **Timeline:** one bar per job on a shared line of years. The bars show how long the *job* lasted, not
+   daily use of the tool, so the heading is "Jobs where I used it".
+
+A tool with no known job stays a plain label and is not a button. An empty popup is worse than none.
+
+## Content
+
+The jobs stay in `src/content/site.ts`. Each gets a short `id` that never changes, because links use it
+(`/#job-yamaha`). A new file, `src/content/tools.ts`, says which jobs belong to a tool:
+
+```ts
+type ToolUse = {
+  job: JobId;        // a job in site.ts; title, company and dates come from there
+  example?: string;  // word for word from that job's text in site.ts
+};
+
+const toolUses: Partial<Record<ToolName, readonly ToolUse[]>> = {
+  Java: [{ job: "yamaha", example: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." }],
+};
+```
+
+- **Nothing is invented.** A test fails if an example is not in that job's text, if a job id is unknown,
+  or if a tool is not in the skills list. Dates are never typed a second time.
+- **A job may have no example.** It is then listed with its dates only.
+- **New wording needs Kyle's yes,** always for CPT Group.
+
+## Behaviour
+
+- One native `<dialog>`, opened with `showModal()`. The browser makes the page behind it inert and closes
+  it on Escape. No dialog library.
+- It also closes with its Close button and with a tap outside it.
+- Focus starts on the Close button and returns to the tool's button. We set the return ourselves,
+  because Safari does not focus a button when it is clicked.
+- The popup is named by its heading. The timeline drawing is hidden from screen readers, since the list
+  above it says the same in words.
+- The page behind does not scroll. A long popup scrolls inside itself.
+- Without JavaScript the tools look like plain labels.
+
+## Sizes, phone first
+
+| Width checked | Layout |
+|---|---|
+| 390 px (phone, the base styles) | Sheet at the bottom, full width, at most 85% of the height. Tool buttons at least 44 px high. |
+| 768 px (tablet) | Centred box, up to 36rem wide |
+| 1280 px (desktop) | The same box; the tool groups stay in two columns |
+
+All sizes are tokens in `src/styles/base/_tokens.scss`, all colours come from the theme.
+
+## Motion
+
+- The sheet slides up on a phone; the box fades and grows slightly on wider screens. Closing is quicker.
+- The timeline bars draw in from the left, one after another, once.
+- Only `transform` and `opacity` move, nothing loops, and with `prefers-reduced-motion` the popup simply
+  appears, finished.
+
+## Slices
+
+Each is its own pull request with its tests.
+
+1. This document.
+2. Content: job ids and links, `tools.ts`, and the tests that keep it honest. Nothing visible changes.
+3. The popup: buttons, dialog, example and job links. Playwright at 390, 768 and 1280 px, keyboard and
+   focus, axe in both themes.
+4. The timeline and the motion, with the reduced-motion test.
