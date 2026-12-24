@@ -1,0 +1,20 @@
+// Every theme on the site. The key is the value of <html data-theme> and what a visitor's browser
+// remembers, so it never changes once shipped.
+@use "palettes/blue-dark";
+@use "palettes/blue-light";
+@use "palettes/gold-dark";
+@use "palettes/gold-light";
+@use "palettes/terminal";
+
+$themes: (
+  "blue-dark": blue-dark.$palette,
+  "blue-light": blue-light.$palette,
+  "gold-dark": gold-dark.$palette,
+  "gold-light": gold-light.$palette,
+  // Hidden: found, not offered.
+  "terminal": terminal.$palette,
+);
+
+// Shown when the visitor has not chosen: which one depends on their system setting.
+$default-dark: "blue-dark";
+$default-light: "blue-light";

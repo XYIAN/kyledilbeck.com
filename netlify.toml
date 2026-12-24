@@ -1,0 +1,10 @@
+# Netlify serves the static export. No custom domain is attached; see README.
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "26"
+
+# Response headers are defined only in public/_headers (one place per header; see
+# scripts/headers.mjs and tests/headers.test.mjs). Do not add [[headers]] here.

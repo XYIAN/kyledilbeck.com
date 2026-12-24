@@ -1,0 +1,127 @@
+// Every size on the site. No colours here (those are in ../themes).
+:root {
+  // Type scale. The large steps grow with the window between the two limits.
+  --text-label: 0.75rem;
+  --text-code: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.25rem;
+  --text-heading: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  --text-page: clamp(2.25rem, 1.8rem + 2.2vw, 3.25rem);
+  --text-tagline: clamp(1.4rem, 1.15rem + 1.2vw, 1.9rem);
+  --text-display: clamp(2.5rem, 1.9rem + 4.4vw, 5rem);
+  --leading-body: 1.65;
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --tracking-label: 0.18em;
+  --tracking-heading: -0.025em;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  // Spacing scale.
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-section: clamp(3.5rem, 2.8rem + 2.5vw, 5rem);
+  --space-hero: clamp(4rem, 3rem + 4vw, 6.5rem);
+
+  // What the scale is used for. Change these to change a whole kind of thing.
+  --gap-inline: var(--space-3);
+  --gap-grid: var(--space-5);
+  --gap-columns: var(--space-10);
+  --card-padding: var(--space-6);
+  --page-gutter: var(--space-6);
+  --page-width: 64rem;
+  --measure: 48rem;
+  --measure-narrow: 42rem;
+  --portrait-width: 18rem;
+  --scheduler-height: 700px; // Calendly fills its box, so the box needs a fixed height.
+
+  // Shape.
+  --radius-focus: 2px;
+  --radius-card: 0.875rem;
+  --radius-panel: 1.25rem;
+  --radius-pill: 9999px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  // Controls.
+  --control-padding-y: 0.6rem;
+  --control-padding-x: 1.15rem;
+  --header-space: 7rem; // Kept free above a section you jump to: two rows on phones.
+  --badge-space: 5rem; // Kept free under the footer for the floating Book a Call.
+  --icon-button: 2.5rem;
+  --icon-size: 1.25rem;
+  --touch-target: 2.75rem;
+  --chip-padding-y: var(--space-1);
+  --chip-padding-x: var(--space-3);
+
+  // Popup: a sheet on phones, a box from 48rem up.
+  --popup-width: 36rem;
+  --popup-height: 85dvh;
+  --popup-scrim: 0.6;
+  --warp-layer: 10000; // Above Calendly's badge, which has 9999.
+  --palette-top: 12vh;
+  --palette-list: 20rem;
+  --job-line: 0.375rem;
+
+  // Easter egg.
+  --toast-width: 20rem;
+  --drone-width: 6rem;
+  --motion-flight: 6s;
+
+  // Timeline.
+  --timeline-indent: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --timeline-dot: 0.75rem;
+  --timeline-dot-ring: 0.25rem;
+  --timeline-line: 2px;
+  --timeline-head: 2.5rem;
+  --flow-arrow: 1.25rem;
+  --service-icon: 2rem;
+  --measure-job: 40rem;
+
+  // Studio light.
+  --light-height: 60rem;
+  --portrait-glow: 5rem;
+  --stroke-width: 6rem;
+  --stroke-height: 3px;
+  --art-line: 3px;
+  --pointer-light: 16rem;
+  --light-x: -100rem; // Out of sight until PointerLight.tsx sets them on a card.
+  --light-y: -100rem;
+  --lean-x: 0;
+  --lean-y: 0;
+  --lift-shadow: 0 1.25rem 2.5rem -1.25rem;
+
+  // Motion.
+  --motion-quick: 220ms;
+  --motion-popup: 380ms;
+  --motion-slow: 800ms;
+  --motion-lamp: 1400ms;
+  --motion-step: 70ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rise: 1.75rem;
+  --lift-button: 2px;
+  --lift-card: 6px;
+  --lean: 2.5deg;
+  --lean-depth: 60rem;
+  --press: 0.96;
+  --drift: 4.5rem; // How far the hero's layers drift apart in one screen of scrolling.
+  --motion-press: 70ms;
+  --motion-leave: 130ms;
+  --motion-arrive: 320ms;
+}
+
+// From 48rem the top bar is one row.
+@media (min-width: 48rem) {
+  :root {
+    --header-space: 5rem;
+  }
+}

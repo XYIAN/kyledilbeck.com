@@ -1,0 +1,170 @@
+// "Studio light": still light in the theme's main colour behind the page and the portrait. Drawn from theme tokens, so a new
+// theme lights itself. Nothing here moves; see _motion.
+// The light may reach past the edge of the screen; the page may not get wider for it. With only one of
+// the two rules the browser would move it to the window, where phones still zoom out to fit.
+html {
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--light-height);
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 82% 12%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 70%),
+    radial-gradient(45% 45% at 8% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+}
+
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  max-width: var(--portrait-width);
+
+  // The lamp behind the portrait.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--portrait-glow) * -1);
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 42%, transparent), transparent);
+  }
+
+  // A thin frame set off from the picture.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: var(--border-width) solid var(--accent-text);
+    border-radius: var(--radius-panel);
+    transform: translate(var(--space-4), var(--space-4));
+  }
+}
+
+// A short stroke under the main heading of a page.
+.stroke::after {
+  content: "";
+  display: block;
+  width: var(--stroke-width);
+  height: var(--stroke-height);
+  margin-top: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary), transparent);
+  transform-origin: left;
+}
+
+// A card that lifts can be pressed anywhere: its one link or button covers all of it. Never lift a card without one.
+.card-link {
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+// A second link on such a card.
+.above-link {
+  position: relative;
+  z-index: 1;
+}
+
+// Cards have a lit top edge and, when lifted, a bright rim and a shadow. Rim and shadow sit on their own
+// layer so only its opacity changes.
+.card-lift {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--primary) 7%, var(--surface-card)), var(--surface-card) 45%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--border-width) * -1);
+    border: var(--border-width) solid var(--accent-text);
+    border-radius: inherit;
+    box-shadow: var(--lift-shadow) color-mix(in srgb, var(--primary) 22%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover::after,
+  &:focus-within::after {
+    opacity: 1;
+  }
+}
+
+// Portfolio pictures
+.work-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.work-text {
+  padding: var(--card-padding);
+}
+
+.work-picture {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  border-bottom: var(--border-width) solid var(--surface-border);
+  background: var(--surface-accent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Drawings in place of a picture. Line, fill and accent only.
+.art {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: var(--art-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-old {
+  stroke: var(--text-secondary);
+  stroke-dasharray: 5 6;
+  opacity: 0.7;
+}
+
+.art-new {
+  stroke: var(--text-secondary);
+}
+
+.art-branch {
+  stroke: var(--text-secondary);
+}
+
+.art-card,
+.art-commit {
+  fill: var(--surface-card);
+}
+
+.art-commit {
+  stroke: var(--text-secondary);
+}
+
+.art-solid {
+  fill: var(--primary);
+  stroke: none;
+}

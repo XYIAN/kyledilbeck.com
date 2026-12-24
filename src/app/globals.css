@@ -1,0 +1,2 @@
+/* Tailwind is used for layout only (grid, flex, placement). Sizes and colours live in src/styles. */
+@import "tailwindcss";

@@ -6,3 +6,15 @@ out/
 !.env.example
 .DS_Store
 .netlify/
+/coverage
+/build
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright
+/test-results/
+/playwright-report/
+/e2e/test-results/
+/e2e/playwright-report/

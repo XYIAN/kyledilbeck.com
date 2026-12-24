@@ -1,0 +1,37 @@
+@use "sass:map";
+@use "derive" as d;
+@use "registry" as r;
+
+// No choice made: follow the visitor's system.
+:root {
+  @include d.tokens(map.get(r.$themes, r.$default-dark));
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    @include d.tokens(map.get(r.$themes, r.$default-light));
+  }
+}
+
+// A choice always wins.
+@each $id, $palette in r.$themes {
+  :root[data-theme="#{$id}"] {
+    @include d.tokens($palette);
+  }
+}
+
+// Which label the colour button in the footer shows.
+:root {
+  --when-blue: inline;
+  --when-gold: none;
+}
+
+:root[data-theme^="gold-"] {
+  --when-blue: none;
+  --when-gold: inline;
+}
+
+// The hidden theme also types like a terminal.
+:root[data-theme="terminal"] body {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}

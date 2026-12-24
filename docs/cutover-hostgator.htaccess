@@ -1,0 +1,46 @@
+# The rebuilt site, served from _site/. WordPress stays in place, switched off. To go back: restore the old .htaccess.
+Options -Indexes
+DirectorySlash Off
+DirectoryIndex index.html
+ErrorDocument 404 /_site/404.html
+RewriteEngine On
+
+# One address: https, no www. Also sends the old temporary address here.
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !=kyledilbeck.com
+RewriteRule ^ https://kyledilbeck.com%{REQUEST_URI} [R=301,L]
+
+# Left alone: certificate renewal.
+RewriteRule ^\.well-known(/|$) - [L]
+
+# Old WordPress addresses.
+RewriteRule ^wp-content/uploads/2025/02/KyleDilbeck_Resume_(2025|Feb2025)\.pdf$ https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf [R=301,L]
+RewriteRule ^(sample-page|feed|comments/feed|wp-admin)(/.*)?$ / [R=301,L]
+RewriteRule ^wp-login\.php$ / [R=301,L]
+
+# Files for Netlify only.
+RewriteRule ^_(headers|redirects)$ - [R=404,L]
+
+# _site/ is not an address of its own.
+RewriteCond %{THE_REQUEST} \s/_site(/|\s)
+RewriteRule ^_site/?(.*)$ /$1 [R=301,L]
+
+# Pages end in a slash.
+RewriteCond %{DOCUMENT_ROOT}/_site%{REQUEST_URI} -d
+RewriteRule [^/]$ %{REQUEST_URI}/ [R=301,L]
+
+# Everything else comes from _site/, so no WordPress file can be reached.
+RewriteRule ^(?!_site/)(.*)$ _site/$1 [L]
+
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+# Pages are checked again on every visit, so a switch or a rollback shows at once.
+Header set Cache-Control "no-cache"
+Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#/_next/static/#"
+</IfModule>

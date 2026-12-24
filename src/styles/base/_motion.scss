@@ -1,0 +1,361 @@
+// Every moving part, in one place. Only transform and opacity move, each runs once, and nothing here
+// applies while motion is off (src/lib/motion.ts): those visitors get the finished, still page. `:where` adds no
+// weight, so these rules win or lose against others as if they stood alone.
+:where(:root[data-motion="on"]) {
+  .btn,
+  .chip-btn,
+  .icon-btn,
+  .icon-btn svg,
+  .card-lift,
+  .card-lift::after,
+  .card-lift::before,
+  .work-picture img,
+  .work-picture svg,
+  .site-nav a::after {
+    transition: transform var(--motion-quick) var(--ease-out), opacity var(--motion-quick) var(--ease-out);
+  }
+
+  .btn:hover {
+    transform: translateY(calc(var(--lift-button) * -1));
+  }
+
+  .icon-btn:hover svg {
+    transform: rotate(20deg) scale(1.08);
+  }
+
+  // Down fast, back up at the normal pace.
+  .btn:active,
+  .chip-btn:active,
+  .icon-btn:active {
+    transform: scale(var(--press));
+    transition-duration: var(--motion-press);
+  }
+
+  .card-lift:hover {
+    transform: perspective(var(--lean-depth)) translateY(calc(var(--lift-card) * -1)) rotateX(calc(var(--lean-y) * var(--lean) * -1))
+      rotateY(calc(var(--lean-x) * var(--lean)));
+  }
+
+  // From page to page: the old one drops away, the new one rises (src/app/template.tsx).
+  &::view-transition-old(.page-out) {
+    animation: page-out var(--motion-leave) ease-in both;
+  }
+
+  &::view-transition-new(.page-in) {
+    animation: page-in var(--motion-arrive) var(--ease-out) both;
+  }
+
+  // The light follows a mouse. PointerLight.tsx says where it is; without that it stays off.
+  @media (hover: hover) {
+    .card-lift::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(
+        var(--pointer-light) circle at var(--light-x) var(--light-y),
+        color-mix(in srgb, var(--primary) 18%, transparent),
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-lift:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .card-lift:hover .work-picture img,
+  .card-lift:hover .work-picture svg {
+    transform: scale(1.04);
+  }
+
+  // Page opening: the words rise in turn, the lamp comes on. Words never start invisible, so a slow
+  // phone still shows them at once.
+  .rise > * {
+    animation: rise var(--motion-slow) var(--ease-out) backwards;
+  }
+
+  @for $i from 2 through 6 {
+    .rise > :nth-child(#{$i}) {
+      animation-delay: calc(var(--motion-step) * #{$i - 1});
+    }
+  }
+
+  .portrait-frame::before {
+    animation: lamp var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  .portrait-frame::after {
+    animation: frame var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  .stroke::after {
+    animation: draw-across var(--motion-lamp) var(--ease-out) backwards;
+  }
+
+  // Popup: the sheet slides up on a phone, the box fades and grows on wider screens. The rules under
+  // .popup are the closed state, so they also set how it leaves, which is quicker. `display` and
+  // `overlay` do not move anything: they keep the popup on screen until it has left. Browsers without
+  // @starting-style show and hide it at once.
+  .popup,
+  .popup::backdrop {
+    transition: transform var(--motion-quick) var(--ease-out), opacity var(--motion-quick) var(--ease-out),
+      display var(--motion-quick) allow-discrete, overlay var(--motion-quick) allow-discrete;
+  }
+
+  // Where a popup comes from and goes to: the quick menu hangs from the top edge on a phone.
+  .popup {
+    --popup-from: 100%;
+    transform: translateY(var(--popup-from));
+
+    @media (min-width: 48rem) {
+      transform: translateY(var(--space-4)) scale(0.96);
+      opacity: 0;
+    }
+  }
+
+  .palette {
+    --popup-from: -100%;
+  }
+
+  .popup::backdrop {
+    opacity: 0;
+  }
+
+  .popup[open] {
+    transform: none;
+    opacity: 1;
+    transition-duration: var(--motion-popup);
+
+    &::backdrop {
+      opacity: var(--popup-scrim);
+      transition-duration: var(--motion-popup);
+    }
+  }
+
+  @starting-style {
+    .popup[open] {
+      transform: translateY(var(--popup-from));
+
+      @media (min-width: 48rem) {
+        transform: translateY(var(--space-4)) scale(0.96);
+        opacity: 0;
+      }
+    }
+
+    .popup[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .job-bar {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: draw-across var(--motion-slow) var(--ease-out) var(--motion-popup) backwards;
+  }
+
+  @for $i from 2 through 8 {
+    .popup-jobs li:nth-child(#{$i}) .job-bar {
+      animation-delay: calc(var(--motion-popup) + var(--motion-step) * #{$i - 1});
+    }
+  }
+
+  .drone {
+    display: block;
+    animation: fly var(--motion-flight) ease-in-out both;
+  }
+
+  // Scroll-driven, no script. Browsers without support show everything in place.
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16rem);
+    }
+
+    // Three layers of the hero at three speeds. The page itself scrolls as always.
+    .parallax {
+      .portrait-frame,
+      .portrait,
+      > .rise {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+
+      // Behind: the frame and its light fall back. In front: the picture and the words.
+      .portrait-frame {
+        --drift-by: var(--drift);
+      }
+
+      .portrait {
+        --drift-by: calc(var(--drift) * -0.45);
+      }
+
+      > .rise {
+        --drift-by: calc(var(--drift) * 0.35);
+      }
+    }
+
+    // The career line. The insets narrow the window to a strip 60% of the way down, so the line is always drawn
+    // up to there, and each job lights up as the line reaches it.
+    .timeline::before,
+    .timeline::after {
+      animation: draw-down linear both;
+      animation-timeline: view(block 59% 40%);
+    }
+
+    .timeline::after {
+      animation-name: travel;
+    }
+
+    .timeline-dot,
+    .job-number {
+      animation: pop linear both;
+      animation-timeline: view(block 45% 40%);
+    }
+
+    .job-number {
+      animation-name: grow;
+      transform-origin: left;
+
+      @media (min-width: 56rem) {
+        transform-origin: right;
+      }
+    }
+
+    .job-stack li {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 16rem);
+    }
+
+    @for $i from 1 through 4 {
+      .job-stack li:nth-child(4n + #{$i}) {
+        animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
+      }
+    }
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes lamp {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes frame {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes draw-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-8rem, 0);
+  }
+  25% {
+    transform: translate(25vw, -4rem) rotate(6deg);
+  }
+  50% {
+    transform: translate(50vw, 2rem) rotate(-3deg);
+  }
+  75% {
+    transform: translate(75vw, -3rem) rotate(6deg);
+  }
+  to {
+    transform: translate(calc(100vw + 2rem), -8rem) rotate(8deg);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(var(--drift-by));
+  }
+}
+
+@keyframes travel {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  3%,
+  97% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+// The browser fades between pages by itself, so here it has to be told.
+:root:not([data-motion="on"]) {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  // The warp has its own fade, for the system setting only.
+  .warp {
+    transition: none;
+  }
+}

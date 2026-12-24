@@ -1,0 +1,868 @@
+// Shared classes. Sizes come from base/_tokens, colours from the theme; TSX adds layout only.
+
+// Hidden until it has keyboard focus, then it sits above the header.
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 30;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}
+
+// Page frame
+.page-shell {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--header-bg);
+  color: var(--header-fg);
+  border-bottom: var(--border-width) solid var(--surface-border);
+
+  a {
+    color: var(--header-fg);
+  }
+
+  nav a {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 var(--space-1);
+      height: var(--focus-width);
+      background: var(--accent-text);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    &:hover {
+      color: var(--accent-text);
+      text-decoration: none;
+
+      &::after {
+        transform: none;
+      }
+    }
+  }
+
+  .page-shell {
+    column-gap: var(--gap-inline);
+    padding-block: var(--space-2);
+  }
+
+  // Phones: name and theme button on the first row, links on the second.
+  nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .page-shell {
+      padding-block: var(--space-3);
+    }
+
+    nav {
+      order: 0;
+      flex-basis: auto;
+      margin-left: auto;
+    }
+  }
+}
+
+.site-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+}
+
+.site-nav {
+  font-size: var(--text-small);
+}
+
+.site-footer {
+  border-top: var(--border-width) solid var(--surface-border);
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+
+  .page-shell {
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-6) var(--badge-space);
+  }
+}
+
+// Sections
+.hero {
+  padding-block: var(--space-hero);
+}
+
+.page-intro {
+  padding-block: var(--space-section);
+}
+
+.section {
+  padding-block: var(--space-section);
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
+.contact-band {
+  margin-block: var(--space-section);
+}
+
+// Two columns once there is room: words, then the portrait.
+.hero-layout {
+  display: grid;
+  gap: var(--gap-columns);
+  align-items: center;
+  justify-items: start;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr var(--portrait-width);
+  }
+}
+
+// Text
+// Short lines wrap evenly, so no word is left alone on the last one.
+.eyebrow,
+.display,
+.page-title,
+.heading,
+.tagline {
+  text-wrap: balance;
+}
+
+.lead {
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  color: var(--accent-text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.eyebrow-quiet {
+  color: var(--text-secondary);
+  text-wrap: wrap; // Dates: fill the first line, so a range is not split in the middle.
+}
+
+.display,
+.page-title,
+.heading {
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+.display {
+  font-size: var(--text-display);
+}
+
+.page-title {
+  font-size: var(--text-page);
+}
+
+.heading {
+  font-size: var(--text-heading);
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
+
+.strong {
+  font-weight: var(--weight-strong);
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: var(--text-tagline);
+  line-height: var(--leading-snug);
+}
+
+.lead {
+  font-size: var(--text-lead);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.quiet {
+  color: var(--text-secondary);
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+.measure-narrow {
+  max-width: var(--measure-narrow);
+}
+
+// Vertical rhythm between the children of a block
+.stack-2 > * + * {
+  margin-top: var(--space-2);
+}
+
+.stack-4 > * + * {
+  margin-top: var(--space-4);
+}
+
+.stack-6 > * + * {
+  margin-top: var(--space-6);
+}
+
+.stack-8 > * + * {
+  margin-top: var(--space-8);
+}
+
+// Groups
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-inline);
+}
+
+.row-tight {
+  gap: var(--space-2);
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}
+
+// A link on its own in a card: a taller tap area, same place in the layout.
+.link-tall {
+  display: inline-block;
+  margin-block: calc(var(--space-3) * -1);
+  padding-block: var(--space-3);
+}
+
+.skill-grid {
+  display: grid;
+  gap: var(--space-8) var(--gap-columns);
+}
+
+.card-grid {
+  display: grid;
+  gap: var(--gap-grid);
+}
+
+// Surfaces
+.card,
+.panel {
+  border: var(--border-width) solid var(--surface-border);
+  background: var(--surface-card);
+}
+
+.card {
+  border-radius: var(--radius-card);
+  padding: var(--card-padding);
+}
+
+.panel {
+  border-radius: var(--radius-panel);
+  padding: var(--space-10) var(--card-padding);
+  background: var(--surface-accent);
+}
+
+.chip {
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  padding: var(--chip-padding-y) var(--chip-padding-x);
+  font-size: var(--text-small);
+}
+
+// A chip that opens a popup.
+.chip-btn {
+  color: var(--accent-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  // It only works with JavaScript; without it, it is a plain label.
+  @media (scripting: none) {
+    color: inherit;
+    pointer-events: none;
+  }
+}
+
+.needs-script {
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+// On phones every tool is a full-size touch target.
+@media (max-width: 47.99rem) {
+  .skill-grid .chip,
+  .job-stack .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}
+
+// Blue or gold, and animations on or off, in the footer. They only work with JavaScript.
+.color-btn {
+  min-height: var(--touch-target);
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+// A year of activity, one square a day. Darker means more; the text beside it says what matters.
+.calendar {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.level-0 {
+  fill: var(--surface-border);
+  opacity: 0.55;
+}
+
+@each $level, $amount in (1: 40%, 2: 60%, 3: 80%, 4: 100%) {
+  .level-#{$level} {
+    fill: color-mix(in srgb, var(--primary) $amount, var(--surface-card));
+  }
+}
+
+// A short message in the corner, clear of the floating Book a Call.
+.toast {
+  position: fixed;
+  bottom: var(--badge-space);
+  left: var(--page-gutter);
+  z-index: 20;
+  max-width: min(var(--toast-width), calc(100vw - 2 * var(--page-gutter)));
+  border-color: var(--accent-text);
+}
+
+.portrait-frame {
+  touch-action: manipulation; // Quick taps are taps, not a zoom.
+}
+
+// Flies in _motion; without motion it is not there.
+.drone {
+  display: none;
+  position: fixed;
+  top: 30vh;
+  left: 0;
+  z-index: 30;
+  width: var(--drone-width);
+  fill: var(--surface-card);
+  stroke: var(--accent-text);
+  stroke-width: var(--art-line);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+// Popup. Phone first: a sheet at the bottom edge.
+.popup {
+  width: 100%;
+  max-width: none;
+  max-height: var(--popup-height);
+  margin: auto 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--border-width) solid var(--surface-border);
+  border-width: var(--border-width) 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--page-background);
+  color: var(--text-primary);
+
+  &::backdrop {
+    background: var(--scrim);
+    opacity: var(--popup-scrim);
+  }
+
+  @media (min-width: 48rem) {
+    width: var(--popup-width);
+    margin: auto;
+    border-width: var(--border-width);
+    border-radius: var(--radius-panel);
+  }
+}
+
+// The page behind a popup stays where it is.
+html:has(.popup[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.popup-body {
+  padding: var(--card-padding);
+  padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom));
+}
+
+// With the warp running (src/warp) the plain overlays step aside. Without JavaScript they stay.
+[data-warp] .popup::backdrop {
+  background: none;
+}
+
+[data-warp] .calendly-overlay {
+  z-index: calc(var(--warp-layer) + 1);
+}
+
+[data-warp] .calendly-overlay .calendly-close-overlay {
+  background: none !important; // Calendly loads its own stylesheet later.
+}
+
+// The quick menu. Sits at the top, where the eye starts, and does not jump as the list gets shorter.
+.palette {
+  margin: 0;
+  border-width: 0 0 var(--border-width);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+
+  @media (min-width: 48rem) {
+    margin: var(--palette-top) auto auto;
+    border-width: var(--border-width);
+    border-radius: var(--radius-panel);
+  }
+}
+
+.field {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  border: var(--border-width) solid var(--text-secondary);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--text-body); // Smaller makes iPhones zoom in.
+}
+
+.commands {
+  height: var(--palette-list);
+  max-height: 45dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &[aria-selected="true"] {
+    background: var(--surface-accent);
+    box-shadow: inset var(--stroke-height) 0 var(--accent-text);
+  }
+}
+
+.kbd {
+  margin-left: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.shell {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-code);
+}
+
+.shell-in::before {
+  content: "$ ";
+  color: var(--accent-text);
+}
+
+.shell-out {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.shell-line {
+  display: flex;
+  gap: var(--gap-inline);
+}
+
+.popup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+}
+
+.service-icon {
+  width: var(--service-icon);
+  height: var(--service-icon);
+  color: var(--accent-text);
+}
+
+.service-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+
+  .service-icon {
+    flex: none;
+  }
+}
+
+// A link inside small text, with room for a finger.
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.popup-example {
+  padding-left: var(--space-4);
+  border-left: var(--stroke-height) solid var(--primary);
+}
+
+.popup-code {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-code);
+}
+
+.popup-jobs a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding-block: var(--space-2);
+}
+
+.popup-sites li + li {
+  margin-top: var(--space-4);
+}
+
+// The job on a line of years, the same line for every job.
+.job-line {
+  width: 100%;
+  height: var(--job-line);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-border);
+}
+
+.job-bar {
+  fill: var(--primary);
+}
+
+.job-years {
+  display: flex;
+  justify-content: space-between;
+}
+
+.popup-jobs li + li {
+  margin-top: var(--space-2);
+}
+
+.portrait {
+  width: 100%;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-panel);
+}
+
+.scheduler {
+  height: var(--scheduler-height);
+  overflow: hidden;
+  padding: 0;
+
+  // Calendly needs 320px, so on the narrowest phones the box runs from edge to edge.
+  @media (max-width: 22.99rem) {
+    margin-inline: calc(var(--page-gutter) * -1);
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+// Calendly's page has no dark scheme. Without this, browsers paint white behind its frame on our dark page.
+.scheduler iframe,
+.calendly-overlay iframe {
+  color-scheme: light;
+}
+
+.scheduler-note {
+  padding: var(--card-padding);
+}
+
+// Controls
+.btn {
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  font-weight: var(--weight-medium);
+
+  &:hover {
+    border-color: var(--accent-text);
+    text-decoration: none;
+  }
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+
+  &:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+}
+
+// Round button that holds one icon.
+.icon-btn {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--accent-text);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  // It only works with JavaScript.
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+.when-dark {
+  display: var(--when-dark);
+}
+
+.when-light {
+  display: var(--when-light);
+}
+
+// The label of the motion button, by the state it is in.
+[data-motion="on"] .when-still,
+:root:not([data-motion="on"]) .when-moving {
+  display: none;
+}
+
+.when-blue {
+  display: var(--when-blue);
+}
+
+.when-gold {
+  display: var(--when-gold);
+}
+
+// Plain-link stand-in for Calendly's badge until Calendly's own replaces it after load. Matches its
+// corner so the swap does not jump.
+.booking-badge {
+  position: fixed;
+  right: 20px;
+  bottom: 15px;
+  z-index: 20;
+}
+
+// Experience
+.timeline {
+  position: relative;
+  padding-left: var(--timeline-indent);
+
+  // Bright where you are now, fading into the past.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--timeline-line) / -2);
+    width: var(--timeline-line);
+    background: linear-gradient(var(--primary), var(--surface-border) 60%);
+    transform-origin: top;
+  }
+
+  > li {
+    position: relative;
+  }
+
+  // The bright point that travels down the line while scrolling; _motion switches it on.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--timeline-head) / -2);
+    width: var(--timeline-head);
+    background: radial-gradient(closest-side, var(--primary), transparent) bottom / var(--timeline-head) var(--timeline-head) no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  > li + li {
+    margin-top: var(--space-section);
+  }
+}
+
+// Steps in order, with an arrow from each to the next: down on a phone, across on wide screens.
+.flow {
+  display: grid;
+  gap: var(--space-10);
+  counter-reset: step;
+
+  > li {
+    position: relative;
+    counter-increment: step;
+  }
+
+  h3::before {
+    content: counter(step) " ";
+    color: var(--accent-text);
+  }
+
+  > li + li::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + (var(--space-10) - var(--flow-arrow)) / 2);
+    left: calc(50% - var(--flow-arrow) / 2);
+    width: var(--flow-arrow);
+    height: var(--flow-arrow);
+    background: var(--accent-text);
+    clip-path: polygon(42% 0, 58% 0, 58% 55%, 90% 55%, 50% 100%, 10% 55%, 42% 55%);
+  }
+
+  @media (min-width: 56rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > li + li::before {
+      top: calc(50% - var(--flow-arrow) / 2);
+      bottom: auto;
+      left: calc(-1 * (var(--space-10) + var(--flow-arrow)) / 2);
+      rotate: -90deg;
+    }
+
+    // The start of the second row; the number says it goes on here.
+    > li:nth-child(4)::before {
+      content: none;
+    }
+  }
+}
+
+// A job: on wide screens the figure stands beside the text, on a phone above it.
+.job {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 56rem) {
+    grid-template-columns: minmax(0, var(--measure-job)) 1fr;
+    column-gap: var(--gap-columns);
+  }
+}
+
+.job-figure {
+  @media (min-width: 56rem) {
+    grid-area: 1 / 2 / span 2;
+    text-align: right;
+  }
+}
+
+.job-number {
+  display: block;
+  color: var(--accent-text);
+  font-size: var(--text-page);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+.job-text,
+.job-stack {
+  grid-column: 1;
+}
+
+.job-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  .chip {
+    font-size: var(--text-label);
+  }
+}
+
+.timeline-company {
+  font-weight: normal;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(var(--timeline-indent) * -1 - var(--timeline-dot) / 2);
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  outline: var(--timeline-dot-ring) solid var(--page-background);
+}
+
+.bullets {
+  list-style: disc;
+  padding-left: var(--space-5);
+  color: var(--text-secondary);
+
+  ::marker {
+    color: var(--accent-text);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+}
