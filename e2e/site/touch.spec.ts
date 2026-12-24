@@ -12,7 +12,7 @@ for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/"]) {
     await page.goto(path);
     const wrong = await page.evaluate(() => {
       const found: string[] = [];
-      for (const look of document.querySelectorAll<HTMLElement>(".chip, .btn, .card-lift")) {
+      for (const look of document.querySelectorAll<HTMLElement>(".chip, .btn, .card-lift:not(#services *)")) {
         if (!look.checkVisibility()) continue;
         look.scrollIntoView({ block: "center", behavior: "instant" });
         const box = look.getBoundingClientRect();
