@@ -57,3 +57,16 @@ function choose(next: string): void {
     // Storage is blocked (private window): the choice lasts for this page only.
   }
 }
+
+/** The easter egg. Not remembered, so a reload is always a way out. Returns the way back. */
+export function showHiddenTheme(): () => void {
+  const root = document.documentElement;
+  const before = root.dataset.theme;
+  root.dataset.theme = "terminal";
+  return () => {
+    // The visitor may have picked another theme since.
+    if (root.dataset.theme !== "terminal") return;
+    if (before) root.dataset.theme = before;
+    else delete root.dataset.theme;
+  };
+}

@@ -140,6 +140,11 @@
     }
   }
 
+  .drone {
+    display: block;
+    animation: fly var(--motion-flight) ease-in-out both;
+  }
+
   // Scroll-driven, no script. Browsers without support show everything in place.
   @supports (animation-timeline: view()) {
     .reveal {
@@ -198,6 +203,24 @@
   from {
     opacity: 0;
     transform: translateY(var(--rise));
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-8rem, 0);
+  }
+  25% {
+    transform: translate(25vw, -4rem) rotate(6deg);
+  }
+  50% {
+    transform: translate(50vw, 2rem) rotate(-3deg);
+  }
+  75% {
+    transform: translate(75vw, -3rem) rotate(6deg);
+  }
+  to {
+    transform: translate(calc(100vw + 2rem), -8rem) rotate(8deg);
   }
 }
 

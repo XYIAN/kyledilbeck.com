@@ -81,7 +81,7 @@ test("every token that is used is defined", () => {
   for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) assert.ok(defined.has(name) || fromFonts.has(name), `${name} is not defined`);
 });
 
-test("the buttons offer every registered theme, a dark and a light per colour, with the defaults in blue", () => {
+test("the buttons offer every registered theme but the hidden one, a dark and a light per colour, with the defaults in blue", () => {
   const source = readFileSync(join(root, "src/lib/theme.ts"), "utf8");
   const pairs = [...source.matchAll(/(\w+): \{ dark: "([\w-]+)", light: "([\w-]+)" \}/g)].map((m) => m.slice(1));
   const pair = pairs.find(([color]) => color === "blue")?.slice(1);
@@ -89,5 +89,7 @@ test("the buttons offer every registered theme, a dark and a light per colour, w
   assert.deepEqual(pair, ["dark", "light"].map((m) => registry.match(new RegExp(`\\$default-${m}: "([\\w-]+)"`))?.[1]));
   const mode = (id) => css.match(new RegExp(`data-theme=${id}\\]\\s*\\{\\s*color-scheme: (\\w+)`))?.[1];
   for (const [, dark, light] of pairs) assert.deepEqual([dark, light].map(mode), ["dark", "light"]);
-  assert.deepEqual(pairs.flatMap((p) => p.slice(1)).sort(), Object.keys(themes).sort());
+  assert.deepEqual(pairs.flatMap((p) => p.slice(1)).sort(), [...Object.keys(themes)].filter((id) => id !== "terminal").sort());
+  // Hidden also means never remembered: the script in <head> must not know it.
+  assert.doesNotMatch(source.slice(0, source.indexOf("export function showHiddenTheme")), /terminal/);
 });

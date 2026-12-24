@@ -362,6 +362,35 @@
   }
 }
 
+// A short message in the corner, clear of the floating Book a Call.
+.toast {
+  position: fixed;
+  bottom: var(--badge-space);
+  left: var(--page-gutter);
+  z-index: 20;
+  max-width: min(var(--toast-width), calc(100vw - 2 * var(--page-gutter)));
+  border-color: var(--accent-text);
+}
+
+.portrait-frame {
+  touch-action: manipulation; // Quick taps are taps, not a zoom.
+}
+
+// Flies in _motion; without motion it is not there.
+.drone {
+  display: none;
+  position: fixed;
+  top: 30vh;
+  left: 0;
+  z-index: 30;
+  width: var(--drone-width);
+  fill: var(--surface-card);
+  stroke: var(--accent-text);
+  stroke-width: var(--art-line);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 // Popup. Phone first: a sheet at the bottom edge.
 .popup {
   width: 100%;

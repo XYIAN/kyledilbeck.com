@@ -4,12 +4,15 @@
 @use "palettes/blue-light";
 @use "palettes/gold-dark";
 @use "palettes/gold-light";
+@use "palettes/terminal";
 
 $themes: (
   "blue-dark": blue-dark.$palette,
   "blue-light": blue-light.$palette,
   "gold-dark": gold-dark.$palette,
   "gold-light": gold-light.$palette,
+  // Hidden: found, not offered.
+  "terminal": terminal.$palette,
 );
 
 // Shown when the visitor has not chosen: which one depends on their system setting.
