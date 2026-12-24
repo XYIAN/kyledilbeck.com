@@ -38,14 +38,11 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
   }),
 }));
 
-// A prototype (#64), only in builds made with PARALLAX=1, which is the rehearsal address. Kyle decides: keep or drop.
-const parallax = process.env.PARALLAX === "1";
-
 export default function Home() {
   return (
     <>
       <PersonJsonLd />
-      <section className={parallax ? "hero hero-layout parallax" : "hero hero-layout"}>
+      <section className="hero hero-layout parallax">
         <div className="stack-6 rise">
           <p className="eyebrow">
             {site.title} · {site.location}

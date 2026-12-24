@@ -24,6 +24,7 @@ test("a tool opens a popup with its example and jobs, and a job link goes to tha
 });
 
 test("every tool opens its own popup", async ({ page }) => {
+  test.slow(); // 45 popups.
   const buttons = page.locator("#skills .chip-btn");
   await expect(buttons).toHaveCount(45);
   for (const name of await buttons.allInnerTexts()) {
@@ -115,21 +116,24 @@ test("each job has a bar on the line of years, in step with its dates", async ({
 });
 
 test("the popup only moves transform and opacity, once, and not at all with reduced motion", async ({ page }) => {
-  const moving = () =>
-    page.evaluate(() =>
-      document.getAnimations().flatMap((a) => {
+  // The page itself clicks and looks two frames later: from outside, a busy machine can miss the short transition.
+  const openAndLook = () =>
+    tool(page, "React").evaluate(async (button) => {
+      (button as HTMLElement).focus();
+      (button as HTMLElement).click();
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      return document.getAnimations().flatMap((a) => {
         const effect = a.effect as KeyframeEffect;
         if (!effect.target?.closest("dialog")) return [];
         return [{ props: effect.getKeyframes().flatMap((k) => Object.keys(k)), loops: effect.getTiming().iterations === Infinity }];
-      }),
-    );
-  await tool(page, "React").click();
-  expect(await moving()).toEqual([]);
+      });
+    });
+  expect(await openAndLook()).toEqual([]);
   await page.keyboard.press("Escape");
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await tool(page, "React").click();
-  const found = await moving();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
+  const found = await openAndLook();
   // The eight bars and the popup itself.
   expect(found.length).toBeGreaterThan(8);
   const allowed = new Set(["transform", "opacity", "display", "overlay", "offset", "easing", "composite", "computedOffset"]);
