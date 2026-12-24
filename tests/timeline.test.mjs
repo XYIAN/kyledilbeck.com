@@ -23,3 +23,14 @@ test("every job on the site fits on the line and is wide enough to see", () => {
 test("a date it cannot read stops the build instead of drawing a wrong bar", () => {
   for (const d of ["July 2025", "Foo 2025", "soon", ""]) assert.throws(() => toMonths(d, "start", now), /Unreadable date/);
 });
+
+test("a job's large figure is a number from that job's own text", () => {
+  const withFigure = roles.filter((r) => r.figure);
+  assert.ok(withFigure.length >= 4);
+  for (const { figure, bullets, summary, company } of withFigure) {
+    const number = figure.value.replace("+", "");
+    const text = [summary, ...bullets].join(" ");
+    const pattern = figure.value.endsWith("+") ? new RegExp(`(?<!\\d)${number}\\+|more than ${number}(?!\\d)`) : new RegExp(`(?<![\\d.])${number}(?![\\d+])`);
+    assert.match(text, pattern, company);
+  }
+});

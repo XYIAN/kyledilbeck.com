@@ -55,6 +55,8 @@ export type Role = {
   contract?: boolean;
   summary?: string;
   bullets: readonly string[];
+  /** Shown large in the timeline. The number must be in this job's own text; tests/timeline.test.mjs compares them. */
+  figure?: { value: string; label: string };
   /** True while the wording is waiting for approval; summary and bullets are not rendered. */
   pending?: boolean;
 };
@@ -66,6 +68,7 @@ export const roles: readonly Role[] = [
     title: "Sr. Software Engineer",
     start: "Jul 2025",
     end: "Present",
+    figure: { value: "100+", label: "site repositories created" },
     // Same text as the live WordPress site (2026-12-23). Bullets 2 to 5 are the resume's (XYIAN/Resume v2026.12);
     // bullet 1 opens with "Senior engineer" because Kyle's official title is not lead.
     bullets: [
@@ -82,6 +85,7 @@ export const roles: readonly Role[] = [
     title: "Founder & Tech Consultant",
     start: "Jan 2024",
     end: "Present",
+    figure: { value: "12", label: "Next.js applications shipped" },
     summary:
       "I now work with XYIAN Software as a tech consultant. My primary full-time role is at CPT Group Inc. Before that, I oversaw all aspects of development, from initial concept to deployment.",
     bullets: [
@@ -97,6 +101,7 @@ export const roles: readonly Role[] = [
     title: "Sr. Software Developer",
     start: "Apr 2023",
     end: "Sep 2024",
+    figure: { value: "120+", label: "screens shipped" },
     contract: true,
     summary:
       "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team.",
@@ -131,6 +136,7 @@ export const roles: readonly Role[] = [
     title: "Full-Stack Developer",
     start: "May 2021",
     end: "Jul 2022",
+    figure: { value: "30+", label: "features delivered" },
     contract: true,
     bullets: [
       "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up.",
@@ -166,6 +172,7 @@ export const roles: readonly Role[] = [
     title: "Associate Software Engineer",
     start: "Jan 2016",
     end: "Dec 2020",
+    figure: { value: "200+", label: "sites with automated drone flights" },
     bullets: [
       "Built an in-house image management application for site and RFI photos, and an employee portal for time, tasks, plans and schedules; migrated the company web application to React and Node.js.",
       "Programmed automated drone flights at more than 200 sites for 3D modeling, measurement and time-lapse capture.",
