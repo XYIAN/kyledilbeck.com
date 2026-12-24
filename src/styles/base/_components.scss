@@ -706,8 +706,61 @@ html:has(.popup[open]) {
     position: relative;
   }
 
+  // The bright point that travels down the line while scrolling; _motion switches it on.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(var(--timeline-head) / -2);
+    width: var(--timeline-head);
+    background: radial-gradient(closest-side, var(--primary), transparent) bottom / var(--timeline-head) var(--timeline-head) no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   > li + li {
-    margin-top: var(--space-10);
+    margin-top: var(--space-section);
+  }
+}
+
+// A job: on wide screens the figure stands beside the text, on a phone above it.
+.job {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 56rem) {
+    grid-template-columns: minmax(0, var(--measure-job)) 1fr;
+    column-gap: var(--gap-columns);
+  }
+}
+
+.job-figure {
+  @media (min-width: 56rem) {
+    grid-area: 1 / 2 / span 2;
+    text-align: right;
+  }
+}
+
+.job-number {
+  display: block;
+  color: var(--accent-text);
+  font-size: var(--text-page);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+.job-text,
+.job-stack {
+  grid-column: 1;
+}
+
+.job-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  .chip {
+    font-size: var(--text-label);
   }
 }
 
