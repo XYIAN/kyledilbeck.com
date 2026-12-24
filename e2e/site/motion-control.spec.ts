@@ -5,6 +5,7 @@ const stop = (page: Page) => page.getByRole("button", { name: "Stop animations" 
 const play = (page: Page) => page.getByRole("button", { name: "Play animations" });
 const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState !== "idle").length);
 const picture = (page: Page) => page.locator("canvas.warp").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+// The buttons work once the page's script runs, so a press may need repeating; the label says if it is still needed.
 const openTool = (page: Page) => page.getByRole("button", { name: "React", exact: true }).click();
 
 test.beforeEach(({ calendlyRequests }) => void calendlyRequests);
@@ -25,11 +26,10 @@ test("the button matches the system on a first visit, and follows it until used"
 
 test("stopped by hand, nothing moves on this page, the next one, or the next visit", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".hero-layout").evaluate((h) => h.classList.add("parallax")); // Off in a normal build (#64).
   expect(await running(page)).toBeGreaterThan(5);
   await expect(async () => {
-    await stop(page).press("Enter", { timeout: 500 });
-    await expect(play(page)).toBeFocused({ timeout: 500 });
+    if (await stop(page).isVisible()) await stop(page).press("Enter");
+    await expect(play(page)).toBeFocused({ timeout: 1000 });
   }).toPass();
   // Page opening, career timeline and parallax.
   await expect.poll(() => running(page)).toBe(0);
@@ -78,8 +78,8 @@ test("a visitor whose system asks for less motion can still choose to see it", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(async () => {
-    await play(page).click({ timeout: 500 });
-    await expect(stop(page)).toBeVisible({ timeout: 500 });
+    if (await play(page).isVisible()) await play(page).click();
+    await expect(stop(page)).toBeVisible({ timeout: 1000 });
   }).toPass();
   await page.reload();
   await expect(stop(page)).toBeVisible();

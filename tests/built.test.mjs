@@ -14,7 +14,6 @@ test("the page about this site shows the script's figures, and they are not out 
   }
   assert.equal(ci.passed, true);
   assert.deepEqual(facts.packages, Object.keys(JSON.parse(read("package.json")).dependencies));
-  if (process.env.SITE_FACTS) return; // scripts/site-facts.mjs is about to write new ones.
   const now = pageWeight();
   for (const part of ["html", "css", "js"]) {
     assert.ok(Math.abs(now[part] - weight[part]) <= Math.max(3, weight[part] * 0.1), `${part} is now ${now[part]} KB, not ${weight[part]}: run scripts/site-facts.mjs`);
