@@ -95,7 +95,7 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 - [x] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
 - [x] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
 - [x] If anything is wrong and not fixed in 30 minutes: roll back. (Not needed.)
-- [ ] Send the new sitemap in Google Search Console.
+- [x] Send the new sitemap in Google Search Console. Ownership is proved by `public/googlee6662c5af15409b8.html`: keep that file.
 
 WordPress lets browsers keep a page for two hours, so a recent visitor may see the old page until then.
 
