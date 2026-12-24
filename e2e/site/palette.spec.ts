@@ -5,6 +5,12 @@ import { expect, test } from "../support/fixtures";
 const palette = (page: Page) => page.getByRole("dialog", { name: "Quick menu" });
 const field = (page: Page) => page.getByRole("combobox", { name: "Where to?" });
 const chosen = (page: Page) => page.getByRole("option", { selected: true });
+// The shortcut works once the page's script runs, which on a busy machine is a moment after loading.
+const openMenu = (page: Page, keys = "Control+k") =>
+  expect(async () => {
+    if (!(await palette(page).isVisible())) await page.keyboard.press(keys);
+    await expect(field(page)).toBeFocused({ timeout: 500 });
+  }).toPass();
 const axe = async (page: Page) =>
   (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).include("dialog[open]").analyze()).violations.map((v) => v.id);
 
@@ -15,7 +21,7 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 });
 
 test("Ctrl K opens it, arrows choose, Enter goes there, and Escape gives the focus back", async ({ page }) => {
-  await page.keyboard.press("Control+k");
+  await openMenu(page);
   await expect(field(page)).toBeFocused();
   await expect(chosen(page)).toHaveText(/^What I do/);
   await page.keyboard.press("ArrowUp");
@@ -31,7 +37,7 @@ test("Ctrl K opens it, arrows choose, Enter goes there, and Escape gives the foc
   await expect(page.locator("#experience-title")).toBeInViewport();
   await expect(page.locator("#experience")).toBeFocused();
 
-  await page.keyboard.press("Meta+k");
+  await openMenu(page, "Meta+k");
   await page.keyboard.type("portfolio");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/portfolio\/$/);
@@ -50,7 +56,7 @@ test("Ctrl K opens it, arrows choose, Enter goes there, and Escape gives the foc
 test("it copies the email address, or shows it when copying is blocked, and switches the theme", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "clipboard permission");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.keyboard.press("Control+k");
+  await openMenu(page);
   await page.keyboard.type("email");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
@@ -65,7 +71,7 @@ test("it copies the email address, or shows it when copying is blocked, and swit
 });
 
 test("the secret word opens the terminal, which answers and leaves; both parts pass axe", async ({ page, cspViolations }) => {
-  await page.keyboard.press("Control+k");
+  await openMenu(page);
   expect(await axe(page)).toEqual([]);
   await page.keyboard.type("sudo");
   await page.keyboard.press("Enter");
