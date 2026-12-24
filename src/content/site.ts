@@ -32,6 +32,8 @@ export const site = {
   // Published by the XYIAN/Resume repo (first release v2026.12); "latest" always serves the newest PDF.
   resumeUrl: "https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf",
   resumeReady: true,
+  // Google Analytics 4, the same property as on the WordPress site. A public ID, not a secret.
+  analyticsId: "G-HVHTDEQ8P9",
 } as const;
 
 export type ServiceId = "web" | "modernization" | "full-stack" | "mobile" | "analytics" | "delivery";
