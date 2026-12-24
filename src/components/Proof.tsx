@@ -1,8 +1,7 @@
 import { PageSpeed } from "@/components/PageSpeed";
 import github from "@/content/github.json";
 import { activeDays, calendarPaths } from "@/lib/calendar";
-
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
+import { day } from "@/lib/day";
 
 /** Public facts with a link to their source. The figures come from scripts/github-facts.mjs. */
 export function Proof() {

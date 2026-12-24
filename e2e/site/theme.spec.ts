@@ -73,6 +73,7 @@ test("an unknown stored value is ignored", async ({ page, calendlyRequests }) =>
 
 for (const [system, id, page0] of [["dark", "gold-dark", "rgb(11, 10, 9)"], ["light", "gold-light", "rgb(245, 239, 228)"]] as const) {
   test(`the footer button switches to ${id}, which is remembered and passes axe on every page`, async ({ page, calendlyRequests, cspViolations }) => {
+    test.slow(); // Visits every page.
     void calendlyRequests;
     await page.emulateMedia({ colorScheme: system, reducedMotion: "reduce" });
     await page.goto("/");
@@ -82,7 +83,7 @@ for (const [system, id, page0] of [["dark", "gold-dark", "rgb(11, 10, 9)"], ["li
     await button.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Switch to blue", exact: true })).toBeFocused();
-    for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/meeting-confirmation/", "/no-such-page/"]) {
+    for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/meeting-confirmation/", "/no-such-page/"]) {
       await page.goto(path);
       expect(await background(page), path).toBe(page0);
       await page.waitForLoadState("networkidle");

@@ -722,6 +722,50 @@ html:has(.popup[open]) {
   }
 }
 
+// Steps in order, with an arrow from each to the next: down on a phone, across on wide screens.
+.flow {
+  display: grid;
+  gap: var(--space-10);
+  counter-reset: step;
+
+  > li {
+    position: relative;
+    counter-increment: step;
+  }
+
+  h3::before {
+    content: counter(step) " ";
+    color: var(--accent-text);
+  }
+
+  > li + li::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + (var(--space-10) - var(--flow-arrow)) / 2);
+    left: calc(50% - var(--flow-arrow) / 2);
+    width: var(--flow-arrow);
+    height: var(--flow-arrow);
+    background: var(--accent-text);
+    clip-path: polygon(42% 0, 58% 0, 58% 55%, 90% 55%, 50% 100%, 10% 55%, 42% 55%);
+  }
+
+  @media (min-width: 56rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > li + li::before {
+      top: calc(50% - var(--flow-arrow) / 2);
+      bottom: auto;
+      left: calc(-1 * (var(--space-10) + var(--flow-arrow)) / 2);
+      rotate: -90deg;
+    }
+
+    // The start of the second row; the number says it goes on here.
+    > li:nth-child(4)::before {
+      content: none;
+    }
+  }
+}
+
 // A job: on wide screens the figure stands beside the text, on a phone above it.
 .job {
   display: grid;
