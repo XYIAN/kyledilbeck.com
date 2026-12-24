@@ -1,7 +1,7 @@
 // Bare elements.
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--header-space);
 }
 
 @media (prefers-reduced-motion: reduce) {

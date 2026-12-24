@@ -38,7 +38,7 @@ test("the skip link is the first stop and moves focus to the main content", asyn
   await expect(page).toHaveURL(/#main$/);
 });
 
-for (const width of [360, 390, 768, 1024, 1280]) {
+for (const width of [320, 360, 390, 768, 1024, 1280]) {
   test(`no page is wider than the screen at ${width} px`, async ({ page, calendlyRequests }) => {
     void calendlyRequests;
     // Still, so the glow behind the portrait is at its full size.
