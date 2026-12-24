@@ -3,6 +3,13 @@ import { expect, test } from "../support/fixtures";
 
 const LIVE = "https://kyledilbeck.com";
 
+const COUNT = "https://www.google-analytics.com/g/collect";
+// Stand-in for Google's tag. Like the real one it only reads entries that are `arguments` objects, and sends one counting request.
+const TAG = `
+const isCall = (a) => Object.prototype.toString.call(a) === "[object Arguments]";
+if (window.dataLayer.some((a) => isCall(a) && a[0] === "config")) fetch("${COUNT}", { method: "POST", mode: "no-cors" });
+window.__gtagLoaded = true;`;
+
 /** Serves the build at the live address, inside the test only, and lists what is asked of Google. */
 async function live(page: Page, baseURL: string): Promise<string[]> {
   const google: string[] = [];
@@ -11,7 +18,7 @@ async function live(page: Page, baseURL: string): Promise<string[]> {
   );
   await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => {
     google.push(route.request().url());
-    return route.fulfill({ contentType: "text/javascript", body: "window.__gtagLoaded = true" });
+    return route.fulfill({ contentType: "text/javascript", body: TAG });
   });
   return google;
 }
@@ -25,7 +32,8 @@ test("the live address loads Google Analytics once, without advertising features
   await page.waitForFunction(() => (window as unknown as { __gtagLoaded?: boolean }).__gtagLoaded);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL(`${LIVE}/contact/`);
-  expect(google).toEqual(["https://www.googletagmanager.com/gtag/js?id=G-HVHTDEQ8P9"]);
+  // The second request only gets out if the security policy lets it.
+  await expect.poll(() => google).toEqual(["https://www.googletagmanager.com/gtag/js?id=G-HVHTDEQ8P9", COUNT]);
   const config = await page.evaluate(() => (window.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a)).filter((a) => a[0] === "config"));
   expect(config).toEqual([["config", "G-HVHTDEQ8P9", { allow_google_signals: false, allow_ad_personalization_signals: false }]]);
 });
