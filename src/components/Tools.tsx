@@ -13,11 +13,13 @@ export type ToolEntry = {
   sampleNotRun?: boolean;
   here?: string;
   projects: readonly ToolProject[];
+  /** A public example project that shows the tool. */
+  repo?: { name: string; href: string; blurb: string };
 };
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 
 /** A tool with nothing to show stays a plain label. */
-const hasContent = (t: ToolEntry) => Boolean(t.jobs.length || t.projects.length || t.example || t.sample || t.here);
+const hasContent = (t: ToolEntry) => Boolean(t.jobs.length || t.projects.length || t.example || t.sample || t.here || t.repo);
 
 /**
  * "Tools I use": each tool with content is a button that opens one shared popup. Design and rules:
@@ -143,6 +145,18 @@ export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; fir
                 <p className="job-years small quiet" aria-hidden="true">
                   <span>{firstYear}</span>
                   <span>Now</span>
+                </p>
+              </div>
+            ) : null}
+
+            {shown.tool.repo ? (
+              <div className="stack-2">
+                <h3 className="strong">Example project</h3>
+                <p className="small quiet">{shown.tool.repo.blurb}</p>
+                <p className="link-row small">
+                  <a href={shown.tool.repo.href} rel="noopener">
+                    {shown.tool.repo.name} on GitHub
+                  </a>
                 </p>
               </div>
             ) : null}

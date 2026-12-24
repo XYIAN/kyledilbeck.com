@@ -1,4 +1,5 @@
 import { ContactBand } from "@/components/ContactBand";
+import { examples } from "@/content/site";
 import facts from "@/content/site-facts.json";
 import { day } from "@/lib/day";
 import { pageMetadata } from "@/lib/metadata";
@@ -76,7 +77,20 @@ export default function Built() {
         <h2 id="built-examples" className="heading">
           Example code
         </h2>
-        <p className="quiet measure-narrow">Small example projects are on their way. Their links will be here.</p>
+        <p className="quiet measure-narrow">Small public projects, made to be read.</p>
+        <ul className="card-grid md:grid-cols-3">
+          {examples.map((e) => (
+            <li key={e.name} className="card card-lift reveal stack-2">
+              <p className="eyebrow eyebrow-quiet">{e.tool}</p>
+              <h3 className="strong">
+                <a href={e.href} rel="noopener">
+                  {e.name}
+                </a>
+              </h3>
+              <p className="small quiet">{e.blurb}</p>
+            </li>
+          ))}
+        </ul>
       </section>
       <ContactBand />
     </>

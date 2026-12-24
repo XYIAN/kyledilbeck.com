@@ -10,7 +10,7 @@ import { Proof } from "@/components/Proof";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { Tools, type ToolGroup } from "@/components/Tools";
-import { education, projects, roles, services, site, skills } from "@/content/site";
+import { education, examples, projects, roles, services, site, skills } from "@/content/site";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 import { spans } from "@/lib/timeline";
@@ -33,6 +33,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
       sampleNotRun: tool?.sampleNotRun,
       here: tool?.here,
       projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+      repo: examples.find((e) => e.tool === name),
       example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
     };
   }),
