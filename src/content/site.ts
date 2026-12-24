@@ -208,7 +208,8 @@ export const projects: readonly { name: ProjectName; href: string; source?: stri
   { name: "Open source", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
 ];
 
-// Carried over from the current site, where they are already published.
+// Carried over from the WordPress site, where they are already published. Aaron W.'s is reworded: Kyle chose the text
+// on 2026-12-23 and settles it with him.
 export const testimonials: readonly { quote: string; name: string; role: string }[] = [
   {
     quote:
@@ -236,7 +237,7 @@ export const testimonials: readonly { quote: string; name: string; role: string 
   },
   {
     quote:
-      "Their React skills are top-notch, and they helped us create a really slick user interface and full website with great SEO. He is always there to answer questions and make changes, and really paid attention to the little things.",
+      "Kyle's React expertise is first-rate. He built us a polished user interface and a complete website with strong SEO. He was always available to answer questions and make changes, and his attention to detail showed throughout.",
     name: "Aaron W.",
     role: "CEO, D&D",
   },
