@@ -335,7 +335,7 @@
   }
 }
 
-// Blue or gold, in the footer. It only works with JavaScript.
+// Blue or gold, and animations on or off, in the footer. They only work with JavaScript.
 .color-btn {
   min-height: var(--touch-target);
 
@@ -668,6 +668,12 @@ html:has(.popup[open]) {
 
 .when-light {
   display: var(--when-light);
+}
+
+// The label of the motion button, by the state it is in.
+[data-motion="on"] .when-still,
+:root:not([data-motion="on"]) .when-moving {
+  display: none;
 }
 
 .when-blue {

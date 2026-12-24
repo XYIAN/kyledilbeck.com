@@ -1,6 +1,7 @@
 // Every moving part, in one place. Only transform and opacity move, each runs once, and nothing here
-// applies to visitors who ask for reduced motion: they get the finished, still page.
-@media (prefers-reduced-motion: no-preference) {
+// applies while motion is off (src/lib/motion.ts): those visitors get the finished, still page. `:where` adds no
+// weight, so these rules win or lose against others as if they stood alone.
+:where(:root[data-motion="on"]) {
   .btn,
   .chip-btn,
   .icon-btn,
@@ -36,11 +37,11 @@
   }
 
   // From page to page: the old one drops away, the new one rises (src/app/template.tsx).
-  ::view-transition-old(.page-out) {
+  &::view-transition-old(.page-out) {
     animation: page-out var(--motion-leave) ease-in both;
   }
 
-  ::view-transition-new(.page-in) {
+  &::view-transition-new(.page-in) {
     animation: page-in var(--motion-arrive) var(--ease-out) both;
   }
 
@@ -346,10 +347,15 @@
 }
 
 // The browser fades between pages by itself, so here it has to be told.
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+:root:not([data-motion="on"]) {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
     animation: none !important;
+  }
+
+  // The warp has its own fade, for the system setting only.
+  .warp {
+    transition: none;
   }
 }

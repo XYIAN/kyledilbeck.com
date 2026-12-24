@@ -4,6 +4,8 @@ export type WarpOptions = {
   when: string;
   /** Stars per million CSS pixels of screen, between 60 and 220 in all. */
   density?: number;
+  /** True for a sky that does not move. Asked again on every frame. Default: the visitor's system setting. */
+  still?: () => boolean;
 };
 
 /** The whole jump, in milliseconds: speed up, cruise, slow down to a stop. */
@@ -23,7 +25,9 @@ export function warpSpeed(ms: number): number {
 
 type Star = { x: number; y: number; z: number };
 
-export function attachWarp({ when, density = 150 }: WarpOptions): () => void {
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function attachWarp({ when, density = 150, still = reducedMotion }: WarpOptions): () => void {
   const root = document.documentElement;
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d");
@@ -33,7 +37,6 @@ export function attachWarp({ when, density = 150 }: WarpOptions): () => void {
   document.body.append(canvas);
   root.dataset.warp = "";
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   let stars: Star[] = [];
   let frame = 0;
   let start = 0;
@@ -103,7 +106,7 @@ export function attachWarp({ when, density = 150 }: WarpOptions): () => void {
     // Real time decides when it ends, however slow the device. A pause must not become a leap, though.
     const step = Math.min(now - last, 50);
     last = now;
-    const speed = warpSpeed(Math.max(1, now - start));
+    const speed = still() ? 0 : warpSpeed(Math.max(1, now - start));
     for (const s of stars) {
       s.z -= speed * step * 0.00075;
       if (s.z <= NEAR) place(s, 1);
@@ -124,7 +127,7 @@ export function attachWarp({ when, density = 150 }: WarpOptions): () => void {
     tail = colour("--warp-glow", "lightskyblue");
     size();
     draw(0);
-    if (still.matches) return;
+    if (still()) return;
     start = last = performance.now();
     frame = requestAnimationFrame(tick);
   };

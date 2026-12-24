@@ -27,4 +27,4 @@ visitors without JavaScript:
 
 - It speeds up, slows down and **stops by itself after 2.6 seconds**, so nothing keeps moving next to text (WCAG 2.2.2).
 - No frames are drawn after that, when nothing is open, or while the tab is hidden.
-- With `prefers-reduced-motion` it is a still sky from the start.
+- With `prefers-reduced-motion` it is a still sky from the start. A site with its own motion switch passes `still: () => boolean`.
