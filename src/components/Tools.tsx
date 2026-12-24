@@ -10,6 +10,7 @@ export type ToolEntry = {
   jobs: readonly ToolJob[];
   example?: { text: string; company: string };
   sample?: string;
+  sampleNotRun?: boolean;
   here?: string;
   projects: readonly ToolProject[];
 };
@@ -113,7 +114,10 @@ export function Tools({ groups, firstYear }: { groups: readonly ToolGroup[]; fir
                 <pre className="popup-code" tabIndex={0} role="region" aria-label={`${shown.tool.name} code sample`}>
                   <code>{shown.tool.sample}</code>
                 </pre>
-                <p className="small quiet">Written for this page, not taken from a job.</p>
+                <p className="small quiet">
+                  Written for this page, not taken from a job.
+                  {shown.tool.sampleNotRun ? " For illustration: the syntax is checked, but it has not been run." : null}
+                </p>
               </div>
             ) : null}
 

@@ -29,6 +29,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
       name,
       jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
       sample: tool?.sample && readFileSync(join(process.cwd(), "content/samples", tool.sample), "utf8").trimEnd(),
+      sampleNotRun: tool?.sampleNotRun,
       here: tool?.here,
       projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },

@@ -93,6 +93,15 @@ test("a tool used on this site and the portfolio sites says so, with links", asy
   await expect(popup(page)).not.toContainText("Sites built with it");
 });
 
+test("a sample that was only checked for syntax says so, and one that was run does not", async ({ page }) => {
+  await tool(page, "Azure").click();
+  await expect(popup(page).getByText("For illustration")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await tool(page, "PHP").click();
+  await expect(popup(page).getByText("Written for this page")).toBeVisible();
+  await expect(popup(page).getByText("For illustration")).toHaveCount(0);
+});
+
 test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {
   await tool(page, "React").click();
   const bars = await popup(page).locator(".job-bar").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));

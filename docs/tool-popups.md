@@ -48,7 +48,9 @@ const tools: Partial<Record<ToolName, Tool>> = {
   2025 resume and the WordPress site, which name the tools per job (Kyle approved this, 2026-12-23). Those
   tools have no example sentence, because the old text only lists names.
 - **Code samples are generic.** They are written for this page, at most twelve short lines, labelled "Code sample",
-  and never taken from a job's code. The "Practice" group has none: mentoring is not a code sample.
+  and never taken from a job's code. Each was run, or compiled against the real packages, before it went in. Those
+  that need a cloud account, a cluster or Docker have `sampleNotRun`, and the popup marks them "For illustration".
+  The "Practice" group has none: mentoring is not a code sample.
 - **New wording needs Kyle's yes,** always for CPT Group.
 
 ## Behaviour

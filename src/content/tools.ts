@@ -13,6 +13,8 @@ export type Tool = {
   projects?: readonly ProjectName[];
   /** A file in content/samples: generic code written for the popup, never taken from a job. */
   sample?: string;
+  /** Needs a cloud account, a cluster or Docker, so only its syntax was checked. The popup says so. */
+  sampleNotRun?: true;
 };
 
 export const tools: Partial<Record<ToolName, Tool>> = {
@@ -102,11 +104,13 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: ["cpt"],
     example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
     sample: "azure.sh",
+    sampleNotRun: true,
   },
   Terraform: {
     jobs: ["cpt"],
     example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
     sample: "terraform.tf",
+    sampleNotRun: true,
   },
   "GitHub Actions": {
     jobs: ["xyian"],
@@ -114,10 +118,11 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     here: "Builds and tests every change before it is merged.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
     sample: "github-actions.yaml",
+    sampleNotRun: true,
   },
   // Netlify: the XYIAN sites on the Portfolio page. BigQuery: the resume's Bluon entry.
   Netlify: { jobs: ["xyian"], projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "netlify.toml" },
-  BigQuery: { jobs: ["bluon"], sample: "bigquery.sql" },
+  BigQuery: { jobs: ["bluon"], sample: "bigquery.sql", sampleNotRun: true },
   GA4: {
     jobs: ["bluon"],
     example: { job: "bluon", text: "Designed user analytics with GA4 in React and React Native." },
@@ -164,9 +169,9 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   MUI: { jobs: ["yamaha"], sample: "mui.tsx" },
   "Tailwind CSS": { jobs: ["xyian"], here: "Places things on the page, such as these columns.", projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "tailwind.html" },
   MongoDB: { jobs: ["bluon"], sample: "mongodb.js" },
-  GCP: { jobs: ["bluon"], sample: "gcp.sh" },
-  Docker: { jobs: ["bluon", "media-capital"], sample: "docker.dockerfile" },
-  Kubernetes: { jobs: ["bluon"], sample: "kubernetes.yaml" },
+  GCP: { jobs: ["bluon"], sample: "gcp.sh", sampleNotRun: true },
+  Docker: { jobs: ["bluon", "media-capital"], sample: "docker.dockerfile", sampleNotRun: true },
+  Kubernetes: { jobs: ["bluon"], sample: "kubernetes.yaml", sampleNotRun: true },
   Linux: { jobs: ["media-capital", "dd"], sample: "linux.sh" },
   "Google Search Console": { jobs: ["bluon"], sample: "search-console.xml" },
   Agile: { jobs: ["media-capital", "dd"] },
