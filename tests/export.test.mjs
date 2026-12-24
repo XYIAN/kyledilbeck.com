@@ -51,7 +51,7 @@ test("CPT and XYIAN roles match the live site, and the resume link its release",
 // The old page listed TypeScript and Java twice with different self-ratings.
 test("skills are listed once and without percentage ratings", () => {
   const home = text(read("index.html"));
-  const skills = home.slice(home.indexOf("Tools I use"), home.indexOf("Education"));
+  const skills = home.slice(home.indexOf("Tools I use"), home.indexOf("See for yourself"));
   assert.doesNotMatch(skills, /\d+\s*%/);
   assert.equal(skills.split("TypeScript").length - 1, 1, "TypeScript appears more than once");
 });
