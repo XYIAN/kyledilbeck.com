@@ -78,8 +78,8 @@ pdfs="$(grep -oE "href=\"[^\"]+\.pdf\"" "$TMP/home.html" | sed 's/^href="//;s/"$
 n=0
 for u in $pdfs; do
   n=$((n+1))
-  h="$(curl -sSI -m 25 -A "$UA" "$u" | tr -d '\r')"
-  if echo "$h" | grep -qi '^HTTP/[0-9.]* 200' && echo "$h" | grep -qi '^content-type: application/pdf'; then
+  # The resume is a GitHub release file: it answers after redirects, and without a PDF content type. So read the file.
+  if [ "$(curl -sSL -m 40 -A "$UA" "$u" | head -c 5)" = "%PDF-" ]; then
     ok "pdf ${u##*/}"; else bad "pdf ${u##*/}"; fi
 done
 info "resume PDFs linked from home: $n (target after cleanup: 1)"

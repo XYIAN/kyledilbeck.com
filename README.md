@@ -35,6 +35,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `e2e/`: Playwright tests: accessibility in both themes, booking, theme switching, motion, security headers.
 - `scripts/csp.mjs`: runs after the build and writes each page's Content Security Policy.
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
+- [docs/cutover-plan.md](docs/cutover-plan.md): host options, rehearsal, cutover and rollback. A proposal until Kyle picks.
 - `netlify.toml`: build settings. `public/_headers`: security headers, with `noindex` until cutover.
 
 ## Branches
