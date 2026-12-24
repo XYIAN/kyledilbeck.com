@@ -27,8 +27,14 @@ remote() { { echo "set -eu; cd ~/'$root' 2>/dev/null || { echo 'STOP: no folder 
 
 case "$action" in
   upload)
-    [ -f out/index.html ] && [ -f out/404.html ] || stop "no finished build in out/ (npm run build)"
     [ -z "$(git status --porcelain)" ] || stop "uncommitted changes; build from a clean checkout"
+    # The live site is always the production branch, built here and now, so an old build cannot slip in.
+    if [ "$site" = live ]; then
+      git fetch -q origin production
+      [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] || stop "the live site is built from the production branch only"
+      npm run build >/dev/null || stop "the build failed"
+    fi
+    [ -f out/index.html ] && [ -f out/404.html ] || stop "no finished build in out/ (npm run build)"
     remote <<< "mkdir -p \"\$b/next\"; rm -f \"\$b/next.commit\""
     rsync -az --delete --exclude _headers --exclude _redirects out/ "$server:$store/next/"
     want="$(find out -type f ! -name _headers ! -name _redirects | wc -l | tr -d ' ')"

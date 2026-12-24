@@ -43,7 +43,8 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 ## Branches
 
 - `development`: default; work lands here by pull request.
-- `production`: what is deployed.
+- `production`: what `kyledilbeck.com` serves. It only changes through a pull request from `development`, after Kyle's yes;
+  `scripts/hostgator.sh live upload` refuses to build anything else.
 
 ## Planning
 
