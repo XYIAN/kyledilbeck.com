@@ -94,6 +94,8 @@
   --pointer-light: 16rem;
   --light-x: -100rem; // Out of sight until PointerLight.tsx sets them on a card.
   --light-y: -100rem;
+  --lean-x: 0;
+  --lean-y: 0;
   --lift-shadow: 0 1.25rem 2.5rem -1.25rem;
 
   // Motion.
@@ -106,6 +108,12 @@
   --rise: 1.75rem;
   --lift-button: 2px;
   --lift-card: 6px;
+  --lean: 2.5deg;
+  --lean-depth: 60rem;
+  --press: 0.96;
+  --motion-press: 70ms;
+  --motion-leave: 130ms;
+  --motion-arrive: 320ms;
 }
 
 // From 48rem the top bar is one row.
