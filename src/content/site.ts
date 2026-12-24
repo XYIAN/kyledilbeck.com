@@ -29,6 +29,8 @@ export const site = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kxdilbeck" },
     { label: "GitHub", href: "https://github.com/XYIAN" },
   ],
+  // This site's own code, public since 2026-12-24.
+  codeUrl: "https://github.com/XYIAN/kyledilbeck.com",
   // Published by the XYIAN/Resume repo (first release v2026.12); "latest" always serves the newest PDF.
   resumeUrl: "https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf",
   resumeReady: true,
@@ -73,8 +75,7 @@ export const roles: readonly Role[] = [
     start: "Jul 2025",
     end: "Present",
     figure: { value: "100+", label: "site repositories created" },
-    // Same text as the live WordPress site (2026-12-23). Bullets 2 to 5 are the resume's (XYIAN/Resume v2026.12);
-    // bullet 1 opens with "Senior engineer" because Kyle's official title is not lead.
+    // The same words as the resume (XYIAN/Resume). Change both together.
     bullets: [
       "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.",
       "Designed and run the team's AI-agent engineering workflow: parallel coding agents working under written standards, required CI checks, code review and staged promotion from development to production.",
@@ -219,8 +220,7 @@ export const examples: readonly { tool: ToolName; name: string; href: string; bl
   { tool: "Terraform", name: "terraform-guardrails", href: "https://github.com/XYIAN/terraform-guardrails", blurb: "Small AWS and Azure projects that an AI agent can edit and test, but not apply. Never applied to a real cloud." },
 ];
 
-// Carried over from the WordPress site, where they are already published. Aaron W.'s is reworded: Kyle chose the text
-// on 2026-12-23 and settles it with him.
+// Carried over from the WordPress site, where they were already published.
 export const testimonials: readonly { quote: string; name: string; role: string }[] = [
   {
     quote:

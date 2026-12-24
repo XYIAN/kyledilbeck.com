@@ -85,7 +85,7 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 - [ ] Check every address in the table above, and that pages are not kept by HostGator's own cache.
 - [ ] Practise `scripts/hostgator.sh rehearsal rollback`, then upload and switch again. Time it.
 - [ ] The live site is unchanged: `scripts/smoke.sh`.
-- [ ] With Kyle's yes, remove the subdomain in cPanel, Domains, Manage, and delete its folder.
+- [x] The subdomain stays, as a place to try changes (24 December 2026).
 
 ## Cutover day
 

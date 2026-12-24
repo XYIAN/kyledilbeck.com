@@ -6,6 +6,10 @@ import { pageWeight } from "../scripts/page-weight.mjs";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const facts = JSON.parse(read("src/content/site-facts.json"));
 
+test("the page about this site links to its code", () => {
+  assert.match(read("out/built/index.html"), /<a href="https:\/\/github\.com\/XYIAN\/kyledilbeck\.com"[^>]*>See the code on GitHub<\/a>/);
+});
+
 test("the page about this site shows the script's figures, and they are not out of date", () => {
   const page = read("out/built/index.html").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ");
   const { tests, lighthouse, weight, ci } = facts;
