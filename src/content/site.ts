@@ -208,6 +208,13 @@ export const projects: readonly { name: ProjectName; href: string; source?: stri
   { name: "Open source", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
 ];
 
+// Public example projects. Each blurb claims no more than the project's own README.
+export const examples: readonly { tool: ToolName; name: string; href: string; blurb: string }[] = [
+  { tool: "Express", name: "express-books-api", href: "https://github.com/XYIAN/express-books-api", blurb: "A small REST API for books in TypeScript and Express 5, with an API description that is checked by tests." },
+  { tool: "AWS", name: "aws-private-file-links", href: "https://github.com/XYIAN/aws-private-file-links", blurb: "A service that hands out five-minute links to private files in S3. Tested on a local S3 stand-in, never deployed to AWS." },
+  { tool: "Terraform", name: "terraform-guardrails", href: "https://github.com/XYIAN/terraform-guardrails", blurb: "Small AWS and Azure projects that an AI agent can edit and test, but not apply. Never applied to a real cloud." },
+];
+
 // Carried over from the WordPress site, where they are already published. Aaron W.'s is reworded: Kyle chose the text
 // on 2026-12-23 and settles it with him.
 export const testimonials: readonly { quote: string; name: string; role: string }[] = [

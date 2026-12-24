@@ -94,6 +94,14 @@ test("a tool used on this site and the portfolio sites says so, with links", asy
   await expect(popup(page)).not.toContainText("Sites built with it");
 });
 
+for (const [name, repo] of [["Express", "express-books-api"], ["AWS", "aws-private-file-links"], ["Terraform", "terraform-guardrails"]]) {
+  test(`${name} links to its public example project`, async ({ page }) => {
+    await tool(page, name).click();
+    await expect(popup(page).getByRole("heading", { name: "Example project" })).toBeVisible();
+    await expect(popup(page).getByRole("link", { name: `${repo} on GitHub` })).toHaveAttribute("href", `https://github.com/XYIAN/${repo}`);
+  });
+}
+
 test("a sample that was only checked for syntax says so, and one that was run does not", async ({ page }) => {
   await tool(page, "Azure").click();
   await expect(popup(page).getByText("For illustration")).toBeVisible();

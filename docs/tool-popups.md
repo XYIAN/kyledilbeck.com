@@ -13,7 +13,7 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
    daily use of the tool, so the heading is "Jobs where I used it".
 5. **Sites built with it:** this website, with a line on how it uses the tool, and the portfolio sites
    with links to the site and its public code (Kyle's idea, 2026-12-23).
-6. **Repositories:** links to example repositories, once there are any.
+6. **Example project:** a link to a public repository made to show the tool.
 
 A part with nothing to show is left out. A tool with nothing at all stays a plain label and is not a
 button. AWS and Express have no job in any published text: they get a popup with their code sample, and
@@ -94,4 +94,4 @@ Each is its own pull request with its tests.
 4. The timeline and the motion, with the reduced-motion test.
 5. This site and the portfolio sites.
 6. The code samples, for Kyle to review. AWS and Express become buttons here.
-7. Later: repository links, once the public repositories exist.
+7. Repository links for Express, AWS and Terraform: `examples` in `site.ts`, also shown on `/built/`.
