@@ -227,14 +227,14 @@
       }
     }
 
-    .job-stack .chip {
+    .job-stack li {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 16rem);
     }
 
     @for $i from 1 through 4 {
-      .job-stack .chip:nth-child(4n + #{$i}) {
+      .job-stack li:nth-child(4n + #{$i}) {
         animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
       }
     }

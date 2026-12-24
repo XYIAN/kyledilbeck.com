@@ -43,7 +43,7 @@ test("what the popups say about this site is true of this repository", () => {
     "Next.js": "next" in installed,
     "Tailwind CSS": "tailwindcss" in installed,
     "CSS / SCSS": "sass" in installed,
-    HTML: readFileSync(new URL("../src/components/Tools.tsx", import.meta.url), "utf8").includes("<dialog"),
+    HTML: readFileSync(new URL("../src/components/Details.tsx", import.meta.url), "utf8").includes("<dialog"),
     "GitHub Actions": readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").includes("pull_request"),
   };
   assert.deepEqual(Object.keys(tools).filter((n) => tools[n].here).sort(), Object.keys(proof).sort(), "a claim has no proof here");

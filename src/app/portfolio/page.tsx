@@ -33,7 +33,7 @@ export default function Portfolio() {
               <div className="work-text stack-2">
                 <p className="eyebrow eyebrow-quiet">{p.kind}</p>
                 <h2 className="title">
-                  <a href={p.href} rel="noopener">
+                  <a href={p.href} rel="noopener" className="card-link">
                     {p.name}
                   </a>
                 </h2>

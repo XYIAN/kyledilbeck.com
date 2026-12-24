@@ -326,9 +326,10 @@
   }
 }
 
-// On phones every tool is a full-size touch target, labels included so the rows line up.
+// On phones every tool is a full-size touch target.
 @media (max-width: 47.99rem) {
-  .skill-grid .chip {
+  .skill-grid .chip,
+  .job-stack .chip {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target);

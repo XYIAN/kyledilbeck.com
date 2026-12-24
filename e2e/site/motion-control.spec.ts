@@ -6,7 +6,7 @@ const play = (page: Page) => page.getByRole("button", { name: "Play animations" 
 const running = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState !== "idle").length);
 const picture = (page: Page) => page.locator("canvas.warp").evaluate((c) => (c as HTMLCanvasElement).toDataURL());
 // The buttons work once the page's script runs, so a press may need repeating; the label says if it is still needed.
-const openTool = (page: Page) => page.getByRole("button", { name: "React", exact: true }).click();
+const openTool = (page: Page) => page.locator("#skills").getByRole("button", { name: "React", exact: true }).click();
 
 test.beforeEach(({ calendlyRequests }) => void calendlyRequests);
 
