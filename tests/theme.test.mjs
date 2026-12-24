@@ -81,11 +81,13 @@ test("every token that is used is defined", () => {
   for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) assert.ok(defined.has(name) || fromFonts.has(name), `${name} is not defined`);
 });
 
-test("the switcher's pair is the stylesheet's default pair, one dark and one light", () => {
+test("the buttons offer every registered theme, a dark and a light per colour, with the defaults in blue", () => {
   const source = readFileSync(join(root, "src/lib/theme.ts"), "utf8");
-  const pair = source.match(/themePair = \{ dark: "([\w-]+)", light: "([\w-]+)" \}/)?.slice(1);
+  const pairs = [...source.matchAll(/(\w+): \{ dark: "([\w-]+)", light: "([\w-]+)" \}/g)].map((m) => m.slice(1));
+  const pair = pairs.find(([color]) => color === "blue")?.slice(1);
   const registry = readFileSync(join(root, "src/styles/themes/_registry.scss"), "utf8");
   assert.deepEqual(pair, ["dark", "light"].map((m) => registry.match(new RegExp(`\\$default-${m}: "([\\w-]+)"`))?.[1]));
   const mode = (id) => css.match(new RegExp(`data-theme=${id}\\]\\s*\\{\\s*color-scheme: (\\w+)`))?.[1];
-  assert.deepEqual(pair.map(mode), ["dark", "light"]);
+  for (const [, dark, light] of pairs) assert.deepEqual([dark, light].map(mode), ["dark", "light"]);
+  assert.deepEqual(pairs.flatMap((p) => p.slice(1)).sort(), Object.keys(themes).sort());
 });

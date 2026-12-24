@@ -29,7 +29,7 @@ for (const width of widths) {
 
     test("top bar and footer links are tall enough to tap", async ({ page }) => {
       await page.goto("/");
-      const links = page.locator("header a, footer a");
+      const links = page.locator("header a, footer a, footer button");
       expect(await links.count()).toBeGreaterThan(5);
       for (const link of await links.all()) expect((await box(link)).height, await link.innerText()).toBeGreaterThanOrEqual(44);
     });
@@ -42,17 +42,17 @@ for (const width of widths) {
       expect(await top()).toBeGreaterThanOrEqual((await box(page.getByRole("banner"))).height - 1);
     });
 
-    test("the floating Book a Call never covers a footer link at the end of the page", async ({ page }) => {
+    test("the floating Book a Call never covers a footer link or button at the end of the page", async ({ page }) => {
       await page.goto("/contact/");
       const badge = page.locator(".calendly-badge-content");
       await expect(badge).toBeVisible();
       // The size of Calendly's own badge, which the stand-in does not copy.
       await badge.evaluate((e) => Object.assign((e as HTMLElement).style, { width: "136px", height: "45px", boxSizing: "border-box" }));
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const last = page.getByRole("contentinfo").getByRole("link").last();
-      await expect(last).toBeInViewport();
+      const controls = page.getByRole("contentinfo").locator("a, button");
+      await expect(controls.last()).toBeInViewport();
       const b = await box(badge);
-      for (const link of await page.getByRole("contentinfo").getByRole("link").all()) {
+      for (const link of await controls.all()) {
         const l = await box(link);
         expect(l.y + l.height <= b.y || l.x + l.width <= b.x, await link.innerText()).toBe(true);
       }

@@ -22,12 +22,13 @@ components own layout.** No colour is ever written in a component.
 |---|---|---|
 | `blue-dark` | Near-black navy, light blue accents | Default for dark systems |
 | `blue-light` | White, mid and dark blue | Default for light systems |
-| `gold-dark`, `gold-light` | Gold, after the WordPress site | Ready, not offered on the site yet |
+| `gold-dark`, `gold-light` | Gold on warm black, gold on cream | The button in the footer |
 
 **How a theme is chosen**
 
 1. A visitor who has not chosen gets the default for their system setting, live if they change it.
-2. The sun or moon button in the top bar switches to the other one of the pair, sets
+2. The sun or moon button in the top bar switches dark and light; the button in the footer switches blue and
+   gold (why: [docs/gold-themes.md](../../docs/gold-themes.md)). Each sets
    `<html data-theme="...">` and stores the id in `localStorage` under `theme`.
 3. On the next page a small script in `<head>` (`src/lib/theme.ts`) sets it again before anything is
    painted, so there is no flash. `scripts/csp.mjs` adds its hash to the security policy at build time.
@@ -45,9 +46,9 @@ reloaded, so nobody loses a half-filled booking.
 3. Run `npm run build && npm test`.
 4. Look at it: in the browser console, `document.documentElement.dataset.theme = "your-id"`.
 
-To make it a default, change the two `$default-*` lines in the registry and `themePair` in
-`src/lib/theme.ts`. A test fails if the two disagree. Offering more than one pair needs a menu in place
-of the button.
+To make it a default, change the two `$default-*` lines in the registry and the pairs in
+`src/lib/theme.ts`. A test fails if the two disagree. Offering a third colour needs a menu in place of
+the footer button.
 
 ## Contrast every theme must meet
 
@@ -63,7 +64,7 @@ of the button.
 | Card against page, so cards stay visible | 1.1:1 |
 
 It also fails on a colour outside `themes/palettes/`, an inline style, an undefined token, or a palette
-file that is not registered. Axe runs on every page in both default themes (`npm run e2e`).
+file that is not registered. Axe runs on every page in both default themes, and on every page in both gold ones (`npm run e2e`).
 
 ## Motion
 
