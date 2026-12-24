@@ -42,7 +42,7 @@
     &::after {
       content: "";
       position: absolute;
-      inset: auto 0 calc(var(--space-1) * -1);
+      inset: auto 0 var(--space-1);
       height: var(--focus-width);
       background: var(--accent-text);
       transform: scaleX(0);
@@ -60,12 +60,33 @@
   }
 
   .page-shell {
-    gap: var(--space-2) var(--space-6);
-    padding-block: var(--space-4);
+    column-gap: var(--gap-inline);
+    padding-block: var(--space-2);
+  }
+
+  // Phones: name and theme button on the first row, links on the second.
+  nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .page-shell {
+      padding-block: var(--space-3);
+    }
+
+    nav {
+      order: 0;
+      flex-basis: auto;
+      margin-left: auto;
+    }
   }
 }
 
 .site-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
   font-weight: var(--weight-strong);
   letter-spacing: var(--tracking-heading);
 }
@@ -80,8 +101,9 @@
   font-size: var(--text-small);
 
   .page-shell {
-    gap: var(--space-4);
-    padding-block: var(--space-8);
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-6) var(--badge-space);
   }
 }
 
@@ -116,6 +138,19 @@
 }
 
 // Text
+// Short lines wrap evenly, so no word is left alone on the last one.
+.eyebrow,
+.display,
+.page-title,
+.heading,
+.tagline {
+  text-wrap: balance;
+}
+
+.lead {
+  text-wrap: pretty;
+}
+
 .eyebrow {
   color: var(--accent-text);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -126,6 +161,7 @@
 
 .eyebrow-quiet {
   color: var(--text-secondary);
+  text-wrap: wrap; // Dates: fill the first line, so a range is not split in the middle.
 }
 
 .display,
@@ -215,7 +251,20 @@
 .link-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
+  gap: 0 var(--space-5);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}
+
+// A link on its own in a card: a taller tap area, same place in the layout.
+.link-tall {
+  display: inline-block;
+  margin-block: calc(var(--space-3) * -1);
+  padding-block: var(--space-3);
 }
 
 .skill-grid {
@@ -354,12 +403,6 @@ html:has(.popup[open]) {
   padding-block: var(--space-2);
 }
 
-.popup-sites a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-}
-
 .popup-sites li + li {
   margin-top: var(--space-4);
 }
@@ -394,9 +437,15 @@ html:has(.popup[open]) {
 
 .scheduler {
   height: var(--scheduler-height);
-  min-width: var(--scheduler-min-width);
   overflow: hidden;
   padding: 0;
+
+  // Calendly needs 320px, so on the narrowest phones the box runs from edge to edge.
+  @media (max-width: 22.99rem) {
+    margin-inline: calc(var(--page-gutter) * -1);
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 
 // Calendly's page has no dark scheme. Without this, browsers paint white behind its frame on our dark page.
@@ -440,6 +489,7 @@ html:has(.popup[open]) {
 // Round button that holds one icon.
 .icon-btn {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   width: var(--icon-button);
   height: var(--icon-button);

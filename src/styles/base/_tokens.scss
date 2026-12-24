@@ -10,7 +10,7 @@
   --text-heading: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
   --text-page: clamp(2.25rem, 1.8rem + 2.2vw, 3.25rem);
   --text-tagline: clamp(1.4rem, 1.15rem + 1.2vw, 1.9rem);
-  --text-display: clamp(3rem, 2.2rem + 4vw, 5rem);
+  --text-display: clamp(2.5rem, 1.9rem + 4.4vw, 5rem);
   --leading-body: 1.65;
   --leading-tight: 1.15;
   --leading-snug: 1.35;
@@ -42,7 +42,6 @@
   --measure-narrow: 42rem;
   --portrait-width: 18rem;
   --scheduler-height: 700px; // Calendly fills its box, so the box needs a fixed height.
-  --scheduler-min-width: 320px;
 
   // Shape.
   --radius-focus: 2px;
@@ -56,6 +55,8 @@
   // Controls.
   --control-padding-y: 0.6rem;
   --control-padding-x: 1.15rem;
+  --header-space: 7rem; // Kept free above a section you jump to: two rows on phones.
+  --badge-space: 5rem; // Kept free under the footer for the floating Book a Call.
   --icon-button: 2.5rem;
   --icon-size: 1.25rem;
   --touch-target: 2.75rem;
@@ -91,4 +92,11 @@
   --rise: 1.75rem;
   --lift-button: 2px;
   --lift-card: 6px;
+}
+
+// From 48rem the top bar is one row.
+@media (min-width: 48rem) {
+  :root {
+    --header-space: 5rem;
+  }
 }

@@ -5,7 +5,7 @@ export default function NotFound() {
     <section className="page-intro stack-6">
       <h1 className="page-title">Page not found</h1>
       <p>
-        <Link href="/">Back to the home page</Link>
+        <Link className="btn" href="/">Back to the home page</Link>
       </p>
     </section>
   );

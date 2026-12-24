@@ -34,7 +34,9 @@ export default function Contact() {
         <div className="card">
           <dt className="small quiet">Email</dt>
           <dd className="strong">
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a className="link-tall" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
           </dd>
         </div>
         <div className="card">
@@ -45,7 +47,7 @@ export default function Contact() {
           <div key={l.href} className="card">
             <dt className="small quiet">{l.label}</dt>
             <dd className="strong">
-              <a href={l.href} rel="me noopener">
+              <a className="link-tall" href={l.href} rel="me noopener">
                 {l.href.replace("https://", "").replace("www.", "")}
               </a>
             </dd>
