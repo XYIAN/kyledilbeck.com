@@ -6,9 +6,8 @@ Status (2026-12-23): **planned for Tuesday 5 January 2027, sooner if ready.** Ho
 **Before a date can be fixed**
 
 - [ ] The open pull requests are merged to `development`, with Kyle's yes, and CI is green.
-- [ ] The site is checked in Safari on an iPhone (#26).
+- [ ] Kyle has gone through the short list for his iPhone (#26).
 - [ ] Kyle has read resume v2026.12.1: from the switch on, the old resume addresses lead to it.
-- [ ] Kyle has looked through the rehearsal address on his own phone.
 
 ## Where things are
 
