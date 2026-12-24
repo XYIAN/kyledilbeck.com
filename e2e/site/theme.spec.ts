@@ -76,7 +76,7 @@ for (const [system, id, page0] of [["dark", "gold-dark", "rgb(11, 10, 9)"], ["li
     void calendlyRequests;
     await page.emulateMedia({ colorScheme: system, reducedMotion: "reduce" });
     await page.goto("/");
-    const button = page.getByRole("contentinfo").getByRole("button");
+    const button = page.getByRole("contentinfo").getByRole("button", { name: /^Switch to/ });
     await expect(button).toHaveText(/^Switch to gold/);
     await expect(button.getByText("Switch to blue")).toBeHidden();
     await button.focus();

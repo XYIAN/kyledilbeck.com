@@ -1,5 +1,14 @@
 import { ColorToggle } from "@/components/ColorToggle";
-import { site } from "@/content/site";
+import { CommandPalette } from "@/components/CommandPalette";
+import { roles, site } from "@/content/site";
+
+// Only what the terminal says goes to the browser.
+const facts = {
+  summary: site.summary,
+  email: site.email,
+  jobs: roles.map((r) => `${r.start} to ${r.end}: ${r.title}, ${r.company}`),
+  links: site.links,
+};
 
 export function SiteFooter() {
   return (
@@ -20,7 +29,10 @@ export function SiteFooter() {
             </li>
           ))}
         </ul>
-        <ColorToggle />
+        <div className="row">
+          <CommandPalette resumeUrl={site.resumeUrl} facts={facts} />
+          <ColorToggle />
+        </div>
       </div>
     </footer>
   );

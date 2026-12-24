@@ -42,9 +42,12 @@ test("five quick taps on the portrait send the drone, and the page never gets wi
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const portrait = page.locator(".portrait-frame");
-    for (let i = 0; i < 4; i++) await portrait.click();
+    await portrait.click({ clickCount: 4 });
     expect(await theme(page)).not.toBe("terminal");
+    await page.waitForTimeout(900); // Too slow: the count starts again.
     await portrait.click();
+    expect(await theme(page)).not.toBe("terminal");
+    await portrait.click({ clickCount: 5 });
     expect(await theme(page)).toBe("terminal");
     await expect(page.locator(".drone")).toBeVisible();
     for (let i = 0; i < 4; i++) {
