@@ -4,14 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
-import { Details, type ToolGroup } from "@/components/Details";
+import { Details, type ServiceEntry, type ToolGroup } from "@/components/Details";
 import { Experience } from "@/components/Experience";
 import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Proof } from "@/components/Proof";
+import { ServiceIcon } from "@/components/ServiceIcon";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { Tools } from "@/components/Tools";
 import { education, examples, projects, roles, services, site, skills } from "@/content/site";
+import { serviceDetails } from "@/content/service-details";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 import { spans } from "@/lib/timeline";
@@ -39,6 +41,19 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     };
   }),
 }));
+
+const serviceEntries: ServiceEntry[] = services.map(({ id, name, blurb }) => {
+  const { examples: work, projects: shown = [], repo, say } = serviceDetails[id];
+  return {
+    id,
+    name,
+    blurb,
+    say,
+    examples: work.map(({ job, text }) => ({ text, job, title: role(job).title, company: role(job).company })),
+    projects: projects.filter((p) => shown.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+    repo: examples.find((e) => e.tool === repo),
+  };
+});
 
 export default function Home() {
   return (
@@ -84,7 +99,12 @@ export default function Home() {
         <ul className="card-grid sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
             <li key={s.name} className="card card-lift reveal stack-2">
-              <h3 className="strong">{s.name}</h3>
+              <ServiceIcon id={s.id} />
+              <h3 className="strong">
+                <button type="button" className="card-link" aria-haspopup="dialog" data-detail={`service:${s.id}`}>
+                  {s.name}
+                </button>
+              </h3>
               <p className="small quiet">{s.blurb}</p>
             </li>
           ))}
@@ -106,7 +126,7 @@ export default function Home() {
       <Section id="skills" eyebrow="My skills" title="Tools I use">
         <p className="quiet needs-script">Pick a tool to see where I used it.</p>
         <Tools groups={toolGroups} />
-        <Details groups={toolGroups} firstYear={line.firstYear} />
+        <Details groups={toolGroups} services={serviceEntries} firstYear={line.firstYear} />
       </Section>
 
       <Section id="proof" eyebrow="See for yourself" title="Check my work">

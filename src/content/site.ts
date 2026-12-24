@@ -34,13 +34,15 @@ export const site = {
   resumeReady: true,
 } as const;
 
-export const services: readonly { name: string; blurb: string }[] = [
-  { name: "Web applications", blurb: "React and Next.js front ends with typed APIs behind them, from first screen to production." },
-  { name: "Modernization", blurb: "Moving legacy front ends, back ends and version control onto current tools without stopping delivery." },
-  { name: "Full stack", blurb: "Node, .NET, Python and Java services; PostgreSQL and SQL data; REST APIs." },
-  { name: "Mobile", blurb: "Mobile-first web design and React Native." },
-  { name: "Analytics and SEO", blurb: "GA4 and BigQuery reporting, dashboards for each team, and technical SEO." },
-  { name: "Team and delivery", blurb: "Agile delivery, CI/CD pipelines, code review, documentation and mentoring." },
+export type ServiceId = "web" | "modernization" | "full-stack" | "mobile" | "analytics" | "delivery";
+/** What each card opens is in service-details.ts. */
+export const services: readonly { id: ServiceId; name: string; blurb: string }[] = [
+  { id: "web", name: "Web applications", blurb: "React and Next.js front ends with typed APIs behind them, from first screen to production." },
+  { id: "modernization", name: "Modernization", blurb: "Moving legacy front ends, back ends and version control onto current tools without stopping delivery." },
+  { id: "full-stack", name: "Full stack", blurb: "Node, .NET, Python and Java services; PostgreSQL and SQL data; REST APIs." },
+  { id: "mobile", name: "Mobile", blurb: "Mobile-first web design and React Native." },
+  { id: "analytics", name: "Analytics and SEO", blurb: "GA4 and BigQuery reporting, dashboards for each team, and technical SEO." },
+  { id: "delivery", name: "Team and delivery", blurb: "Agile delivery, CI/CD pipelines, code review, documentation and mentoring." },
 ];
 
 /** Never changes once live: links use it (`/#job-yamaha`). */
