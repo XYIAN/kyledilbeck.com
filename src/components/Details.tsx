@@ -26,8 +26,8 @@ export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; firstYear: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState(false);
-  // Kept after closing, so the popup does not go blank on its way out.
+  // A new object on every press, so the same thing can open again. Kept after closing, so the popup does not go blank
+  // on its way out.
   const [shown, setShown] = useState<{ tool: ToolEntry; group: string } | null>(null);
 
   useEffect(() => {
@@ -38,15 +38,14 @@ export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; f
       if (!found) return;
       opener.current = button;
       setShown(found);
-      setOpen(true);
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
   }, [groups]);
 
   useEffect(() => {
-    if (open) dialog.current?.showModal();
-  }, [open]);
+    if (shown && !dialog.current?.open) dialog.current?.showModal();
+  }, [shown]);
 
   return (
     <dialog
@@ -54,10 +53,9 @@ export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; f
       className="popup"
       aria-labelledby="tool-title"
       onClose={() => {
-        setOpen(false);
         // Safari does not focus a button on click, so the browser alone would not return here. After
         // a job link the focus belongs to that job instead.
-        if (!document.activeElement?.id.startsWith("job-")) opener.current?.focus({ preventScroll: true });
+        if (!dialog.current?.open && !document.activeElement?.id.startsWith("job-")) opener.current?.focus({ preventScroll: true });
       }}
       // The body fills the dialog, so a click on the dialog itself is a click outside it.
       onClick={(e) => {
