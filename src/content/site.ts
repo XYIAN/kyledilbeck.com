@@ -31,6 +31,11 @@ export const site = {
   ],
   // This site's own code, public since 2026-12-24.
   codeUrl: "https://github.com/XYIAN/kyledilbeck.com",
+  // Ways to support the work, at the very bottom of the footer. One without an address is not shown.
+  support: [
+    { label: "GitHub", href: "" },
+    { label: "Stripe", href: "" },
+  ] as readonly { label: string; href: string }[],
   // Published by the XYIAN/Resume repo (first release v2026.12); "latest" always serves the newest PDF.
   resumeUrl: "https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf",
   resumeReady: true,
