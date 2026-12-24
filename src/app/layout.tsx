@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@/components/Analytics";
 import { CalendlyBadge } from "@/components/CalendlyBadge";
 import { EasterEgg } from "@/components/EasterEgg";
 import { PointerLight } from "@/components/PointerLight";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PointerLight />
         <EasterEgg />
         <Warp />
+        <Analytics />
       </body>
     </html>
   );

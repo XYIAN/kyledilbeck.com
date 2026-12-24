@@ -30,11 +30,12 @@ export const sha256 = (text) => `'sha256-${createHash("sha256").update(text, "ut
 export function policy(hashes) {
   return [
     "default-src 'self'",
-    `script-src 'self' ${[...new Set(hashes)].join(" ")} https://assets.calendly.com`.replace(/\s+/g, " "),
+    `script-src 'self' ${[...new Set(hashes)].join(" ")} https://assets.calendly.com https://www.googletagmanager.com`.replace(/\s+/g, " "),
     "style-src 'self' 'unsafe-inline' https://assets.calendly.com",
-    "img-src 'self' data: https://assets.calendly.com",
+    "img-src 'self' data: https://assets.calendly.com https://*.google-analytics.com https://www.googletagmanager.com",
     "font-src 'self'",
-    "connect-src 'self'",
+    // Google Analytics (src/lib/analytics.ts).
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
     "frame-src https://calendly.com",
     "base-uri 'self'",
     "form-action 'self'",
@@ -55,6 +56,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let pages = 0;
   for await (const file of htmlFiles(out)) {
     const html = await readFile(file, "utf8");
+    if (html.startsWith("google-site-verification: ")) continue; // Google's ownership file: one line of text, not a page.
     if (html.includes('http-equiv="Content-Security-Policy"')) throw new Error(`${file} already has a CSP meta tag`);
     const meta = `<meta http-equiv="Content-Security-Policy" content="${policy(inlineScripts(html).map(sha256))}"/>`;
     // Right after <meta charSet>, which Next.js always emits first in <head>, and before any script.

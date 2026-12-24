@@ -145,6 +145,12 @@ test("home page carries schema.org Person data with no phone number", () => {
   assert.ok(!("telephone" in data));
 });
 
+// Google Search Console checks this file again and again; without it Kyle loses access there.
+test("Google's ownership file is in the build, word for word", () => {
+  const name = "googlee6662c5af15409b8.html";
+  assert.equal(read(name).trim(), `google-site-verification: ${name}`);
+});
+
 test("old WordPress URLs have redirects", () => {
   const r = read("_redirects");
   for (const from of ["/wp-content/uploads/2025/02/KyleDilbeck_Resume_2025.pdf", "/wp-content/uploads/2025/02/KyleDilbeck_Resume_Feb2025.pdf", "/sample-page/"]) {

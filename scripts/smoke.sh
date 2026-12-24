@@ -3,15 +3,15 @@
 #
 #   scripts/smoke.sh                      # live site
 #   BASE=https://staging.example scripts/smoke.sh
-#   MODE=static scripts/smoke.sh          # after the rebuild: skips the WordPress-only checks
-#   PREVIEW=1 MODE=static BASE=https://x.netlify.app scripts/smoke.sh   # a draft deploy
+#   MODE=wp scripts/smoke.sh              # the WordPress site, after a rollback: adds the WordPress-only checks
+#   PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh   # a copy without a www name
 #
 # Exit 0 = every PASS/FAIL check passed. INFO lines never fail the run; they record
 # versions and exposure so two runs can be diffed (before and after an update).
 
 set -u
 BASE="${BASE:-https://kyledilbeck.com}"
-MODE="${MODE:-wp}"
+MODE="${MODE:-static}"
 HOST="${BASE#*://}"; HOST="${HOST%%/*}"
 UA="kyledilbeck-smoke/1.0"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
@@ -33,7 +33,7 @@ echo "# smoke $BASE mode=$MODE"
 
 # --- 1. Reachability and redirects ---------------------------------------------------------
 expect_code "home" "$BASE/" 200
-# PREVIEW=1 skips the apex/www redirect checks (a *.netlify.app host has no www name).
+# PREVIEW=1 skips the apex/www redirect checks (a preview host has no www name).
 if [ "${PREVIEW:-0}" != "1" ]; then
 r="$(curl -sS -o /dev/null -m 25 -A "$UA" -w '%{http_code} %{redirect_url}' "http://$HOST/")"
 case "$r" in "301 https://$HOST/"*) ok "http -> https ($r)";; *) bad "http -> https ($r)";; esac

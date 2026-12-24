@@ -1,17 +1,14 @@
 # Cutover plan: from WordPress to this site
 
-Status (2026-12-23): **planned for Tuesday 5 January 2027, sooner if ready.** Host: HostGator. Rehearsed on
-`new.kyledilbeck.com`, rollback included. The switch itself needs Kyle's yes on the day. Nothing here has been done on the live site.
+Status: **done on 23 December 2026 at 23:01 Pacific**, with Kyle's yes. kyledilbeck.com serves this site from HostGator. WordPress is
+switched off behind it and stays as the fallback. The first deployed commit is `e5e4265`.
 
-**Before a date can be fixed**
-
-- [ ] The open pull requests are merged to `development`, with Kyle's yes, and CI is green.
-- [ ] Kyle has gone through the short list for his iPhone (#26).
-- [ ] Kyle has read resume v2026.12.1: from the switch on, the old resume addresses lead to it.
+After the switch: smoke test 21 of 21; 29 more checks of old addresses, `www`, `http`, WordPress files and headers, all good; mail
+records unchanged; every page, a card popup and the booking popup opened on a phone and a desktop size.
 
 ## Where things are
 
-- `kyledilbeck.com` is WordPress on HostGator. DNS and mail are at HostGator too.
+- `kyledilbeck.com` is this site, on HostGator, in `public_html/_site`. WordPress is beside it. DNS and mail are at HostGator too.
 - The apex and `www` point to HostGator. `webmail`, `cpanel` and `ftp` are aliases of the apex. `mail` has its own record.
 - The live site sends `Strict-Transport-Security` for a year: browsers that have been there refuse it without a valid certificate.
 
@@ -64,6 +61,7 @@ for the first time.
 ## Rehearsal (HostGator)
 
 `new.kyledilbeck.com` is a temporary copy at HostGator. It asks search engines to stay away, and the live site is not touched.
+The rehearsal was done on 2026-12-23 (results at the end). The steps stay here as a list to reuse; only the last one is still open.
 
 **Account change, only after Kyle's yes.** In cPanel, Domains, Create a New Domain:
 
@@ -82,22 +80,22 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 
 - [ ] The certificate is there: `curl -sI https://new.kyledilbeck.com` answers without an error.
 - [ ] `npm run build`, then `scripts/hostgator.sh rehearsal upload` and `scripts/hostgator.sh rehearsal switch`.
-- [ ] `MODE=static PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh`: no failures.
+- [ ] `PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh`: no failures.
 - [ ] Open every page, a tool popup, all four themes and the Calendly popup.
 - [ ] Check every address in the table above, and that pages are not kept by HostGator's own cache.
 - [ ] Practise `scripts/hostgator.sh rehearsal rollback`, then upload and switch again. Time it.
-- [ ] The live site is unchanged: `scripts/smoke.sh`, 28 of 28.
+- [ ] The live site is unchanged: `scripts/smoke.sh`.
 - [ ] With Kyle's yes, remove the subdomain in cPanel, Domains, Manage, and delete its folder.
 
 ## Cutover day
 
-- [ ] Kyle has said yes on the day, and `development` is merged to `production`.
-- [ ] Full backup of the database, files and `.htaccess`, copied to the Mac. Smoke test of WordPress: 28 of 28.
-- [ ] Check out `production`, then `scripts/hostgator.sh live upload`. It builds, and refuses any other branch. Visitors see no change yet.
-- [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
-- [ ] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
-- [ ] If anything is wrong and not fixed in 30 minutes: roll back.
-- [ ] Send the new sitemap in Google Search Console.
+- [x] Kyle has said yes on the day, and `development` is merged to `production`.
+- [x] Full backup of the database, files and `.htaccess`, copied to the Mac. Smoke test of WordPress: 28 of 28.
+- [x] Check out `production`, then `scripts/hostgator.sh live upload`. It builds, and refuses any other branch. Visitors see no change yet.
+- [x] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
+- [x] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
+- [x] If anything is wrong and not fixed in 30 minutes: roll back. (Not needed.)
+- [x] Send the new sitemap in Google Search Console. Ownership is proved by `public/googlee6662c5af15409b8.html`: keep that file.
 
 WordPress lets browsers keep a page for two hours, so a recent visitor may see the old page until then.
 
@@ -108,7 +106,8 @@ scripts/hostgator.sh live rollback
 ```
 
 This puts back the `.htaccess` from before the switch. If the script cannot be used, copy the one in the backup to
-`~/public_html/.htaccess`. Then run the WordPress smoke test, 28 of 28.
+`~/public_html/.htaccess`. Then run `MODE=wp scripts/smoke.sh`, 28 of 28. The backup from just before the switch is
+`2026-12-23-pre-cutover`: `~/backups/` on the server and `~/Backups/kyledilbeck.com/` on Kyle's Mac.
 
 **WordPress is the fallback, so it is kept good** (Kyle, 2026-12-23), before the cutover and until well after it:
 
@@ -116,8 +115,8 @@ This puts back the `.htaccess` from before the switch. If the script cannot be u
 - While it is switched off it cannot update itself. Update core, plugins and theme once a month with WP-CLI over SSH, after a backup.
 - **After any WP-CLI command, run `scripts/hostgator.sh live status`, and `live repair` if it says `CHANGED`.** WordPress, LiteSpeed Cache
   and HostGator's plugin write their rules into the same `.htaccess`. Rehearsed: the pages stay up, but missing pages answer 500.
-- The staging copy in `public_html/staging/` has its own `.htaccess`, so it stays reachable after the switch, as it is today.
-- Changes to the text (jobs, contact details) go to both sites while both exist.
+- The staging copy in `public_html/staging/` has its own `.htaccess`, so it stays reachable: checked after the switch, home page and login.
+- Changes to the text (jobs, contact details) go to WordPress too, for as long as it is the fallback.
 
 ## What has been tested
 
