@@ -1,0 +1,30 @@
+{
+  "commit": "45b7f87ee772ed4b887256263a002167df799d98",
+  "takenOn": "2026-12-23",
+  "tests": {
+    "unit": 0,
+    "browser": 0
+  },
+  "ci": {
+    "passed": true,
+    "on": "2026-12-23",
+    "commit": "45b7f87ee772ed4b887256263a002167df799d98"
+  },
+  "lighthouse": {
+    "version": "0",
+    "performance": 0,
+    "accessibility": 0,
+    "bestPractices": 0,
+    "seconds": 0
+  },
+  "weight": {
+    "html": 28,
+    "css": 9,
+    "js": 152
+  },
+  "packages": [
+    "next",
+    "react",
+    "react-dom"
+  ]
+}

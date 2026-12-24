@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../support/fixtures";
 
-const pages = ["/", "/portfolio/", "/contact/", "/booking/", "/meeting-confirmation/", "/no-such-page/"];
+const pages = ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/meeting-confirmation/", "/no-such-page/"];
 
 // WCAG 2.2 AA per xy-standards/user-interface/accessibility.md, in both colour schemes.
 for (const scheme of ["light", "dark"] as const) {
@@ -40,6 +40,7 @@ test("the skip link is the first stop and moves focus to the main content", asyn
 
 for (const width of [320, 360, 390, 768, 1024, 1280]) {
   test(`no page is wider than the screen at ${width} px`, async ({ page, calendlyRequests }) => {
+    test.slow(); // Visits every page.
     void calendlyRequests;
     // Still, so the glow behind the portrait is at its full size.
     await page.emulateMedia({ reducedMotion: "reduce" });

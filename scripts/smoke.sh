@@ -68,6 +68,7 @@ else ok "no PHP/WordPress error text"; fi
 
 # --- 4. Pages and documents linked from home -----------------------------------------------------
 for p in /contact/ /portfolio/ /booking/ /meeting-confirmation/; do expect_code "page $p" "$BASE$p" 200; done
+[ "$MODE" = "wp" ] || expect_code "page /built/" "$BASE/built/" 200
 # Calendly booking: the "Book a Call" badge on the home page and a booking widget or link on Contact.
 expect_text "Calendly booking link on home" "$TMP/home.html" 'calendly\.com/xyian'
 expect_text "Book a Call label on home" "$TMP/home.html" 'Book a Call'

@@ -24,6 +24,7 @@ const items: readonly Item[] = [
   { group: "Pages", label: "Portfolio", href: "/portfolio/", words: "projects sites" },
   { group: "Pages", label: "Contact", href: "/contact/", words: "email" },
   { group: "Pages", label: "Booking", href: "/booking/", words: "calendar meeting" },
+  { group: "Pages", label: "How this site is built", href: "/built/", words: "tests lighthouse architecture code" },
   { group: "Actions", label: "Book a call", words: "calendly meeting hire", action: "book" },
   { group: "Actions", label: "Copy my email address", words: "contact mail", action: "copy" },
   { group: "Actions", label: "Open my resume (PDF)", words: "cv", action: "resume" },

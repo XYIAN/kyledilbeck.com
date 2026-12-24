@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ColorToggle } from "@/components/ColorToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { roles, site } from "@/content/site";
@@ -28,6 +29,9 @@ export function SiteFooter() {
               </a>
             </li>
           ))}
+          <li>
+            <Link href="/built/">How this site is built</Link>
+          </li>
         </ul>
         <div className="row">
           <CommandPalette resumeUrl={site.resumeUrl} facts={facts} />
