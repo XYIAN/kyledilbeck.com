@@ -92,7 +92,7 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 
 - [ ] Kyle has said yes on the day, and `development` is merged to `production`.
 - [ ] Full backup of the database, files and `.htaccess`, copied to the Mac. Smoke test of WordPress: 28 of 28.
-- [ ] Build `production`, then `scripts/hostgator.sh live upload`. Visitors see no change yet.
+- [ ] Check out `production`, then `scripts/hostgator.sh live upload`. It builds, and refuses any other branch. Visitors see no change yet.
 - [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
 - [ ] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
 - [ ] If anything is wrong and not fixed in 15 minutes: roll back.
