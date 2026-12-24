@@ -344,6 +344,24 @@
   }
 }
 
+// A year of activity, one square a day. Darker means more; the text beside it says what matters.
+.calendar {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.level-0 {
+  fill: var(--surface-border);
+  opacity: 0.55;
+}
+
+@each $level, $amount in (1: 40%, 2: 60%, 3: 80%, 4: 100%) {
+  .level-#{$level} {
+    fill: color-mix(in srgb, var(--primary) $amount, var(--surface-card));
+  }
+}
+
 // Popup. Phone first: a sheet at the bottom edge.
 .popup {
   width: 100%;

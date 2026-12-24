@@ -34,6 +34,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `tests/`: checks on the built files: routes, privacy (no age or phone number), wording, headers, theme contrast.
 - `e2e/`: Playwright tests: accessibility in both themes, booking, theme switching, motion, security headers.
 - `scripts/csp.mjs`: runs after the build and writes each page's Content Security Policy.
+- `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy.
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
 - [docs/cutover-plan.md](docs/cutover-plan.md): HostGator rehearsal, cutover and rollback, done with `scripts/hostgator.sh`.
 - `netlify.toml`: build settings. `public/_headers`: security headers, with `noindex` until cutover.
