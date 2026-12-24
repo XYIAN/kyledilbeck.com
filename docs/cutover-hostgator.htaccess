@@ -1,7 +1,8 @@
 # The rebuilt site, served from _site/. WordPress stays in place, switched off. To go back: restore the old .htaccess.
 Options -Indexes
 DirectorySlash Off
-DirectoryIndex index.html
+# index.php is for the WordPress staging copy, which inherits this line.
+DirectoryIndex index.html index.php
 ErrorDocument 404 /_site/404.html
 RewriteEngine On
 
@@ -16,8 +17,9 @@ RewriteRule ^\.well-known(/|$) - [L]
 
 # Old WordPress addresses.
 RewriteRule ^wp-content/uploads/2025/02/KyleDilbeck_Resume_(2025|Feb2025)\.pdf$ https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf [R=301,L]
-RewriteRule ^(sample-page|feed|comments/feed|wp-admin)(/.*)?$ / [R=301,L]
-RewriteRule ^wp-login\.php$ / [R=301,L]
+RewriteRule ^(sample-page|feed|comments/feed)(/.*)?$ / [R=301,L]
+# Temporary, so no browser remembers it: after a rollback the WordPress login must work at once.
+RewriteRule ^(wp-admin(/.*)?|wp-login\.php)$ / [R=302,L]
 
 # Files for Netlify only.
 RewriteRule ^_(headers|redirects)$ - [R=404,L]

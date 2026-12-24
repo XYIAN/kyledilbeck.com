@@ -43,7 +43,8 @@ changes that. Moving to Netlify later stays possible, and is easier when WordPre
 | `/`, `/portfolio/`, `/contact/`, `/booking/`, `/meeting-confirmation/` | Same address, new page |
 | `/robots.txt`, `/sitemap.xml` | Same address, new file |
 | The two 2025 resume PDFs | 301 to the current resume release |
-| `/sample-page/`, `/feed/`, `/comments/feed/`, `/wp-admin/`, `/wp-login.php` | 301 to `/` |
+| `/sample-page/`, `/feed/`, `/comments/feed/` | 301 to `/` |
+| `/wp-admin/`, `/wp-login.php` | 302 to `/`, so a browser does not remember it after a rollback |
 | Other files in `/wp-content/uploads/` | 404 |
 
 HostGator: [cutover-hostgator.htaccess](cutover-hostgator.htaccess), with the same headers as `public/_headers`. Netlify: `public/_redirects`.
@@ -95,7 +96,7 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 - [ ] Check out `production`, then `scripts/hostgator.sh live upload`. It builds, and refuses any other branch. Visitors see no change yet.
 - [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
 - [ ] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
-- [ ] If anything is wrong and not fixed in 15 minutes: roll back.
+- [ ] If anything is wrong and not fixed in 30 minutes: roll back.
 - [ ] Send the new sitemap in Google Search Console.
 
 WordPress lets browsers keep a page for two hours, so a recent visitor may see the old page until then.
