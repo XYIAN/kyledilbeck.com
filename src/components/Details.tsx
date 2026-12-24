@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ServiceIcon } from "@/components/ServiceIcon";
-import type { ServiceId } from "@/content/site";
+import { type ServiceId, site } from "@/content/site";
 import type { Span } from "@/lib/timeline";
 
 export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
@@ -213,6 +213,11 @@ function Sites({ here, projects, title }: { here?: string; projects: readonly To
           <li>
             <p className="strong">This site</p>
             <p className="small quiet">{here}</p>
+            <p className="link-row small">
+              <a href={site.codeUrl} rel="noopener">
+                Code<span className="sr-only"> of this site</span> on GitHub
+              </a>
+            </p>
           </li>
         ) : null}
         {projects.map((project) => (
