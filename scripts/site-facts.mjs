@@ -8,6 +8,7 @@ import { pageWeight } from "./page-weight.mjs";
 
 const site = process.argv[2];
 if (!site?.startsWith("https://")) throw new Error("Which address? For example https://new.kyledilbeck.com");
+const californiaDay = (time) => new Date(time).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const cwd = new URL("..", import.meta.url).pathname;
 // The test that the old figures are fresh must not stop us from replacing them.
 const env = { ...process.env, SITE_FACTS: "1" };
@@ -41,9 +42,9 @@ console.log("Lighthouse runs:", JSON.stringify(lighthouse));
 
 const facts = {
   commit,
-  takenOn: new Date().toISOString().slice(0, 10),
+  takenOn: californiaDay(new Date()),
   tests: { unit, browser: expected },
-  ci: { passed: ci.conclusion === "success", on: ci.updatedAt.slice(0, 10), commit: ci.headSha },
+  ci: { passed: ci.conclusion === "success", on: californiaDay(ci.updatedAt), commit: ci.headSha },
   /** The middle one of three runs. */
   lighthouse: lighthouse.sort((a, b) => a.performance - b.performance)[1],
   weight: pageWeight(),
