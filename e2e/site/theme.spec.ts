@@ -70,3 +70,38 @@ test("an unknown stored value is ignored", async ({ page, calendlyRequests }) =>
   expect(await background(page)).toBe(DARK);
   await expect(toLight(page)).toBeVisible();
 });
+
+for (const [system, id, page0] of [["dark", "gold-dark", "rgb(11, 10, 9)"], ["light", "gold-light", "rgb(245, 239, 228)"]] as const) {
+  test(`the footer button switches to ${id}, which is remembered and passes axe on every page`, async ({ page, calendlyRequests, cspViolations }) => {
+    void calendlyRequests;
+    await page.emulateMedia({ colorScheme: system, reducedMotion: "reduce" });
+    await page.goto("/");
+    const button = page.getByRole("contentinfo").getByRole("button");
+    await expect(button).toHaveText(/^Switch to gold/);
+    await expect(button.getByText("Switch to blue")).toBeHidden();
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Switch to blue", exact: true })).toBeFocused();
+    for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/meeting-confirmation/", "/no-such-page/"]) {
+      await page.goto(path);
+      expect(await background(page), path).toBe(page0);
+      await page.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").exclude("[data-booking-inline] iframe").analyze();
+      expect(results.violations.map((v) => v.id), path).toEqual([]);
+    }
+    cspViolations.splice(0, cspViolations.length, ...cspViolations.filter((v) => !(/widget\.css/.test(v) && /connect-src|Connecting to/.test(v))));
+  });
+}
+
+test("the sun and moon button stays gold, and blue comes back in the same mode", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const stored = () => page.evaluate(() => localStorage.getItem("theme"));
+  await page.getByRole("button", { name: "Switch to gold", exact: true }).click();
+  await toLight(page).click();
+  expect(await stored()).toBe("gold-light");
+  await page.getByRole("button", { name: "Switch to blue", exact: true }).click();
+  expect(await stored()).toBe("blue-light");
+  expect(await background(page)).toBe(LIGHT);
+});

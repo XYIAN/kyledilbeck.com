@@ -19,3 +19,14 @@
     @include d.tokens($palette);
   }
 }
+
+// Which label the colour button in the footer shows.
+:root {
+  --when-blue: inline;
+  --when-gold: none;
+}
+
+:root[data-theme^="gold-"] {
+  --when-blue: none;
+  --when-gold: inline;
+}

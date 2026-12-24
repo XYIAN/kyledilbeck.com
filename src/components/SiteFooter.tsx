@@ -1,3 +1,4 @@
+import { ColorToggle } from "@/components/ColorToggle";
 import { site } from "@/content/site";
 
 export function SiteFooter() {
@@ -19,6 +20,7 @@ export function SiteFooter() {
             </li>
           ))}
         </ul>
+        <ColorToggle />
       </div>
     </footer>
   );

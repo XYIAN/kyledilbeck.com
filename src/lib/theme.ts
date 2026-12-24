@@ -1,7 +1,11 @@
-// Dark and light switching. The colours live in src/styles/themes; this file only picks a theme by id.
+// Dark and light, blue and gold. The colours live in src/styles/themes; this file only picks a theme by id.
 
-/** The pair the top-bar button switches between. Must match the defaults in themes/_registry.scss. */
-export const themePair = { dark: "blue-dark", light: "blue-light" } as const;
+/** A dark and a light theme per colour. Blue must match the defaults in themes/_registry.scss. */
+const themes = {
+  blue: { dark: "blue-dark", light: "blue-light" },
+  gold: { dark: "gold-dark", light: "gold-light" },
+} as const;
+const ids: string[] = Object.values(themes).flatMap((pair) => Object.values(pair));
 
 const STORAGE_KEY = "theme";
 
@@ -10,7 +14,7 @@ const STORAGE_KEY = "theme";
  * Without a choice it does nothing and the stylesheet follows the visitor's system. Its hash goes
  * into the Content Security Policy at build time (scripts/csp.mjs).
  */
-export const themeScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(Object.values(themePair))}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`;
+export const themeScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(ids)}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`;
 
 /** Calls back when the visible theme may have changed: by the button or by the visitor's system. */
 export function onThemeChange(callback: () => void): () => void {
@@ -24,11 +28,29 @@ export function onThemeChange(callback: () => void): () => void {
   };
 }
 
-/** Switches to the other mode and remembers it. The page's current color-scheme is the truth. */
-export function toggleTheme(): void {
+/** The page itself is the truth: its color-scheme, and gold only if a gold theme was chosen. */
+function current() {
   const root = document.documentElement;
-  const next = getComputedStyle(root).colorScheme === "dark" ? themePair.light : themePair.dark;
-  root.dataset.theme = next;
+  const mode: "dark" | "light" = getComputedStyle(root).colorScheme === "dark" ? "dark" : "light";
+  const color: keyof typeof themes = root.dataset.theme === themes.gold[mode] ? "gold" : "blue";
+  return { mode, color };
+}
+
+/** Dark to light and back, in the same colour. */
+export function toggleTheme(): void {
+  const { mode, color } = current();
+  choose(themes[color][mode === "dark" ? "light" : "dark"]);
+}
+
+/** Blue to gold and back, staying dark or light. */
+export function toggleColor(): void {
+  const { mode, color } = current();
+  choose(themes[color === "blue" ? "gold" : "blue"][mode]);
+}
+
+/** Shows a theme and remembers it. */
+function choose(next: string): void {
+  document.documentElement.dataset.theme = next;
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {

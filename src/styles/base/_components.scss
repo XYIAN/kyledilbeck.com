@@ -335,6 +335,15 @@
   }
 }
 
+// Blue or gold, in the footer. It only works with JavaScript.
+.color-btn {
+  min-height: var(--touch-target);
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
 // Popup. Phone first: a sheet at the bottom edge.
 .popup {
   width: 100%;
@@ -520,6 +529,14 @@ html:has(.popup[open]) {
 
 .when-light {
   display: var(--when-light);
+}
+
+.when-blue {
+  display: var(--when-blue);
+}
+
+.when-gold {
+  display: var(--when-gold);
 }
 
 // Plain-link stand-in for Calendly's badge until Calendly's own replaces it after load. Matches its
