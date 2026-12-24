@@ -30,3 +30,8 @@
   --when-blue: none;
   --when-gold: inline;
 }
+
+// The hidden theme also types like a terminal.
+:root[data-theme="terminal"] body {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}

@@ -23,6 +23,7 @@ components own layout.** No colour is ever written in a component.
 | `blue-dark` | Near-black navy, light blue accents | Default for dark systems |
 | `blue-light` | White, mid and dark blue | Default for light systems |
 | `gold-dark`, `gold-light` | Gold on warm black, gold on cream | The button in the footer |
+| `terminal` | Green on black, in the code font | Hidden: `src/components/EasterEgg.tsx` |
 
 **How a theme is chosen**
 
