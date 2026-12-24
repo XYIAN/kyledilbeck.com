@@ -36,7 +36,7 @@ test("CPT and XYIAN roles match the live site, and the resume link its release",
   const t = text(home).replace(/\s+/g, " ");
   assert.doesNotMatch(home, /data-pending="true"/, "a role is still a placeholder");
   assert.match(t, /Sr\. Software Engineer · CPT Group Inc\./);
-  assert.doesNotMatch(t, /Lead developer/i, "Kyle's official title is not lead");
+  assert.doesNotMatch(t, /Lead developer/i, "not the title in the resume");
   assert.ok(t.includes("Founder &amp; Tech Consultant · XYIAN Software"));
   assert.ok(t.includes("My primary full-time role is at CPT Group Inc."));
   assert.doesNotMatch(t, /open to full-time/i);
