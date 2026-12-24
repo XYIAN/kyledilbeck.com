@@ -1,10 +1,9 @@
 # kyledilbeck.com
 
-Source for Kyle Dilbeck's personal site: Next.js (App Router) exported as static files, replacing the
-current WordPress site.
+Source for Kyle Dilbeck's personal site: Next.js (App Router) exported as static files.
 
-Status: built, not deployed. The live site at kyledilbeck.com is still WordPress and is **not** deployed from this
-repo. No custom domain or DNS record points at a build of this repo.
+Status: **live at [kyledilbeck.com](https://kyledilbeck.com)** since 23 December 2026, served by HostGator from the `production`
+branch. The WordPress site it replaced stays on the server, switched off, as the fallback.
 
 ## Develop
 
@@ -37,14 +36,28 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy.
 - `scripts/site-facts.mjs`: takes the test counts from CI, runs Lighthouse, and writes every figure on `/built/`. Run it before a deploy.
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
-- [docs/cutover-plan.md](docs/cutover-plan.md): HostGator rehearsal, cutover and rollback, done with `scripts/hostgator.sh`.
-- `netlify.toml`: build settings. `public/_headers`: security headers, with `noindex` until cutover.
+- `scripts/hostgator.sh`: deploy and rollback. [docs/cutover-plan.md](docs/cutover-plan.md): how the switch was done, and how to go back to WordPress.
+- `docs/cutover-hostgator.htaccess`: the live site's redirects and headers.
+- `netlify.toml` and `public/_headers`: only for a build on Netlify, which is not used today. It asks search engines to stay away.
 
 ## Branches
 
 - `development`: default; work lands here by pull request.
 - `production`: what `kyledilbeck.com` serves. It only changes through a pull request from `development`, after Kyle's yes;
   `scripts/hostgator.sh live upload` refuses to build anything else.
+
+## Deploy
+
+Only after Kyle's yes, from a clean checkout of `production`:
+
+```bash
+scripts/hostgator.sh live upload                        # builds and uploads; visitors see no change
+CUTOVER_APPROVED=yes scripts/hostgator.sh live switch   # serves it
+scripts/smoke.sh                                        # no failures
+```
+
+`scripts/hostgator.sh live rollback` goes back to **WordPress**, not to the previous build. To undo one deploy, revert it on
+`production` and deploy again.
 
 ## Planning
 
@@ -54,6 +67,7 @@ Work is planned as issues on [the board for both sites](https://github.com/users
 ## Smoke test
 
 ```bash
-scripts/smoke.sh                                                    # live WordPress site
-PREVIEW=1 MODE=static BASE=https://<draft>.netlify.app scripts/smoke.sh   # a draft deploy of this repo
+scripts/smoke.sh                                                  # the live site
+PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh       # the rehearsal copy
+MODE=wp scripts/smoke.sh                                          # WordPress, after a rollback
 ```
