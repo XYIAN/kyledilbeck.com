@@ -18,7 +18,7 @@ test("every page gets the intended security headers, once each", () => {
     assert.equal(h["X-Frame-Options"], "DENY", path);
     assert.equal(h["Referrer-Policy"], "strict-origin-when-cross-origin", path);
     assert.equal(h["Permissions-Policy"], "camera=(), microphone=(), geolocation=()", path);
-    // The site is under evaluation on netlify.app; remove at cutover.
+    // A build on Netlify is a copy of the live site (HostGator); remove if the site ever moves there.
     assert.equal(h["X-Robots-Tag"], "noindex", path);
     assert.match(h["Content-Security-Policy"], /frame-ancestors 'none'/, path);
   }

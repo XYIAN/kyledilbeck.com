@@ -1,12 +1,12 @@
 # Response headers for the deployed site. This is the only place they are defined: netlify.toml
 # has none, and tests/headers.test.mjs fails if a header is set in two places.
-# Netlify reads this file; for HostGator the same lines go into .htaccess at cutover.
+# Netlify reads this file. The live site is on HostGator: the same lines are in docs/cutover-hostgator.htaccess.
 #
 # Values, chosen on purpose:
 # - HSTS for one year, without includeSubDomains: HostGator serves other kyledilbeck.com
 #   subdomains (cPanel, webmail) that this site does not control. Same as the WordPress site.
 # - X-Frame-Options DENY and frame-ancestors 'none': nothing needs to frame this site.
-# - X-Robots-Tag noindex: the site is under evaluation on netlify.app. Remove at cutover.
+# - X-Robots-Tag noindex: a build on Netlify is a copy, not the live site. Remove if the site ever moves there.
 # - Content Security Policy: the main policy (per-page script hashes, no 'unsafe-inline' for
 #   scripts) is a <meta> tag that scripts/csp.mjs writes into each page at build time. This header
 #   adds what a <meta> policy cannot carry (frame-ancestors). Browsers enforce both.
