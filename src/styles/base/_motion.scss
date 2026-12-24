@@ -5,7 +5,9 @@
   .icon-btn svg,
   .card-lift,
   .card-lift::after,
+  .card-lift::before,
   .work-picture img,
+  .work-picture svg,
   .site-nav a::after {
     transition: transform var(--motion-quick) var(--ease-out), opacity var(--motion-quick) var(--ease-out);
   }
@@ -26,7 +28,30 @@
     transform: translateY(calc(var(--lift-card) * -1));
   }
 
-  .card-lift:hover .work-picture img {
+  // The light follows a mouse. PointerLight.tsx says where it is; without that it stays off.
+  @media (hover: hover) {
+    .card-lift::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(
+        var(--pointer-light) circle at var(--light-x) var(--light-y),
+        color-mix(in srgb, var(--primary) 18%, transparent),
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-lift:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .card-lift:hover .work-picture img,
+  .card-lift:hover .work-picture svg {
     transform: scale(1.04);
   }
 

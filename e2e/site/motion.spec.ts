@@ -41,3 +41,18 @@ test("only transform and opacity are animated, and nothing loops", async ({ page
   expect(found.flatMap((f) => f.props).filter((p) => !allowed.has(p))).toEqual([]);
   expect(found.some((f) => f.loops)).toBe(false);
 });
+
+test("the light on a card follows a mouse, and stays off with reduced motion", async ({ page, calendlyRequests, isMobile }) => {
+  test.skip(isMobile, "a mouse only");
+  void calendlyRequests;
+  const card = page.locator("#services .card-lift").first();
+  const light = () => card.evaluate((c) => ({ x: c.style.getPropertyValue("--light-x"), content: getComputedStyle(c, "::before").content }));
+  await page.goto("/");
+  await card.hover({ position: { x: 40, y: 30 } });
+  const x = parseFloat((await light()).x);
+  expect(Math.abs(x - 40), `light at ${x}`).toBeLessThanOrEqual(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await card.hover();
+  expect(await light()).toEqual({ x: "", content: "none" });
+});

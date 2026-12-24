@@ -67,6 +67,7 @@ body::before {
 // layer so only its opacity changes.
 .card-lift {
   position: relative;
+  isolation: isolate;
   background: linear-gradient(170deg, color-mix(in srgb, var(--primary) 7%, var(--surface-card)), var(--surface-card) 45%);
 
   &::after {
@@ -110,11 +111,41 @@ body::before {
   }
 }
 
-.work-mark {
-  display: grid;
+// Drawings in place of a picture. Line, fill and accent only.
+.art {
+  width: 100%;
   height: 100%;
-  place-items: center;
-  color: var(--accent-text);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: var(--text-page);
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: var(--art-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-old {
+  stroke: var(--text-secondary);
+  stroke-dasharray: 5 6;
+  opacity: 0.7;
+}
+
+.art-new {
+  stroke: var(--text-secondary);
+}
+
+.art-branch {
+  stroke: var(--text-secondary);
+}
+
+.art-card,
+.art-commit {
+  fill: var(--surface-card);
+}
+
+.art-commit {
+  stroke: var(--text-secondary);
+}
+
+.art-solid {
+  fill: var(--primary);
+  stroke: none;
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
+import { WorkArt } from "@/components/WorkArt";
 import { projects, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -23,12 +24,10 @@ export default function Portfolio() {
           {projects.map((p) => (
             <li key={p.href} className="card card-lift work-card">
               <div className="work-picture">
-                {p.image ? (
-                  <Image src={p.image} alt={`Home page of ${p.href.replace("https://", "")}`} width={960} height={600} sizes="(min-width: 40rem) 30rem, 100vw" />
+                {"image" in p.picture ? (
+                  <Image src={p.picture.image} alt={`Home page of ${p.href.replace("https://", "")}`} width={960} height={600} sizes="(min-width: 40rem) 30rem, 100vw" />
                 ) : (
-                  <span aria-hidden="true" className="work-mark">
-                    {"</>"}
-                  </span>
+                  <WorkArt art={p.picture.art} />
                 )}
               </div>
               <div className="work-text stack-2">

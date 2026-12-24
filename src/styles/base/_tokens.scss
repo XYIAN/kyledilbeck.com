@@ -80,6 +80,10 @@
   --portrait-glow: 5rem;
   --stroke-width: 6rem;
   --stroke-height: 3px;
+  --art-line: 3px;
+  --pointer-light: 16rem;
+  --light-x: -100rem; // Out of sight until PointerLight.tsx sets them on a card.
+  --light-y: -100rem;
   --lift-shadow: 0 1.25rem 2.5rem -1.25rem;
 
   // Motion.
