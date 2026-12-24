@@ -1,6 +1,7 @@
 # Cutover plan: from WordPress to this site
 
-Status: **proposal** (2026-12-23). Nothing here has been done on the live site. Kyle chooses the host and the date.
+Status (2026-12-23): **Kyle chose HostGator, with a rehearsal first.** The rehearsal address is not created yet and there is no
+cutover date. Nothing here has been done on the live site.
 
 ## Where things are
 
@@ -8,7 +9,7 @@ Status: **proposal** (2026-12-23). Nothing here has been done on the live site. 
 - The apex and `www` point to HostGator. `webmail`, `cpanel` and `ftp` are aliases of the apex. `mail` has its own record.
 - The live site sends `Strict-Transport-Security` for a year: browsers that have been there refuse it without a valid certificate.
 
-## Host: two options
+## Host: the two options compared
 
 | | HostGator, same server | Netlify |
 |---|---|---|
@@ -25,7 +26,7 @@ Status: **proposal** (2026-12-23). Nothing here has been done on the live site. 
 
 Not confirmed: what Netlify's Free plan does at the credit limit, and which Netlify plan the account has.
 
-**Recommendation: HostGator for the cutover, deployed from Kyle's Mac at first.** It is the only option with no DNS change,
+**Chosen: HostGator for the cutover, deployed from Kyle's Mac at first.** It is the only option with no DNS change,
 no certificate gap and a rollback in seconds. The earlier plan leaned to Netlify; the certificate gap together with HSTS
 changes that. Moving to Netlify later stays possible, and is easier when WordPress is no longer part of it.
 
@@ -55,38 +56,64 @@ for the first time.
 
 ## Rehearsal (HostGator)
 
-Each step on the server needs Kyle's yes.
+`new.kyledilbeck.com` is a temporary copy at HostGator. It asks search engines to stay away, and the live site is not touched.
 
-- [ ] Create `new.kyledilbeck.com` in cPanel with its own empty folder, and wait for its certificate.
-- [ ] Upload `out/` to `_site/` in that folder, and the `.htaccess` with the host name changed and a `noindex` header added.
+**Account change, only after Kyle's yes.** In cPanel, Domains, Create a New Domain:
+
+| Field | Value |
+|---|---|
+| Domain | `new.kyledilbeck.com` |
+| Share document root with `kyledilbeck.com` | **Off** |
+| Document root | `new.kyledilbeck.com` (in the home folder, outside `public_html`) |
+
+The same over SSH: `uapi SubDomain addsubdomain domain=new rootdomain=kyledilbeck.com dir=new.kyledilbeck.com`
+
+HostGator then adds the DNS records for `new` and `www.new` itself, and AutoSSL issues a free certificate. No existing record
+changes. Certificates are listed publicly, so the name can be found by anyone who looks for it.
+
+**Then**
+
+- [ ] The certificate is there: `curl -sI https://new.kyledilbeck.com` answers without an error.
+- [ ] `npm run build`, then `scripts/hostgator.sh rehearsal upload` and `scripts/hostgator.sh rehearsal switch`.
 - [ ] `MODE=static PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh`: no failures.
-- [ ] Open every page, a tool popup, both themes and the Calendly popup.
-- [ ] Check every address in the table above.
-- [ ] Practise the rollback: swap the `.htaccess` files both ways and time it.
-- [ ] Delete the subdomain.
+- [ ] Open every page, a tool popup, all four themes and the Calendly popup.
+- [ ] Check every address in the table above, and that pages are not kept by HostGator's own cache.
+- [ ] Practise `scripts/hostgator.sh rehearsal rollback`, then upload and switch again. Time it.
+- [ ] The live site is unchanged: `scripts/smoke.sh`, 28 of 28.
+- [ ] With Kyle's yes, remove the subdomain in cPanel, Domains, Manage, and delete its folder.
 
 ## Cutover day
 
 - [ ] Kyle has approved the date, and `development` is merged to `production`.
 - [ ] Full backup of the database, files and `.htaccess`, copied to the Mac. Smoke test of WordPress: 28 of 28.
-- [ ] Build `production`. Upload `out/` to `~/public_html/_site/`. Visitors see no change yet.
-- [ ] Purge the WordPress cache, then swap the `.htaccess`. This is the switch.
+- [ ] Build `production`, then `scripts/hostgator.sh live upload`. Visitors see no change yet.
+- [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`, then purge HostGator's cache. This is the switch.
 - [ ] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
 - [ ] If anything is wrong and not fixed in 15 minutes: roll back.
 - [ ] Send the new sitemap in Google Search Console.
 
+WordPress lets browsers keep a page for two hours, so a recent visitor may see the old page until then.
+
 ## Rollback
 
 ```bash
-cp ~/backups/<cutover folder>/htaccess-wordpress ~/public_html/.htaccess
+scripts/hostgator.sh live rollback
 ```
 
-WordPress stays in place, untouched and out of reach, so this brings it back as it was. Run the WordPress smoke test afterwards.
-Keep WordPress and its database for 90 days; deleting them is a separate decision. WordPress cannot update itself while it is
-switched off, so update it right after a rollback.
+This puts back the `.htaccess` from before the switch. If the script cannot be used, copy the one in the backup to
+`~/public_html/.htaccess`. Then purge the cache and run the WordPress smoke test.
+
+**WordPress is the fallback, so it is kept good** (Kyle, 2026-12-23), before the cutover and until well after it:
+
+- It stays in place with its database, and is not deleted without a separate decision, 90 days after the cutover at the earliest.
+- While it is switched off it cannot update itself. Update core, plugins and theme once a month with WP-CLI over SSH, after a backup.
+- Changes to the text (jobs, contact details) go to both sites while both exist.
 
 ## What has been tested
 
-On this Mac, with Apache 2.4 and the `.htaccess` above (only the host name changed for the test): all pages, the 404 page, every
-redirect in the table, headers, long caching for built files, no reachable WordPress file, and the swap in both directions.
-Not tested: HostGator's own server, and anything on Netlify beyond the earlier draft deploys.
+On this Mac, with Apache 2.4 and the `.htaccess` above (only the host name and the HTTPS rule changed for the test): all pages, the
+404 page, every redirect in the table, headers, caching, and no reachable WordPress file. `scripts/hostgator.sh` against a stand-in
+for the server: upload, switch, second deploy and rollback for both sites, the same `.htaccess` back byte for byte, and a refusal
+without a build, an upload, a clean checkout, the folder or Kyle's approval.
+
+Not tested: HostGator's own server, which is what the rehearsal is for.
