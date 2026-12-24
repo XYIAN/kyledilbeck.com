@@ -19,10 +19,14 @@
   $tint: 28%;
   $hover: 12%;
   $scrim: map.get($palette, text-primary);
+  $star: $page;
+  $glow: blend($page, $primary, 45%);
   @if map.get($palette, mode) == dark {
     $tint: 12%;
     $hover: 25%;
     $scrim: $page;
+    $star: map.get($palette, text-primary);
+    $glow: $primary;
   }
 
   color-scheme: map.get($palette, mode);
@@ -40,6 +44,10 @@
   --header-fg: #{map.get($palette, header-fg)};
   // What dims the page behind a popup: the darkest colour of the theme.
   --scrim: #{$scrim};
+  // The stars behind a dialog (src/warp): always light on dark.
+  --warp-veil: #{$scrim};
+  --warp-star: #{$star};
+  --warp-glow: #{$glow};
   --focus-ring: #{map.get($palette, accent-text)};
 
   // For things drawn once per mode, such as the sun and moon in the theme button.

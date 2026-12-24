@@ -1,0 +1,22 @@
+.warp {
+  position: fixed;
+  inset: 0;
+  z-index: var(--warp-layer, 9998);
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--warp-veil, black) var(--warp-veil-strength, 88%), transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.warp-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .warp {
+    transition: opacity var(--warp-fade, 280ms) ease-out, visibility var(--warp-fade, 280ms);
+  }
+}

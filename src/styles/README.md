@@ -10,7 +10,7 @@ components own layout.** No colour is ever written in a component.
 | Text sizes, spacing, rounding, control sizes, page width, speed of motion | `base/_tokens.scss` |
 | The look of buttons, cards, chips, header, timeline | `base/_components.scss` |
 | Glow, frames, portfolio pictures | `base/_light.scss` |
-| Anything that moves | `base/_motion.scss` |
+| Anything that moves | `base/_motion.scss`; the stars behind dialogs are in [`src/warp`](../warp/README.md) |
 | The colours of one theme | its file in `themes/palettes/` |
 | Which themes exist, and which are the defaults | `themes/_registry.scss` |
 | A new kind of colour, for every theme at once | `themes/_derive.scss` |

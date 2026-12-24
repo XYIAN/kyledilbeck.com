@@ -5,6 +5,7 @@ import { EasterEgg } from "@/components/EasterEgg";
 import { PointerLight } from "@/components/PointerLight";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Warp } from "@/components/Warp";
 import { themeScript } from "@/lib/theme";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CalendlyBadge />
         <PointerLight />
         <EasterEgg />
+        <Warp />
       </body>
     </html>
   );
