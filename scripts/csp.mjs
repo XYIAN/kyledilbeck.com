@@ -30,11 +30,12 @@ export const sha256 = (text) => `'sha256-${createHash("sha256").update(text, "ut
 export function policy(hashes) {
   return [
     "default-src 'self'",
-    `script-src 'self' ${[...new Set(hashes)].join(" ")} https://assets.calendly.com`.replace(/\s+/g, " "),
+    `script-src 'self' ${[...new Set(hashes)].join(" ")} https://assets.calendly.com https://www.googletagmanager.com`.replace(/\s+/g, " "),
     "style-src 'self' 'unsafe-inline' https://assets.calendly.com",
-    "img-src 'self' data: https://assets.calendly.com",
+    "img-src 'self' data: https://assets.calendly.com https://*.google-analytics.com https://www.googletagmanager.com",
     "font-src 'self'",
-    "connect-src 'self'",
+    // Google Analytics (src/lib/analytics.ts).
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
     "frame-src https://calendly.com",
     "base-uri 'self'",
     "form-action 'self'",
