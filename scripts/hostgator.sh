@@ -4,7 +4,8 @@
 #   scripts/hostgator.sh rehearsal upload     # copy out/ next to the current files; visitors see no change
 #   scripts/hostgator.sh rehearsal switch     # serve it
 #   scripts/hostgator.sh rehearsal rollback   # put back the .htaccess from before the switch
-#   scripts/hostgator.sh rehearsal status
+#   scripts/hostgator.sh rehearsal status     # what is served, and whether something changed the .htaccess
+#   scripts/hostgator.sh rehearsal repair     # put the new site's .htaccess back, after WordPress maintenance
 #
 # "live" instead of "rehearsal" is kyledilbeck.com itself. Switching it also needs CUTOVER_APPROVED=yes, set only
 # after Kyle has approved the date. Builds that are waiting or replaced stay in ~/kd-builds/, where no visitor can open
@@ -16,7 +17,7 @@ site="${1:-}"; action="${2:-}"
 case "$site" in
   rehearsal) host="new.kyledilbeck.com"; root="new.kyledilbeck.com" ;;
   live)      host="kyledilbeck.com";     root="public_html" ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 server="${HOSTGATOR_SSH:-kd-hostgator}"
 store="kd-builds/$site"
@@ -45,7 +46,7 @@ cat > .htaccess.next <<'RULES'
 $rules
 RULES
 rm -rf "\$b/old"; [ ! -d _site ] || mv _site "\$b/old"; mv "\$b/next" _site; mv "\$b/next.commit" "\$b/live.commit"
-mv .htaccess.next .htaccess
+cp .htaccess.next "\$b/htaccess"; mv .htaccess.next .htaccess
 echo "switched to \$(cat "\$b/live.commit")"
 E2
     ;;
@@ -57,11 +58,19 @@ rm -rf "$b/old"; [ ! -d _site ] || mv _site "$b/old"
 echo "rolled back: the .htaccess from before the switch is in place"
 E2
     ;;
+  # WordPress and its plugins write to the same .htaccess whenever they run, WP-CLI included.
+  repair)
+    remote <<'E2'
+[ -e .htaccess.before-switch ] && [ -f "$b/htaccess" ] || { echo "STOP: the new site is not switched on" >&2; exit 1; }
+cp "$b/htaccess" .htaccess.next; mv .htaccess.next .htaccess
+echo "repaired: the new site's .htaccess is in place"
+E2
+    ;;
   status)
     remote <<'E2'
-if [ -e .htaccess.before-switch ]; then echo "serving: the new site, $(cat "$b/live.commit")"; else echo "serving: what was there before"; fi
+if [ -e .htaccess.before-switch ]; then echo "serving: the new site, $(cat "$b/live.commit")"; cmp -s .htaccess "$b/htaccess" || echo "CHANGED: something edited .htaccess; run repair"; else echo "serving: what was there before"; fi
 [ ! -f "$b/next.commit" ] || echo "uploaded, not switched: $(cat "$b/next.commit")"
 E2
     ;;
-  *) stop "unknown action '$action' (upload, switch, rollback, status)" ;;
+  *) stop "unknown action '$action' (upload, switch, rollback, status, repair)" ;;
 esac

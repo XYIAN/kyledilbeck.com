@@ -1,7 +1,13 @@
 # Cutover plan: from WordPress to this site
 
-Status (2026-12-23): **Kyle chose HostGator, with a rehearsal first.** The rehearsal address is not created yet and there is no
-cutover date. Nothing here has been done on the live site.
+Status (2026-12-23): **planned for Tuesday 5 January 2027, sooner if ready.** Host: HostGator. Rehearsed on
+`new.kyledilbeck.com`, rollback included. The switch itself needs Kyle's yes on the day. Nothing here has been done on the live site.
+
+**Before a date can be fixed**
+
+- [ ] The open pull requests are merged to `development`, with Kyle's yes, and CI is green.
+- [ ] Kyle has gone through the short list for his iPhone (#26).
+- [ ] Kyle has read resume v2026.12.1: from the switch on, the old resume addresses lead to it.
 
 ## Where things are
 
@@ -84,10 +90,10 @@ changes. Certificates are listed publicly, so the name can be found by anyone wh
 
 ## Cutover day
 
-- [ ] Kyle has approved the date, and `development` is merged to `production`.
+- [ ] Kyle has said yes on the day, and `development` is merged to `production`.
 - [ ] Full backup of the database, files and `.htaccess`, copied to the Mac. Smoke test of WordPress: 28 of 28.
 - [ ] Build `production`, then `scripts/hostgator.sh live upload`. Visitors see no change yet.
-- [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`, then purge HostGator's cache. This is the switch.
+- [ ] `CUTOVER_APPROVED=yes scripts/hostgator.sh live switch`. This is the switch. There is no server cache to purge.
 - [ ] `MODE=static scripts/smoke.sh`: no failures. Check the old addresses, `www`, `http`, mail and the booking popup.
 - [ ] If anything is wrong and not fixed in 15 minutes: roll back.
 - [ ] Send the new sitemap in Google Search Console.
@@ -101,12 +107,15 @@ scripts/hostgator.sh live rollback
 ```
 
 This puts back the `.htaccess` from before the switch. If the script cannot be used, copy the one in the backup to
-`~/public_html/.htaccess`. Then purge the cache and run the WordPress smoke test.
+`~/public_html/.htaccess`. Then run the WordPress smoke test, 28 of 28.
 
 **WordPress is the fallback, so it is kept good** (Kyle, 2026-12-23), before the cutover and until well after it:
 
 - It stays in place with its database, and is not deleted without a separate decision, 90 days after the cutover at the earliest.
 - While it is switched off it cannot update itself. Update core, plugins and theme once a month with WP-CLI over SSH, after a backup.
+- **After any WP-CLI command, run `scripts/hostgator.sh live status`, and `live repair` if it says `CHANGED`.** WordPress, LiteSpeed Cache
+  and HostGator's plugin write their rules into the same `.htaccess`. Rehearsed: the pages stay up, but missing pages answer 500.
+- The staging copy in `public_html/staging/` has its own `.htaccess`, so it stays reachable after the switch, as it is today.
 - Changes to the text (jobs, contact details) go to both sites while both exist.
 
 ## What has been tested
@@ -116,4 +125,8 @@ On this Mac, with Apache 2.4 and the `.htaccess` above (only the host name and t
 for the server: upload, switch, second deploy and rollback for both sites, the same `.htaccess` back byte for byte, and a refusal
 without a build, an upload, a clean checkout, the folder or Kyle's approval.
 
-Not tested: HostGator's own server, which is what the rehearsal is for.
+On HostGator, at `new.kyledilbeck.com`, 2026-12-23: smoke test 19 of 19. Then, with the live site's own `.htaccess` and a small PHP page
+standing in for WordPress: the switch and the rollback each took under a second, the new pages showed at once (no server page cache),
+the old `.htaccess` came back byte for byte, and PHP answered again. `repair` undid rules added the way the WordPress plugins do.
+
+Not tested: a rollback to WordPress itself, with its database. The switch does not touch the database or any WordPress file.
