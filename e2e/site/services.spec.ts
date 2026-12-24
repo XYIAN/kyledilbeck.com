@@ -19,6 +19,7 @@ for (const { id, name, blurb } of services) {
       else await card.getByText(blurb).click({ force: true });
       await expect(popup).toBeVisible({ timeout: 1000 });
     }).toPass();
+    await expect(popup.getByText(serviceDetails[id].say, { exact: true })).toBeVisible();
     for (const { job, text } of serviceDetails[id].examples) {
       await expect(popup.getByText(text)).toBeVisible();
       await expect(popup.getByRole("link", { name: roles.find((r) => r.id === job)!.company }).first()).toHaveAttribute("href", `#job-${job}`);

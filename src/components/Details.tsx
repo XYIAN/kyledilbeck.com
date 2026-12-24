@@ -167,7 +167,7 @@ function ServiceDetail({ service, close }: { service: ServiceEntry; close: () =>
         <ServiceIcon id={service.id} />
         <p>{service.blurb}</p>
       </div>
-      {service.say ? <p className="lead">{service.say}</p> : null}
+      <p className="lead">{service.say}</p>
       <div className="stack-4">
         <h3 className="strong">From my work</h3>
         {service.examples.map((e) => (
