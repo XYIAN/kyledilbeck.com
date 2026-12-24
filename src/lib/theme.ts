@@ -48,6 +48,12 @@ export function toggleColor(): void {
   choose(themes[color === "blue" ? "gold" : "blue"][mode]);
 }
 
+/** One of the four by a word, keeping the other half: "gold" stays dark or light. */
+export function setTheme(word: "dark" | "light" | keyof typeof themes): void {
+  const { mode, color } = current();
+  choose(word === "dark" || word === "light" ? themes[color][word] : themes[word][mode]);
+}
+
 /** Shows a theme and remembers it. */
 function choose(next: string): void {
   document.documentElement.dataset.theme = next;

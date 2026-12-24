@@ -139,7 +139,7 @@ test("the popup only moves transform and opacity, once, and not at all with redu
   await expect(popup(page)).toHaveCSS("transform", "none");
   await expect(popup(page)).toHaveCSS("opacity", "1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("dialog")).toBeHidden();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(tool(page, "React")).toBeFocused();
 });
 

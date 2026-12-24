@@ -34,6 +34,11 @@ li > p a:not(.btn) {
   text-decoration-thickness: 1px;
 }
 
+// A section only takes the focus to move the reading position there.
+section[tabindex="-1"]:focus {
+  outline: none;
+}
+
 :focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);

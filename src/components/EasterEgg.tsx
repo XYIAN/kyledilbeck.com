@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onEgg } from "@/lib/egg";
 import { showHiddenTheme } from "@/lib/theme";
 
 const CODE = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -10,6 +11,7 @@ const TAP_PAUSE = 800;
 const HELLO = `
   Hello! You look under the hood too.
   Try: up up down down left right left right B A
+  Or press Ctrl K and ask for the boss: sudo
   No keyboard? Tap my portrait five times.
 `;
 
@@ -27,6 +29,7 @@ export function EasterEgg() {
       setFound((f) => ({ flight: (f?.flight ?? 0) + 1, leave: f?.leave ?? leave }));
     };
     const key = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const pressed = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (pressed === CODE[step]) step += 1;
       // A third "up" still counts as the first two.
@@ -47,9 +50,11 @@ export function EasterEgg() {
     };
     document.addEventListener("keydown", key);
     document.addEventListener("click", tap);
+    const stop = onEgg(open);
     return () => {
       document.removeEventListener("keydown", key);
       document.removeEventListener("click", tap);
+      stop();
     };
   }, []);
 

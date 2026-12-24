@@ -429,6 +429,85 @@ html:has(.popup[open]) {
   padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom));
 }
 
+// The quick menu. Sits at the top, where the eye starts, and does not jump as the list gets shorter.
+.palette {
+  margin: 0;
+  border-width: 0 0 var(--border-width);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+
+  @media (min-width: 48rem) {
+    margin: var(--palette-top) auto auto;
+    border-width: var(--border-width);
+    border-radius: var(--radius-panel);
+  }
+}
+
+.field {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--control-padding-y) var(--control-padding-x);
+  border: var(--border-width) solid var(--text-secondary);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--text-body); // Smaller makes iPhones zoom in.
+}
+
+.commands {
+  height: var(--palette-list);
+  max-height: 45dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  &[aria-selected="true"] {
+    background: var(--surface-accent);
+    box-shadow: inset var(--stroke-height) 0 var(--accent-text);
+  }
+}
+
+.kbd {
+  margin-left: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-label);
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.shell {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-code);
+}
+
+.shell-in::before {
+  content: "$ ";
+  color: var(--accent-text);
+}
+
+.shell-out {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.shell-line {
+  display: flex;
+  gap: var(--gap-inline);
+}
+
 .popup-head {
   display: flex;
   align-items: flex-start;

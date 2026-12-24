@@ -89,13 +89,19 @@
       display var(--motion-quick) allow-discrete, overlay var(--motion-quick) allow-discrete;
   }
 
+  // Where a popup comes from and goes to: the quick menu hangs from the top edge on a phone.
   .popup {
-    transform: translateY(100%);
+    --popup-from: 100%;
+    transform: translateY(var(--popup-from));
 
     @media (min-width: 48rem) {
       transform: translateY(var(--space-4)) scale(0.96);
       opacity: 0;
     }
+  }
+
+  .palette {
+    --popup-from: -100%;
   }
 
   .popup::backdrop {
@@ -115,7 +121,7 @@
 
   @starting-style {
     .popup[open] {
-      transform: translateY(100%);
+      transform: translateY(var(--popup-from));
 
       @media (min-width: 48rem) {
         transform: translateY(var(--space-4)) scale(0.96);
