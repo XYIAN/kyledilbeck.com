@@ -1,3 +1,4 @@
+import { ToolButton } from "@/components/Tools";
 import { type JobId, roles, skills } from "@/content/site";
 import { tools } from "@/content/tools";
 
@@ -42,8 +43,8 @@ export function Experience() {
           ) : null}
           <ul aria-label={`Tools used at ${r.company}`} className="job-stack">
             {stack(r.id).map((t) => (
-              <li key={t} className="chip">
-                {t}
+              <li key={t}>
+                <ToolButton name={t} />
               </li>
             ))}
           </ul>

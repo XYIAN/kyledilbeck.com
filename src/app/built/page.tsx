@@ -83,7 +83,7 @@ export default function Built() {
             <li key={e.name} className="card card-lift reveal stack-2">
               <p className="eyebrow eyebrow-quiet">{e.tool}</p>
               <h3 className="strong">
-                <a href={e.href} rel="noopener">
+                <a href={e.href} rel="noopener" className="card-link">
                   {e.name}
                 </a>
               </h3>

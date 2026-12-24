@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
+import { Details, type ToolGroup } from "@/components/Details";
 import { Experience } from "@/components/Experience";
 import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Proof } from "@/components/Proof";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
-import { Tools, type ToolGroup } from "@/components/Tools";
+import { Tools } from "@/components/Tools";
 import { education, examples, projects, roles, services, site, skills } from "@/content/site";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
@@ -104,7 +105,8 @@ export default function Home() {
 
       <Section id="skills" eyebrow="My skills" title="Tools I use">
         <p className="quiet needs-script">Pick a tool to see where I used it.</p>
-        <Tools groups={toolGroups} firstYear={line.firstYear} />
+        <Tools groups={toolGroups} />
+        <Details groups={toolGroups} firstYear={line.firstYear} />
       </Section>
 
       <Section id="proof" eyebrow="See for yourself" title="Check my work">

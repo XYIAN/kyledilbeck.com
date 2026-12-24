@@ -26,13 +26,15 @@ export function Proof() {
         {github.repos.map((r) => (
           <li key={r.href} className="card card-lift reveal stack-2">
             <h3 className="strong">
-              <a href={r.href}>{r.name}</a>
+              <a href={r.href} className="card-link">
+                {r.name}
+              </a>
             </h3>
             <p className="small quiet">
               {`${r.language}, ${r.commits} commits`}
             </p>
             <p className="small">
-              <a href={r.ci.href}>Checks passed on {day(r.ci.passedOn)}</a>
+              <a href={r.ci.href} className="above-link">Checks passed on {day(r.ci.passedOn)}</a>
             </p>
           </li>
         ))}

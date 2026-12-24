@@ -4,7 +4,7 @@ export function Testimonials() {
   return (
     <ul className="card-grid md:grid-cols-2">
       {testimonials.map((t) => (
-        <li key={t.name} className="card card-lift reveal">
+        <li key={t.name} className="card reveal">
           <figure className="stack-4">
             <blockquote>
               <p>“{t.quote}”</p>

@@ -4,7 +4,7 @@ import { expect, test } from "../support/fixtures";
 const warp = (page: Page) => page.locator("canvas.warp");
 /** A fingerprint of what is drawn. */
 const picture = (page: Page) => warp(page).evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-const openPopup = (page: Page) => page.getByRole("button", { name: "React", exact: true }).click();
+const openPopup = (page: Page) => page.locator("#skills").getByRole("button", { name: "React", exact: true }).click();
 
 test("the stars move when a dialog opens, stop by themselves, and leave with it", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
