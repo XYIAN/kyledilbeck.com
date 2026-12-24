@@ -175,6 +175,30 @@
       animation-range: entry 0% entry min(100%, 16rem);
     }
 
+    // Prototype: three layers of the hero at three speeds. The page itself scrolls as always.
+    .parallax {
+      .portrait-frame,
+      .portrait,
+      > .rise {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+
+      // Behind: the frame and its light fall back. In front: the picture and the words.
+      .portrait-frame {
+        --drift-by: var(--drift);
+      }
+
+      .portrait {
+        --drift-by: calc(var(--drift) * -0.45);
+      }
+
+      > .rise {
+        --drift-by: calc(var(--drift) * 0.35);
+      }
+    }
+
     // The career line. The insets narrow the window to a strip 60% of the way down, so the line is always drawn
     // up to there, and each job lights up as the line reaches it.
     .timeline::before,
@@ -284,6 +308,12 @@
   }
   to {
     transform: translate(calc(100vw + 2rem), -8rem) rotate(8deg);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(var(--drift-by));
   }
 }
 
