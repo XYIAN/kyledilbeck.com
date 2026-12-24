@@ -87,8 +87,8 @@ test("a tool used on this site and the portfolio sites says so, with links", asy
   await expect(sites.getByRole("listitem")).toHaveCount(3);
   await expect(sites).toContainText("This site");
   await expect(sites.getByRole("link", { name: "Open Mumbo Beatz" })).toHaveAttribute("href", "https://mumbobeatz.com");
-  await expect(sites.getByRole("link", { name: "Code on GitHub: this site" })).toHaveAttribute("href", "https://github.com/XYIAN/kyledilbeck.com");
-  await expect(sites.getByRole("link", { name: "Code on GitHub: Juan Ruiz Sourcing" })).toHaveAttribute("href", "https://github.com/XYIANSoftware/ruiz-sourcing");
+  await expect(sites.getByRole("link", { name: "Code on GitHub for this site" })).toHaveAttribute("href", "https://github.com/XYIAN/kyledilbeck.com");
+  await expect(sites.getByRole("link", { name: "Code on GitHub for Juan Ruiz Sourcing" })).toHaveAttribute("href", "https://github.com/XYIANSoftware/ruiz-sourcing");
   await page.keyboard.press("Escape");
   // A tool with jobs only has no empty heading.
   await tool(page, "Java").click();

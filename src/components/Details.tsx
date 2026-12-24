@@ -215,7 +215,7 @@ function Sites({ here, projects, title }: { here?: string; projects: readonly To
             <p className="small quiet">{here}</p>
             <p className="link-row small">
               <a href={site.codeUrl} rel="noopener">
-                Code on GitHub<span className="sr-only">: this site</span>
+                Code on GitHub<span className="sr-only"> for this site</span>
               </a>
             </p>
           </li>
@@ -230,7 +230,7 @@ function Sites({ here, projects, title }: { here?: string; projects: readonly To
               </a>
               {project.source ? (
                 <a href={project.source} rel="noopener">
-                  Code on GitHub<span className="sr-only">: {project.name}</span>
+                  Code on GitHub<span className="sr-only"> for {project.name}</span>
                 </a>
               ) : null}
             </p>
