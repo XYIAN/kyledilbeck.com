@@ -2,6 +2,8 @@
 // applies to visitors who ask for reduced motion: they get the finished, still page.
 @media (prefers-reduced-motion: no-preference) {
   .btn,
+  .chip-btn,
+  .icon-btn,
   .icon-btn svg,
   .card-lift,
   .card-lift::after,
@@ -20,12 +22,26 @@
     transform: rotate(20deg) scale(1.08);
   }
 
-  .btn:active {
-    transform: scale(0.98);
+  // Down fast, back up at the normal pace.
+  .btn:active,
+  .chip-btn:active,
+  .icon-btn:active {
+    transform: scale(var(--press));
+    transition-duration: var(--motion-press);
   }
 
   .card-lift:hover {
-    transform: translateY(calc(var(--lift-card) * -1));
+    transform: perspective(var(--lean-depth)) translateY(calc(var(--lift-card) * -1)) rotateX(calc(var(--lean-y) * var(--lean) * -1))
+      rotateY(calc(var(--lean-x) * var(--lean)));
+  }
+
+  // From page to page: the old one drops away, the new one rises (src/app/template.tsx).
+  ::view-transition-old(.page-out) {
+    animation: page-out var(--motion-leave) ease-in both;
+  }
+
+  ::view-transition-new(.page-in) {
+    animation: page-in var(--motion-arrive) var(--ease-out) both;
   }
 
   // The light follows a mouse. PointerLight.tsx says where it is; without that it stays off.
@@ -200,6 +216,20 @@
   }
 }
 
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+}
+
 @keyframes rise {
   from {
     transform: translateY(var(--rise));
@@ -282,5 +312,14 @@
 @keyframes pop {
   from {
     transform: scale(0);
+  }
+}
+
+// The browser fades between pages by itself, so here it has to be told.
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
