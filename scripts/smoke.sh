@@ -79,7 +79,7 @@ n=0
 for u in $pdfs; do
   n=$((n+1))
   # The resume is a GitHub release file: it answers after redirects, and without a PDF content type. So read the file.
-  if [ "$(curl -sSL -m 40 -A "$UA" "$u" | head -c 5)" = "%PDF-" ]; then
+  if [ "$(curl -sSL -m 40 -A "$UA" "$u" 2>/dev/null | head -c 5)" = "%PDF-" ]; then
     ok "pdf ${u##*/}"; else bad "pdf ${u##*/}"; fi
 done
 info "resume PDFs linked from home: $n (target after cleanup: 1)"
