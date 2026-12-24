@@ -70,4 +70,5 @@ file that is not registered. Axe runs on every page in both default themes, and 
 ## Motion
 
 Only `transform` and `opacity` move, and nothing loops. All of it sits inside
-`prefers-reduced-motion: no-preference`, so other visitors get the finished, still page.
+`:root[data-motion="on"]`, so other visitors get the finished, still page. `src/lib/motion.ts` sets that attribute before
+the first paint, from the choice made in the footer or else from `prefers-reduced-motion`. Without JavaScript nothing moves.

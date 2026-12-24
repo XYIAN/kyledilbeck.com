@@ -6,6 +6,7 @@ import { PointerLight } from "@/components/PointerLight";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Warp } from "@/components/Warp";
+import { motionScript } from "@/lib/motion";
 import { themeScript } from "@/lib/theme";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -31,10 +32,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // The theme script may set data-theme before React starts, hence suppressHydrationWarning (this element only).
+    // The script in <head> sets data-theme and data-motion before React starts, hence suppressHydrationWarning (this element only).
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + ";" + motionScript }} />
       </head>
       <body className="flex min-h-full flex-col">
         <a href="#main" className="skip-link">

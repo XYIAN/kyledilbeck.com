@@ -1,13 +1,10 @@
 // Bare elements.
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: var(--header-space);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+:root[data-motion="on"] {
+  scroll-behavior: smooth;
 }
 
 body {

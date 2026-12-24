@@ -5,9 +5,10 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { openBooking } from "@/lib/calendly";
 import { launchEgg } from "@/lib/egg";
 import { runCommand, type ShellAction, type ShellFacts } from "@/lib/shell";
+import { toggleMotion } from "@/lib/motion";
 import { setTheme, toggleColor, toggleTheme } from "@/lib/theme";
 
-type Action = "book" | "copy" | "resume" | "mode" | "color";
+type Action = "book" | "copy" | "resume" | "mode" | "color" | "motion";
 type Item = { group: string; label: string; words?: string } & ({ href: string } | { action: Action });
 
 const SECRET = "sudo";
@@ -30,6 +31,7 @@ const items: readonly Item[] = [
   { group: "Actions", label: "Open my resume (PDF)", words: "cv", action: "resume" },
   { group: "Actions", label: "Switch dark or light", words: "theme mode", action: "mode" },
   { group: "Actions", label: "Switch blue or gold", words: "theme colour color", action: "color" },
+  { group: "Actions", label: "Stop or play animations", words: "motion still reduce", action: "motion" },
 ];
 
 /**
@@ -103,6 +105,8 @@ export function CommandPalette({ facts, resumeUrl }: { facts: ShellFacts; resume
         return toggleTheme();
       case "color":
         return toggleColor();
+      case "motion":
+        return toggleMotion();
     }
   };
 

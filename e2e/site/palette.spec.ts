@@ -25,7 +25,7 @@ test("Ctrl K opens it, arrows choose, Enter goes there, and Escape gives the foc
   await expect(field(page)).toBeFocused();
   await expect(chosen(page)).toHaveText(/^What I do/);
   await page.keyboard.press("ArrowUp");
-  await expect(chosen(page)).toHaveText(/^Switch blue or gold/);
+  await expect(chosen(page)).toHaveText(/^Stop or play animations/);
   await expect(chosen(page)).toBeInViewport();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowDown");
