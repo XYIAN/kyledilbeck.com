@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ServiceIcon } from "@/components/ServiceIcon";
+import type { ServiceId } from "@/content/site";
 import type { Span } from "@/lib/timeline";
 
 export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
@@ -16,25 +18,39 @@ export type ToolEntry = {
   /** A public example project that shows the tool. */
   repo?: { name: string; href: string; blurb: string };
 };
+export type ServiceEntry = {
+  id: ServiceId;
+  name: string;
+  blurb: string;
+  say?: string;
+  examples: readonly { text: string; job: string; title: string; company: string }[];
+  projects: readonly ToolProject[];
+  repo?: ToolEntry["repo"];
+};
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 
+type Shown = { tool: ToolEntry; group: string } | { service: ServiceEntry };
+
 /**
- * The one popup of the home page. Anything with `data-detail="tool:React"` opens it, wherever it is on the page, so the
- * buttons themselves need no script. Design and rules: docs/tool-popups.md. The native modal dialog makes the page
+ * The one popup of the home page. Anything with `data-detail="tool:React"` or `"service:web"` opens it, wherever it
+ * is on the page, so the buttons themselves need no script. Design and rules: docs/tool-popups.md. The native modal dialog makes the page
  * behind it inert and closes on Escape.
  */
-export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; firstYear: number }) {
+export function Details({ groups, services, firstYear }: { groups: readonly ToolGroup[]; services: readonly ServiceEntry[]; firstYear: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   // Kept after closing, so the popup does not go blank on its way out.
-  const [shown, setShown] = useState<{ tool: ToolEntry; group: string } | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
 
   useEffect(() => {
     const click = (e: MouseEvent) => {
       const button = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-detail]") : null;
-      const name = button?.dataset.detail?.replace(/^tool:/, "");
-      const found = groups.flatMap(({ group, items }) => items.filter((t) => t.name === name).map((tool) => ({ tool, group })))[0];
+      const [kind, id] = button?.dataset.detail?.split(/:(.*)/) ?? [];
+      const found: Shown | undefined =
+        kind === "service"
+          ? services.filter((service) => service.id === id).map((service) => ({ service }))[0]
+          : groups.flatMap(({ group, items }) => items.filter((t) => t.name === id).map((tool) => ({ tool, group })))[0];
       if (!found) return;
       opener.current = button;
       setShown(found);
@@ -42,17 +58,19 @@ export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; f
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
-  }, [groups]);
+  }, [groups, services]);
 
   useEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
 
+  const close = () => dialog.current?.close();
+
   return (
     <dialog
       ref={dialog}
       className="popup"
-      aria-labelledby="tool-title"
+      aria-labelledby="detail-title"
       onClose={() => {
         setOpen(false);
         // Safari does not focus a button on click, so the browser alone would not return here. After
@@ -68,109 +86,154 @@ export function Details({ groups, firstYear }: { groups: readonly ToolGroup[]; f
         <div className="popup-body stack-6">
           <div className="popup-head">
             <div>
-              <p className="eyebrow">{shown.group}</p>
-              <h2 id="tool-title" className="heading">
-                {shown.tool.name}
+              <p className="eyebrow">{"tool" in shown ? shown.group : "What I do"}</p>
+              <h2 id="detail-title" className="heading">
+                {"tool" in shown ? shown.tool.name : shown.service.name}
               </h2>
             </div>
-            <button type="button" className="icon-btn" onClick={() => dialog.current?.close()}>
+            <button type="button" className="icon-btn" onClick={close}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
               <span className="sr-only">Close</span>
             </button>
           </div>
-
-          {shown.tool.example ? (
-            <figure className="stack-2">
-              <blockquote className="popup-example">{shown.tool.example.text}</blockquote>
-              <figcaption className="small quiet">From my work at {shown.tool.example.company}</figcaption>
-            </figure>
-          ) : null}
-
-          {shown.tool.sample ? (
-            <div className="stack-2">
-              <h3 className="strong">Code sample</h3>
-              {/* Focusable, so the keyboard can scroll a long line into view. */}
-              <pre className="popup-code" tabIndex={0} role="region" aria-label={`${shown.tool.name} code sample`}>
-                <code>{shown.tool.sample}</code>
-              </pre>
-              <p className="small quiet">
-                Written for this page, not taken from a job.
-                {shown.tool.sampleNotRun ? " For illustration: the syntax is checked, but it has not been run." : null}
-              </p>
-            </div>
-          ) : null}
-
-          {shown.tool.jobs.length > 0 ? (
-            <div className="stack-2">
-              <h3 className="strong">{shown.tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
-              <ul className="popup-jobs">
-                {shown.tool.jobs.map((job) => (
-                  <li key={job.id}>
-                    <a href={`#job-${job.id}`} onClick={() => dialog.current?.close()}>
-                      <span className="strong">{job.company}</span>
-                      <span className="small quiet">
-                        {job.title} · {job.dates}
-                      </span>
-                      {/* The dates above say the same in words. */}
-                      <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
-                        <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
-                      </svg>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="job-years small quiet" aria-hidden="true">
-                <span>{firstYear}</span>
-                <span>Now</span>
-              </p>
-            </div>
-          ) : null}
-
-          {shown.tool.repo ? (
-            <div className="stack-2">
-              <h3 className="strong">Example project</h3>
-              <p className="small quiet">{shown.tool.repo.blurb}</p>
-              <p className="link-row small">
-                <a href={shown.tool.repo.href} rel="noopener">
-                  {shown.tool.repo.name} on GitHub
-                </a>
-              </p>
-            </div>
-          ) : null}
-
-          {shown.tool.here || shown.tool.projects.length > 0 ? (
-            <div className="stack-2">
-              <h3 className="strong">Sites built with it</h3>
-              <ul className="popup-sites">
-                {shown.tool.here ? (
-                  <li>
-                    <p className="strong">This site</p>
-                    <p className="small quiet">{shown.tool.here}</p>
-                  </li>
-                ) : null}
-                {shown.tool.projects.map((project) => (
-                  <li key={project.name}>
-                    <p className="strong">{project.name}</p>
-                    <p className="small quiet">{project.blurb}</p>
-                    <p className="link-row small">
-                      <a href={project.href} rel="noopener">
-                        Open<span className="sr-only"> {project.name}</span>
-                      </a>
-                      {project.source ? (
-                        <a href={project.source} rel="noopener">
-                          Code<span className="sr-only"> of {project.name}</span> on GitHub
-                        </a>
-                      ) : null}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {"tool" in shown ? <ToolDetail tool={shown.tool} firstYear={firstYear} close={close} /> : <ServiceDetail service={shown.service} close={close} />}
         </div>
       ) : null}
     </dialog>
+  );
+}
+
+function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
+  return (
+    <>
+      {tool.example ? (
+        <figure className="stack-2">
+          <blockquote className="popup-example">{tool.example.text}</blockquote>
+          <figcaption className="small quiet">From my work at {tool.example.company}</figcaption>
+        </figure>
+      ) : null}
+
+      {tool.sample ? (
+        <div className="stack-2">
+          <h3 className="strong">Code sample</h3>
+          {/* Focusable, so the keyboard can scroll a long line into view. */}
+          <pre className="popup-code" tabIndex={0} role="region" aria-label={`${tool.name} code sample`}>
+            <code>{tool.sample}</code>
+          </pre>
+          <p className="small quiet">
+            Written for this page, not taken from a job.
+            {tool.sampleNotRun ? " For illustration: the syntax is checked, but it has not been run." : null}
+          </p>
+        </div>
+      ) : null}
+
+      {tool.jobs.length > 0 ? (
+        <div className="stack-2">
+          <h3 className="strong">{tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
+          <ul className="popup-jobs">
+            {tool.jobs.map((job) => (
+              <li key={job.id}>
+                <a href={`#job-${job.id}`} onClick={close}>
+                  <span className="strong">{job.company}</span>
+                  <span className="small quiet">
+                    {job.title} · {job.dates}
+                  </span>
+                  {/* The dates above say the same in words. */}
+                  <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                    <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="job-years small quiet" aria-hidden="true">
+            <span>{firstYear}</span>
+            <span>Now</span>
+          </p>
+        </div>
+      ) : null}
+
+      <Repo repo={tool.repo} />
+      <Sites here={tool.here} projects={tool.projects} title="Sites built with it" />
+    </>
+  );
+}
+
+/** How a "What I do" card shows up in real jobs. The words come from src/content/service-details.ts. */
+function ServiceDetail({ service, close }: { service: ServiceEntry; close: () => void }) {
+  return (
+    <>
+      <div className="service-intro">
+        <ServiceIcon id={service.id} />
+        <p>{service.blurb}</p>
+      </div>
+      {service.say ? <p className="lead">{service.say}</p> : null}
+      <div className="stack-4">
+        <h3 className="strong">From my work</h3>
+        {service.examples.map((e) => (
+          <figure key={e.text} className="stack-2">
+            <blockquote className="popup-example">{e.text}</blockquote>
+            <figcaption className="small quiet">
+              <a href={`#job-${e.job}`} onClick={close} className="tap-link">
+                {e.company}
+              </a>
+              {` · ${e.title}`}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <Sites projects={service.projects} title="See it" />
+      <Repo repo={service.repo} />
+    </>
+  );
+}
+
+function Repo({ repo }: { repo?: ToolEntry["repo"] }) {
+  if (!repo) return null;
+  return (
+    <div className="stack-2">
+      <h3 className="strong">Example project</h3>
+      <p className="small quiet">{repo.blurb}</p>
+      <p className="link-row small">
+        <a href={repo.href} rel="noopener">
+          {repo.name} on GitHub
+        </a>
+      </p>
+    </div>
+  );
+}
+
+function Sites({ here, projects, title }: { here?: string; projects: readonly ToolProject[]; title: string }) {
+  if (!here && projects.length === 0) return null;
+  return (
+    <div className="stack-2">
+      <h3 className="strong">{title}</h3>
+      <ul className="popup-sites">
+        {here ? (
+          <li>
+            <p className="strong">This site</p>
+            <p className="small quiet">{here}</p>
+          </li>
+        ) : null}
+        {projects.map((project) => (
+          <li key={project.name}>
+            <p className="strong">{project.name}</p>
+            <p className="small quiet">{project.blurb}</p>
+            <p className="link-row small">
+              <a href={project.href} rel="noopener">
+                Open<span className="sr-only"> {project.name}</span>
+              </a>
+              {project.source ? (
+                <a href={project.source} rel="noopener">
+                  Code<span className="sr-only"> of {project.name}</span> on GitHub
+                </a>
+              ) : null}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

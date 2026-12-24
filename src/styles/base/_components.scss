@@ -529,6 +529,29 @@ html:has(.popup[open]) {
   gap: var(--gap-inline);
 }
 
+.service-icon {
+  width: var(--service-icon);
+  height: var(--service-icon);
+  color: var(--accent-text);
+}
+
+.service-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+
+  .service-icon {
+    flex: none;
+  }
+}
+
+// A link inside small text, with room for a finger.
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
 .popup-example {
   padding-left: var(--space-4);
   border-left: var(--stroke-height) solid var(--primary);

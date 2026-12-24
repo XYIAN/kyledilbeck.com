@@ -64,6 +64,11 @@ body::before {
 }
 
 // A card that lifts can be pressed anywhere: its one link or button covers all of it. Never lift a card without one.
+.card-link {
+  text-align: left;
+  cursor: pointer;
+}
+
 .card-link::after {
   content: "";
   position: absolute;

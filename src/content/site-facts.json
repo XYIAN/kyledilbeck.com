@@ -18,9 +18,9 @@
     "seconds": 1.3
   },
   "weight": {
-    "html": 29,
-    "css": 9,
-    "js": 152
+    "html": 31,
+    "css": 10,
+    "js": 153
   },
   "packages": [
     "next",
