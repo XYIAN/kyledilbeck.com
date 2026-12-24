@@ -1,5 +1,5 @@
 import { ContactBand } from "@/components/ContactBand";
-import { examples } from "@/content/site";
+import { examples, site } from "@/content/site";
 import facts from "@/content/site-facts.json";
 import { day } from "@/lib/day";
 import { pageMetadata } from "@/lib/metadata";
@@ -38,6 +38,11 @@ export default function Built() {
         <p className="eyebrow">Under the hood</p>
         <h1 className="page-title stroke">How this site is built</h1>
         <p className="lead quiet measure-narrow">I built it the way I build for work: small parts, tested, and measured.</p>
+        <p className="link-row">
+          <a href={site.codeUrl} rel="noopener">
+            See the code on GitHub
+          </a>
+        </p>
       </section>
 
       <section aria-labelledby="built-figures" className="section stack-8">

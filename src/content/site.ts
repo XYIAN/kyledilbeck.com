@@ -29,6 +29,8 @@ export const site = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kxdilbeck" },
     { label: "GitHub", href: "https://github.com/XYIAN" },
   ],
+  // This site's own code, public since 2026-12-24.
+  codeUrl: "https://github.com/XYIAN/kyledilbeck.com",
   // Published by the XYIAN/Resume repo (first release v2026.12); "latest" always serves the newest PDF.
   resumeUrl: "https://github.com/XYIAN/Resume/releases/latest/download/Kyle-Dilbeck-Resume.pdf",
   resumeReady: true,
