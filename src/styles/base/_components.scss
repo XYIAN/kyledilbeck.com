@@ -429,6 +429,19 @@ html:has(.popup[open]) {
   padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom));
 }
 
+// With the warp running (src/warp) the plain overlays step aside. Without JavaScript they stay.
+[data-warp] .popup::backdrop {
+  background: none;
+}
+
+[data-warp] .calendly-overlay {
+  z-index: calc(var(--warp-layer) + 1);
+}
+
+[data-warp] .calendly-overlay .calendly-close-overlay {
+  background: none !important; // Calendly loads its own stylesheet later.
+}
+
 // The quick menu. Sits at the top, where the eye starts, and does not jump as the list gets shorter.
 .palette {
   margin: 0;

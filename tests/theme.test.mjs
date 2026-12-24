@@ -50,6 +50,8 @@ test("every theme passes the contrast rules", () => {
     ["--header-fg", "--header-bg", 4.5],
     ["--accent-text", "--header-bg", 4.5],
     ["--focus-ring", "--page-background", 3],
+    ["--warp-star", "--warp-veil", 7],
+    ["--warp-glow", "--warp-veil", 4.5],
     ["--surface-card", "--page-background", 1.1],
   ];
   for (const [id, t] of Object.entries(themes)) {
