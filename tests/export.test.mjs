@@ -19,6 +19,21 @@ test("home page is prerendered with the main sections", () => {
   }
 });
 
+// Each support link opens the service it names, and one without an address is not shown.
+test("the support button only shows links that work", () => {
+  const hosts = { GitHub: "https://github.com/sponsors/XYIAN", Stripe: "https://buy.stripe.com/" };
+  const source = readFileSync(new URL("../src/content/site.ts", import.meta.url), "utf8").match(/support: \[([\s\S]*?)\]/)[1];
+  const ways = [...source.matchAll(/label: "(\w+)", href: "([^"]*)"/g)].map(([, label, href]) => ({ label, href }));
+  assert.deepEqual(ways.map((w) => w.label), Object.keys(hosts));
+  const home = read("index.html");
+  for (const { label, href } of ways.filter((w) => w.href)) {
+    assert.ok(href.startsWith(hosts[label]), `${label} points to ${href}`);
+    assert.doesNotMatch(href, /\/test_/, "a Stripe test link takes no real money");
+    assert.ok(home.includes(`href="${href}"`), `${label} is not on the page`);
+  }
+  assert.equal(home.includes("Support my work"), ways.some((w) => w.href));
+});
+
 // Guards the privacy problems found on the old WordPress page.
 test("no age, no phone number, one contact address", () => {
   for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "booking/index.html", "built/index.html", "meeting-confirmation/index.html"]) {

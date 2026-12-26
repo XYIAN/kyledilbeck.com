@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ColorToggle } from "@/components/ColorToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { MotionToggle } from "@/components/MotionToggle";
+import { SupportButton } from "@/components/SupportButton";
 import { roles, site } from "@/content/site";
 
 // Only what the terminal says goes to the browser.
@@ -39,6 +40,7 @@ export function SiteFooter() {
           <ColorToggle />
           <MotionToggle />
         </div>
+        <SupportButton />
       </div>
     </footer>
   );

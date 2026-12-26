@@ -647,6 +647,36 @@ html:has(.popup[open]) {
   }
 }
 
+// The support links: a label, then one pill in parts. It takes the last row of the footer.
+.support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding-top: var(--space-2);
+}
+
+.split-btn {
+  display: inline-flex;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+
+  li + li {
+    border-left: var(--border-width) solid var(--surface-border);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding-inline: var(--control-padding-x);
+    border-radius: var(--radius-pill);
+    font-weight: var(--weight-medium);
+  }
+}
+
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
