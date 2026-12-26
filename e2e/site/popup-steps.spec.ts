@@ -117,12 +117,49 @@ test("a click on the empty space under a short tool does not close it", async ({
   await expect(popup(page)).toBeVisible();
 });
 
-test("a phone on its side: the row comes at the end and covers nothing", async ({ page }) => {
-  await page.setViewportSize({ width: 667, height: 375 });
+for (const [width, height] of [[667, 375], [320, 256]] as const) {
+  test(`in a low window (${width} by ${height}) the row is small and still in view after a step`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await atJob(page, "yamaha", "REST APIs").click();
+    for (const name of ["JavaScript", "SQL"]) {
+      await next(page).focus();
+      await page.keyboard.press("Enter");
+      await expect(title(page)).toHaveText(name);
+      await expect(next(page)).toBeInViewport({ ratio: 1 });
+    }
+    const [row, box] = [(await popup(page).locator(".walk").boundingBox())!, (await popup(page).boundingBox())!];
+    expect(row.height).toBeLessThan(box.height * 0.4);
+    expect((await next(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(popup(page).getByRole("status")).toHaveText("SQL, Bluon · 2 of 15");
+  });
+}
+
+test("the row keeps its place while the popup fades out", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
   await atJob(page, "yamaha", "REST APIs").click();
-  await expect(next(page)).not.toBeInViewport();
-  await next(page).scrollIntoViewIfNeeded();
-  await next(page).click();
+  await expect(popup(page)).toHaveCSS("opacity", "1");
+  const places = await page.evaluate(async () => {
+    const dialog = document.querySelector<HTMLDialogElement>("dialog[open]")!;
+    const row = dialog.querySelector<HTMLElement>(".walk")!;
+    const look = () => [row.offsetTop - dialog.scrollTop, row.offsetWidth];
+    const before = look();
+    dialog.close();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return { before, after: look(), fading: getComputedStyle(dialog).display !== "none" };
+  });
+  expect(places.fading).toBe(true);
+  expect(places.after).toEqual(places.before);
+});
+
+test("holding an arrow key is one step", async ({ page }) => {
+  await atJob(page, "yamaha", "REST APIs").click();
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("ArrowRight");
   await expect(title(page)).toHaveText("JavaScript");
 });
 
@@ -157,6 +194,17 @@ test.describe("on a phone, 375 px", () => {
     await drag(page, title(page), -60, -200);
     await drag(page, popup(page).locator(".popup-code"), -120);
     await expect(title(page)).toHaveText("REST APIs");
+    // Dragging the end of a text selection sideways is not a swipe.
+    await popup(page).locator("blockquote").evaluate((e) => getSelection()!.selectAllChildren(e));
+    await popup(page).locator("blockquote").evaluate((el) => {
+      const fire = (type: string, x: number) => {
+        const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 200 });
+        el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchend" ? [] : [touch], changedTouches: [touch] }));
+      };
+      fire("touchstart", 300);
+      fire("touchend", 100);
+    });
+    await expect(title(page)).toHaveText("REST APIs");
     await expect(popup(page)).toBeVisible();
   });
 
@@ -170,7 +218,8 @@ test.describe("on a phone, 375 px", () => {
         const box = (await button.boundingBox())!;
         expect(box.height, name).toBeGreaterThanOrEqual(44);
         expect(box.width, name).toBeGreaterThanOrEqual(44);
-        expect(await button.evaluate((b) => b.scrollWidth - b.clientWidth), name).toBeLessThanOrEqual(0);
+        const cut = await button.evaluate((b) => [b, ...b.querySelectorAll<HTMLElement>(".walk-to > span")].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+        expect(cut, name).toEqual([]);
       }
       expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth), name).toBe(0);
       if ((await next(page).getAttribute("aria-disabled")) === "true") break;

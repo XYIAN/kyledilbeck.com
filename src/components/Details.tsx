@@ -89,7 +89,7 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
   // On the document, because a click on plain text leaves the focus outside the dialog.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const way = ({ ArrowLeft: "previous", ArrowRight: "next" } as const)[e.key];
-    if (!way || !dialog.current?.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!way || e.repeat || !dialog.current?.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const at = e.target instanceof Element ? e.target : document.body;
     if ((at !== document.body && !dialog.current.contains(at)) || at.closest(OWN_SCROLL)) return;
     step(way);
@@ -111,6 +111,9 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
   const touchEnd = (e: TouchEvent) => {
     const from = finger.current;
     finger.current = null;
+    // Dragging the end of a text selection is not a swipe.
+    const selection = getSelection();
+    if (selection && !selection.isCollapsed && dialog.current?.contains(selection.anchorNode)) return;
     const way = from && swipe(e.changedTouches[0].clientX - from.x, e.changedTouches[0].clientY - from.y);
     if (way) step(way);
   };
@@ -175,7 +178,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
           <path d={way === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
         </svg>
         <span className="walk-to">
-          <span className="small quiet">
+          <span className="small quiet walk-way">
             {way === "next" ? "Next" : "Previous"}
             {toJob ? ` at ${toJob.company}` : null}
             <span className="sr-only">: </span>
@@ -186,10 +189,10 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
     );
   };
   return (
-    <div className="walk stack-2">
+    <div className="walk">
       {/* The dates in the popup say the same in words. */}
       {job ? (
-        <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+        <svg className="job-line walk-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
           <rect className="walk-bar" x={job.span.from} width={job.span.width} height="1" />
         </svg>
       ) : null}

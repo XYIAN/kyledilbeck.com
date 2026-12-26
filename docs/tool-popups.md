@@ -68,8 +68,8 @@ const tools: Partial<Record<ToolName, Tool>> = {
 ## Previous and next
 
 You can go from one tool to the next without closing the popup (Kyle, 2026-12-26, issue #99). A row at the
-bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls,
-except where the window is very low (a phone on its side): there it comes at the end.
+bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls.
+In a very low window (a phone on its side, or a page zoomed far in) it shrinks to the two buttons.
 
 **The order is the order on the page.** The popup walks the list it was opened from:
 
@@ -84,8 +84,10 @@ except where the window is very low (a phone on its side): there it comes at the
   (`aria-disabled`). It is not `disabled`, because a button that becomes `disabled` loses the focus.
 - **Three ways, one result:** the buttons, the left and right arrow keys, and a swipe. A swipe to the left is
   Next, like turning a page.
+- **Holding an arrow key is one step,** and dragging a text selection is not a swipe.
 - **Code samples keep their own scrolling.** Arrow keys inside one, or a swipe that starts on one, move the
   sample and not the popup. While the page is zoomed in, a finger moves the page and never steps.
+- **Long names take a second line** in the buttons. Nothing is cut off.
 - **Focus** stays where it was, so Next can be pressed again and again. Closing returns it to the label that
   opened the popup, however far you went.
 - **Screen readers** hear the tool, the job and the position after each step, from a `role="status"` line.

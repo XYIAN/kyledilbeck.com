@@ -67,7 +67,8 @@
   --popup-width: 36rem;
   --popup-height: 85dvh;
   --popup-steady: min(54rem, var(--popup-height));
-  --walk-height: 9.5rem;
+  --walk-height: 12.5rem;
+  --walk-height-low: 5rem;
   --popup-scrim: 0.6;
   --warp-layer: 10000; // Above Calendly's badge, which has 9999.
   --palette-top: 12vh;

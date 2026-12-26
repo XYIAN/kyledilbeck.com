@@ -430,24 +430,54 @@
   border-top: var(--border-width) solid var(--surface-border);
   background: var(--page-background);
 
-  // A phone on its side, or a page zoomed far in: the row would take half the popup, so it waits at the end.
+  // A phone on its side, or a page zoomed far in: only the two buttons and the tools they go to. Screen readers still
+  // get the rest.
   @media (max-height: 30rem) {
-    position: static;
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+
+    .walk-line {
+      display: none;
+    }
+
+    .walk-place,
+    .walk-way {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
+}
+
+.walk-line {
+  margin-top: 0;
 }
 
 .popup:has(.walk) {
   // What gets the focus stops above the row, not under it.
   scroll-padding-bottom: var(--walk-height);
 
+  // The row keeps clear of a phone's home bar, so the body need not.
+  .popup-body {
+    padding-bottom: var(--card-padding);
+  }
+
+  @media (max-height: 30rem) {
+    scroll-padding-bottom: var(--walk-height-low);
+  }
+
   // One height for every tool, so the buttons stay in place. The body fills what is left: a click on the popup itself
   // counts as a click outside it.
   @media (min-width: 48rem) {
     height: var(--popup-steady);
+    // Not under [open]: while the popup fades out it is no longer open, but still a flex box.
+    flex-direction: column;
 
     &[open] {
       display: flex;
-      flex-direction: column;
     }
 
     .popup-body {
@@ -457,6 +487,7 @@
 }
 
 .walk-place {
+  margin-block: var(--space-2);
   text-align: center;
 }
 
@@ -469,10 +500,10 @@
 .walk-btn {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
   min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: var(--border-width) solid var(--surface-border);
   border-radius: var(--radius-card);
   background: var(--surface-card);
@@ -510,12 +541,12 @@
   flex: 1;
   min-width: 0;
 
+  // Long names take a second line. Nothing is cut off, also with large text.
   > span {
     display: block;
-    position: relative; // Cuts the words for screen readers off too, which would widen the popup.
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    position: relative; // Holds the words for screen readers in place.
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
   }
 }
 
