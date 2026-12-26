@@ -14,11 +14,8 @@ test("the button matches the system on a first visit, and follows it until used"
   await page.goto("/");
   await expect(stop(page)).toBeVisible();
   await expect(play(page)).toBeHidden();
-  await expect(async () => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(play(page)).toBeVisible({ timeout: 500 });
-  }).toPass();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(play(page)).toBeVisible();
   await page.reload();
   await expect(play(page)).toBeVisible();
   expect(await running(page)).toBe(0);
@@ -99,4 +96,19 @@ test("stopping from the quick menu also stops the stars behind it", async ({ pag
   const sky = await picture(page);
   await page.waitForTimeout(400);
   expect(await picture(page)).toBe(sky);
+});
+
+test("a system setting changed while the page still loads is not missed", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  release();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
 });

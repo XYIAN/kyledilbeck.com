@@ -32,5 +32,7 @@ export function followSystem(): () => void {
     if (chosen === null) document.documentElement.dataset.motion = system.matches ? "off" : "on";
   };
   system.addEventListener("change", follow);
+  // The setting may have changed after the script in <head> ran, and before anyone listened.
+  follow();
   return () => system.removeEventListener("change", follow);
 }
