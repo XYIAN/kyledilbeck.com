@@ -65,6 +65,37 @@ const tools: Partial<Record<ToolName, Tool>> = {
 - The page behind does not scroll. A long popup scrolls inside itself.
 - Without JavaScript the tools look like plain labels.
 
+## Previous and next
+
+You can go from one tool to the next without closing the popup (Kyle, 2026-12-26, issue #99). A row at the
+bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls.
+
+**The order is the order on the page.** The popup walks the list it was opened from:
+
+| Opened from | Next is | The row says |
+|---|---|---|
+| A label under a job | The next label of that job. After the last one, the first label of the next job down the page. | "Yamaha Motor · 6 of 6", over a line of years with that job lit |
+| "Tools I use" | The next tool of that section, through all its groups. | "Tool 3 of 45" |
+
+"What I do" popups have no such row.
+
+- **It stops at both ends.** The button with nowhere to go is grey and says so to a screen reader
+  (`aria-disabled`). It is not `disabled`, because a button that becomes `disabled` loses the focus.
+- **Three ways, one result:** the buttons, the left and right arrow keys, and a swipe. A swipe to the left is
+  Next, like turning a page.
+- **Code samples keep their own scrolling.** Arrow keys inside one, or a swipe that starts on one, move the
+  sample and not the popup. While the page is zoomed in, a finger moves the page and never steps.
+- **Focus** stays where it was, so Next can be pressed again and again. Closing returns it to the label that
+  opened the popup, however far you went.
+- **Screen readers** hear the tool, the job and the position after each step, from a `role="status"` line.
+- Each step starts at the top of the new tool.
+- **Motion:** the new content slides in a little from the side it comes from, once. With motion off it is
+  simply there.
+- From a tablet up the box has a least height, so the buttons do not jump about between short and long tools.
+
+The order lives in `src/lib/walk.ts`, a few functions that know nothing about React or the page. The labels
+under each job come from the same function, so the walk cannot differ from what the page shows.
+
 ## Sizes, phone first
 
 | Width checked | Layout |
@@ -95,3 +126,4 @@ Each is its own pull request with its tests.
 5. This site and the portfolio sites.
 6. The code samples, for Kyle to review. AWS and Express become buttons here.
 7. Repository links for Express, AWS and Terraform: `examples` in `site.ts`, also shown on `/built/`.
+8. Previous and next: the order and its tests, then the row, the keys, the swipe and the motion.
