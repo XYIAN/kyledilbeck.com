@@ -101,6 +101,31 @@ test("arrow keys step, but not inside a code sample and not with Alt, and closin
   await expect(opener).toBeFocused();
 });
 
+test("a step while a link in the content has the focus does not lose it", async ({ page }) => {
+  await atJob(page, "yamaha", "MUI").click();
+  await popup(page).getByRole("link", { name: /Yamaha Motor/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(title(page)).toHaveText("REST APIs");
+  await expect(next(page)).toBeFocused();
+});
+
+test("a click on the empty space under a short tool does not close it", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await atJob(page, "bluon", "MongoDB").click();
+  const row = (await popup(page).locator(".walk").boundingBox())!;
+  await page.mouse.click(row.x + 200, row.y - 20);
+  await expect(popup(page)).toBeVisible();
+});
+
+test("a phone on its side: the row comes at the end and covers nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await atJob(page, "yamaha", "REST APIs").click();
+  await expect(next(page)).not.toBeInViewport();
+  await next(page).scrollIntoViewIfNeeded();
+  await next(page).click();
+  await expect(title(page)).toHaveText("JavaScript");
+});
+
 test("focus never leaves the popup after a step", async ({ page }) => {
   await atJob(page, "yamaha", "REST APIs").click();
   await next(page).click();

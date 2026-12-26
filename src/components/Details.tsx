@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { type ServiceId, site } from "@/content/site";
 import type { Span } from "@/lib/timeline";
+import { around, type Stop, swipe, timelineStops } from "@/lib/walk";
 
 export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
 export type ToolProject = { name: string; href: string; source?: string; blurb: string };
@@ -29,28 +30,50 @@ export type ServiceEntry = {
 };
 export type ToolGroup = { group: string; items: readonly ToolEntry[] };
 
-type Shown = { tool: ToolEntry; group: string } | { service: ServiceEntry };
+/** A job on the career line, with the labels under it. */
+export type CareerJob = { id: string; company: string; span: Span; tools: readonly string[] };
+
+/** A code sample scrolls sideways by itself, so arrow keys and swipes there are not steps. */
+const OWN_SCROLL = ".popup-code";
+
+type Way = "previous" | "next";
+/** `came` is set by a step, for the direction of the slide. */
+type Shown = { tool: ToolEntry; group: string; stop: Stop; came?: Way } | { service: ServiceEntry };
+
+const findTool = (groups: readonly ToolGroup[], stop: Stop, came?: Way): Shown | undefined =>
+  groups.flatMap(({ group, items }) => items.filter((t) => t.name === stop.tool).map((tool) => ({ tool, group, stop, came })))[0];
 
 /**
  * The one popup of the home page. Anything with `data-detail="tool:React"` or `"service:web"` opens it, wherever it
  * is on the page, so the buttons themselves need no script. Design and rules: docs/tool-popups.md. The native modal dialog makes the page
  * behind it inert and closes on Escape.
  */
-export function Details({ groups, services, firstYear }: { groups: readonly ToolGroup[]; services: readonly ServiceEntry[]; firstYear: number }) {
+export function Details({ groups, services, career, firstYear }: { groups: readonly ToolGroup[]; services: readonly ServiceEntry[]; career: readonly CareerJob[]; firstYear: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement>(null);
   // A new object on every press, so the same thing can open again. Kept after closing, so the popup does not go blank
   // on its way out.
   const [shown, setShown] = useState<Shown | null>(null);
+  const finger = useRef<{ x: number; y: number }>(null);
+
+  const stop = shown && "tool" in shown ? shown.stop : undefined;
+  // The list the popup was opened from.
+  const walk = stop && around(stop.job ? timelineStops(career) : groups.flatMap(({ items }) => items.map((t) => ({ tool: t.name }))), stop);
+
+  const step = (way: Way) => {
+    const to = walk?.[way] && findTool(groups, walk[way], way);
+    if (!to) return;
+    // The content is about to be replaced. A focus inside it would be lost, so it moves to the button for the same step.
+    if (document.activeElement?.closest(".step")) dialog.current?.querySelector<HTMLElement>(`[data-way="${way}"]`)?.focus({ preventScroll: true });
+    setShown(to);
+    dialog.current?.scrollTo({ top: 0, behavior: "instant" });
+  };
 
   useEffect(() => {
     const click = (e: MouseEvent) => {
       const button = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-detail]") : null;
       const [kind, id] = button?.dataset.detail?.split(/:(.*)/) ?? [];
-      const found: Shown | undefined =
-        kind === "service"
-          ? services.filter((service) => service.id === id).map((service) => ({ service }))[0]
-          : groups.flatMap(({ group, items }) => items.filter((t) => t.name === id).map((tool) => ({ tool, group })))[0];
+      const found = kind === "service" ? services.filter((service) => service.id === id).map((service) => ({ service }))[0] : kind === "tool" ? findTool(groups, { tool: id, job: button?.dataset.job }) : undefined;
       if (!found) return;
       opener.current = button;
       setShown(found);
@@ -63,7 +86,37 @@ export function Details({ groups, services, firstYear }: { groups: readonly Tool
     if (shown && !dialog.current?.open) dialog.current?.showModal();
   }, [shown]);
 
+  // On the document, because a click on plain text leaves the focus outside the dialog.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    const way = ({ ArrowLeft: "previous", ArrowRight: "next" } as const)[e.key];
+    if (!way || !dialog.current?.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const at = e.target instanceof Element ? e.target : document.body;
+    if ((at !== document.body && !dialog.current.contains(at)) || at.closest(OWN_SCROLL)) return;
+    step(way);
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => onKey(e);
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
+
   const close = () => dialog.current?.close();
+
+  const touchStart = (e: TouchEvent) => {
+    const own = e.target === e.currentTarget || (e.target as Element).closest(OWN_SCROLL);
+    // Two fingers pinch, and on a zoomed page one finger moves the page.
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    finger.current = e.touches.length === 1 && !own && !zoomed ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const touchEnd = (e: TouchEvent) => {
+    const from = finger.current;
+    finger.current = null;
+    const way = from && swipe(e.changedTouches[0].clientX - from.x, e.changedTouches[0].clientY - from.y);
+    if (way) step(way);
+  };
+
+  // A new key makes new elements, so the slide runs again on every step. The Close button and the row below stay.
+  const slide = { key: stop ? `${stop.job}:${stop.tool}` : "service", className: "step", "data-came": shown && "tool" in shown ? shown.came : undefined };
 
   return (
     <dialog
@@ -79,11 +132,14 @@ export function Details({ groups, services, firstYear }: { groups: readonly Tool
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
+      onTouchStart={touchStart}
+      onTouchEnd={touchEnd}
+      onTouchCancel={() => (finger.current = null)}
     >
       {shown ? (
         <div className="popup-body stack-6">
           <div className="popup-head">
-            <div>
+            <div {...slide}>
               <p className="eyebrow">{"tool" in shown ? shown.group : "What I do"}</p>
               <h2 id="detail-title" className="heading">
                 {"tool" in shown ? shown.tool.name : shown.service.name}
@@ -96,10 +152,57 @@ export function Details({ groups, services, firstYear }: { groups: readonly Tool
               <span className="sr-only">Close</span>
             </button>
           </div>
-          {"tool" in shown ? <ToolDetail tool={shown.tool} firstYear={firstYear} close={close} /> : <ServiceDetail service={shown.service} close={close} />}
+          <div {...slide} className="step stack-6">
+            {"tool" in shown ? <ToolDetail tool={shown.tool} firstYear={firstYear} close={close} /> : <ServiceDetail service={shown.service} close={close} />}
+          </div>
         </div>
       ) : null}
+      {stop && walk ? <Walk stop={stop} walk={walk} career={career} step={step} /> : null}
     </dialog>
+  );
+}
+
+/** The row at the bottom: previous, where you are, next. */
+function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeof around>; career: readonly CareerJob[]; step: (way: Way) => void }) {
+  const job = career.find((j) => j.id === stop.job);
+  const button = (way: Way) => {
+    const to = walk[way];
+    const toJob = to?.job !== stop.job && career.find((j) => j.id === to?.job);
+    return (
+      // Not `disabled` at the ends: that would drop the focus.
+      <button type="button" className="walk-btn" data-way={way} aria-disabled={!to || undefined} onClick={() => step(way)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={way === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
+        </svg>
+        <span className="walk-to">
+          <span className="small quiet">
+            {way === "next" ? "Next" : "Previous"}
+            {toJob ? ` at ${toJob.company}` : null}
+            <span className="sr-only">: </span>
+          </span>
+          <span className="strong">{to?.tool ?? (way === "next" ? "At the end" : "At the start")}</span>
+        </span>
+      </button>
+    );
+  };
+  return (
+    <div className="walk stack-2">
+      {/* The dates in the popup say the same in words. */}
+      {job ? (
+        <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+          <rect className="walk-bar" x={job.span.from} width={job.span.width} height="1" />
+        </svg>
+      ) : null}
+      <p role="status" className="small quiet walk-place">
+        <span className="sr-only">{stop.tool}, </span>
+        {job ? `${job.company} · ` : "Tool "}
+        {walk.position} of {walk.total}
+      </p>
+      <div className="walk-row">
+        {button("previous")}
+        {button("next")}
+      </div>
+    </div>
   );
 }
 

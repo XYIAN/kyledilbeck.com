@@ -68,7 +68,8 @@ const tools: Partial<Record<ToolName, Tool>> = {
 ## Previous and next
 
 You can go from one tool to the next without closing the popup (Kyle, 2026-12-26, issue #99). A row at the
-bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls.
+bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls,
+except where the window is very low (a phone on its side): there it comes at the end.
 
 **The order is the order on the page.** The popup walks the list it was opened from:
 
@@ -91,7 +92,8 @@ bottom of the popup holds Previous, where you are, and Next. It stays in view wh
 - Each step starts at the top of the new tool.
 - **Motion:** the new content slides in a little from the side it comes from, once. With motion off it is
   simply there.
-- From a tablet up the box has a least height, so the buttons do not jump about between short and long tools.
+- From a tablet up the box has one height for every tool, so the buttons do not jump about between short and long
+  tools. On a phone the sheet sits at the bottom, so there they stay put anyway.
 
 The order lives in `src/lib/walk.ts`, a few functions that know nothing about React or the page. The labels
 under each job come from the same function, so the walk cannot differ from what the page shows.

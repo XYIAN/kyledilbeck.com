@@ -163,6 +163,16 @@
     }
   }
 
+  // A step to the next tool comes from the right, a step back from the left (Details.tsx).
+  .step[data-came] {
+    --step-from: var(--space-10);
+    animation: step-in var(--motion-arrive) var(--ease-out) backwards;
+  }
+
+  .step[data-came="previous"] {
+    --step-from: calc(var(--space-10) * -1);
+  }
+
   .drone {
     display: block;
     animation: fly var(--motion-flight) ease-in-out both;
@@ -245,6 +255,13 @@
   to {
     opacity: 0;
     transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--step-from));
   }
 }
 

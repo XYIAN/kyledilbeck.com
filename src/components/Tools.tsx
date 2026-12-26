@@ -1,9 +1,9 @@
 import type { ToolGroup } from "@/components/Details";
 
-/** A label that opens the popup of a tool (Details.tsx). */
-export function ToolButton({ name }: { name: string }) {
+/** A label that opens the popup of a tool (Details.tsx). Under a job, the popup steps on along the career line. */
+export function ToolButton({ name, job }: { name: string; job?: string }) {
   return (
-    <button type="button" className="chip chip-btn" aria-haspopup="dialog" data-detail={`tool:${name}`}>
+    <button type="button" className="chip chip-btn" aria-haspopup="dialog" data-detail={`tool:${name}`} data-job={job}>
       {name}
     </button>
   );
