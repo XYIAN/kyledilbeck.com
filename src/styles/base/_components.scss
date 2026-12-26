@@ -398,8 +398,11 @@
   max-width: none;
   max-height: var(--popup-height);
   margin: auto 0 0;
-  overflow-y: auto;
+  // A step slides in from the side, which must not make a sideways scrollbar.
+  overflow: hidden auto;
   overscroll-behavior: contain;
+  // A finger that goes sideways is ours (Details.tsx); up, down and pinching stay the browser's.
+  touch-action: pan-y pinch-zoom;
   border: var(--border-width) solid var(--surface-border);
   border-width: var(--border-width) 0 0;
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
@@ -416,6 +419,134 @@
     margin: auto;
     border-width: var(--border-width);
     border-radius: var(--radius-panel);
+  }
+}
+
+// Previous and next. Always in view, at the bottom of the popup.
+.walk {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-3) var(--card-padding) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid var(--surface-border);
+  background: var(--page-background);
+
+  // A phone on its side, or a page zoomed far in: only the two buttons and the tools they go to. Screen readers still
+  // get the rest.
+  @media (max-height: 30rem) {
+    padding-block: var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+
+    .walk-line {
+      display: none;
+    }
+
+    .walk-place,
+    .walk-way {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+.walk-line {
+  margin-top: 0;
+}
+
+.popup:has(.walk) {
+  // What gets the focus stops above the row, not under it.
+  scroll-padding-bottom: var(--walk-height);
+
+  // The row keeps clear of a phone's home bar, so the body need not.
+  .popup-body {
+    padding-bottom: var(--card-padding);
+  }
+
+  @media (max-height: 30rem) {
+    scroll-padding-bottom: var(--walk-height-low);
+  }
+
+  // One height for every tool, so the buttons stay in place. The body fills what is left: a click on the popup itself
+  // counts as a click outside it.
+  @media (min-width: 48rem) {
+    height: var(--popup-steady);
+    // Not under [open]: while the popup fades out it is no longer open, but still a flex box.
+    flex-direction: column;
+
+    &[open] {
+      display: flex;
+    }
+
+    .popup-body {
+      flex: 1 0 auto;
+    }
+  }
+}
+
+.walk-place {
+  margin-block: var(--space-2);
+  text-align: center;
+}
+
+.walk-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-inline);
+}
+
+.walk-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+    width: var(--space-5);
+    color: var(--accent-text);
+  }
+
+  &[data-way="next"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  &:hover {
+    border-color: var(--accent-text);
+  }
+
+  &[aria-disabled] {
+    border-color: transparent;
+    background: none;
+    cursor: default;
+
+    svg,
+    .strong {
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.walk-to {
+  flex: 1;
+  min-width: 0;
+
+  // Long names take a second line. Nothing is cut off, also with large text.
+  > span {
+    display: block;
+    position: relative; // Holds the words for screen readers in place.
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -559,6 +690,7 @@ html:has(.popup[open]) {
 
 .popup-code {
   overflow-x: auto;
+  touch-action: pan-x pan-y pinch-zoom;
   padding: var(--space-4);
   border: var(--border-width) solid var(--surface-border);
   border-radius: var(--radius-card);
@@ -588,7 +720,8 @@ html:has(.popup[open]) {
   background: var(--surface-border);
 }
 
-.job-bar {
+.job-bar,
+.walk-bar {
   fill: var(--primary);
 }
 

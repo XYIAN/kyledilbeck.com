@@ -1,9 +1,7 @@
 import { ToolButton } from "@/components/Tools";
-import { type JobId, roles, skills } from "@/content/site";
+import { roles, skills } from "@/content/site";
 import { tools } from "@/content/tools";
-
-/** The same checked list as the tool popups, read the other way round. Ways of working are left out. */
-const stack = (job: JobId) => skills.filter((s) => s.group !== "Practice").flatMap((s) => s.items.filter((t) => tools[t]?.jobs.includes(job)));
+import { jobTools } from "@/lib/walk";
 
 export function Experience() {
   return (
@@ -42,9 +40,9 @@ export function Experience() {
             </p>
           ) : null}
           <ul aria-label={`Tools used at ${r.company}`} className="job-stack">
-            {stack(r.id).map((t) => (
+            {jobTools(skills, tools, r.id).map((t) => (
               <li key={t}>
-                <ToolButton name={t} />
+                <ToolButton name={t} job={r.id} />
               </li>
             ))}
           </ul>

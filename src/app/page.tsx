@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
-import { Details, type ServiceEntry, type ToolGroup } from "@/components/Details";
+import { type CareerJob, Details, type ServiceEntry, type ToolGroup } from "@/components/Details";
 import { Experience } from "@/components/Experience";
 import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Proof } from "@/components/Proof";
@@ -17,6 +17,7 @@ import { serviceDetails } from "@/content/service-details";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 import { spans } from "@/lib/timeline";
+import { jobTools } from "@/lib/walk";
 
 export const metadata = pageMetadata({ path: "/", description: site.summary });
 
@@ -41,6 +42,9 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     };
   }),
 }));
+
+// The career line as the popup walks it: the same labels as under each job.
+const career: CareerJob[] = roles.map((r, i) => ({ id: r.id, company: r.company, span: line.spans[i], tools: jobTools(skills, tools, r.id) }));
 
 const serviceEntries: ServiceEntry[] = services.map(({ id, name, blurb }) => {
   const { examples: work, projects: shown = [], repo, say } = serviceDetails[id];
@@ -126,7 +130,7 @@ export default function Home() {
       <Section id="skills" eyebrow="My skills" title="Tools I use">
         <p className="quiet needs-script">Pick a tool to see where I used it.</p>
         <Tools groups={toolGroups} />
-        <Details groups={toolGroups} services={serviceEntries} firstYear={line.firstYear} />
+        <Details groups={toolGroups} services={serviceEntries} career={career} firstYear={line.firstYear} />
       </Section>
 
       <Section id="proof" eyebrow="See for yourself" title="Check my work">
