@@ -15,9 +15,7 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
    with links to the site and its public code (Kyle's idea, 2026-12-23).
 6. **Example project:** a link to a public repository made to show the tool.
 
-A part with nothing to show is left out. A tool with nothing at all stays a plain label and is not a
-button. AWS and Express have no job in any published text: they get a popup with their code sample, and
-repository links when Kyle has made those repositories (his answer, 2026-12-23).
+A part with nothing to show is left out. Every tool has at least one job (since 2026-12-27).
 
 ## Content
 
@@ -26,7 +24,7 @@ The jobs stay in `src/content/site.ts`. Each gets a short `id` that never change
 
 ```ts
 type Tool = {
-  jobs?: readonly JobId[];  // jobs in site.ts; title, company and dates come from there
+  jobs: Partial<Record<JobId, Source>>;  // jobs in site.ts, each with where we know it from
   example?: { job: JobId; text: string };  // word for word from that job's text in site.ts
   here?: string;  // how this website uses it; a test ties each one to the code
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
@@ -36,7 +34,7 @@ type Tool = {
 
 const tools: Partial<Record<ToolName, Tool>> = {
   Java: {
-    jobs: ["yamaha"],
+    jobs: { yamaha: "resume", bluon: "Feb 2025 resume", dd: "Feb 2025 resume" },
     example: { job: "yamaha", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." },
   },
 };
@@ -44,9 +42,20 @@ const tools: Partial<Record<ToolName, Tool>> = {
 
 - **Nothing is invented.** A test fails if an example is not in that job's text, if a job id is unknown,
   or if a tool is not in the skills list. Dates are never typed a second time.
-- **Where the jobs come from:** the released resume and this site first. Where those are silent, the Feb
-  2025 resume and the WordPress site, which name the tools per job (Kyle approved this, 2026-12-23). Those
-  tools have no example sentence, because the old text only lists names.
+- **Every job of a tool has a source,** and a test refuses one without. The sources, strongest first:
+
+  | Source | Means |
+  |---|---|
+  | `resume` | The current resume or this site says so. |
+  | `Feb 2025 resume` | That resume names the tool under that job. |
+  | `WordPress site` | Kyle's earlier site named it. |
+  | `public code` | The public code of an XYIAN site uses it. |
+  | `Kyle, 2026-12-27` | Only Kyle's own word: he went through the list job by job. |
+
+- **The first version named too few jobs,** because it listed a job only where the resume has the tool's name.
+  A short resume leaves tools out, so its silence says nothing. When a list looks short, ask Kyle.
+- **The resume and the site.** The resume stays a two-page summary. The site may name more tools per job than
+  the resume does, but it never contradicts it.
 - **Code samples are generic.** They are written for this page, at most twelve short lines, labelled "Code sample",
   and never taken from a job's code. Each was run, or compiled against the real packages, before it went in. Those
   that need a cloud account, a cluster or Docker have `sampleNotRun`, and the popup marks them "For illustration".
@@ -75,8 +84,8 @@ In a very low window (a phone on its side, or a page zoomed far in) it shrinks t
 
 | Opened from | Next is | The row says |
 |---|---|---|
-| A label under a job | The next label of that job. After the last one, the first label of the next job down the page. | "Yamaha Motor · 6 of 6", over a line of years with that job lit |
-| "Tools I use" | The next tool of that section, through all its groups. | "Tool 3 of 45" |
+| A label under a job | The next label of that job. After the last one, the first label of the next job down the page. | "Yamaha Motor · 11 of 12", over a line of years with that job lit |
+| "Tools I use" | The next tool of that section, through all its groups. | "Tool 3 of 46" |
 
 "What I do" popups have no such row.
 
@@ -131,3 +140,4 @@ Each is its own pull request with its tests.
 6. The code samples, for Kyle to review. AWS and Express become buttons here.
 7. Repository links for Express, AWS and Terraform: `examples` in `site.ts`, also shown on `/built/`.
 8. Previous and next: the order and its tests, then the row, the keys, the swipe and the motion.
+9. Every job of every tool, each with its source, and GitHub as a label of its own (issue #101).

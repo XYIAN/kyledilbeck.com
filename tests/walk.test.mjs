@@ -43,9 +43,9 @@ test("a stop that is not on the walk is an error, not a wrong neighbour", () => 
   assert.throws(() => around(stops, { tool: "SQL", job: "old" }), /Not on the walk/);
 });
 
-test("on this site: from REST APIs at Yamaha Motor to JavaScript at Bluon, and no stop twice", () => {
+test("on this site: from GitHub at Yamaha Motor to TypeScript at Bluon, and no stop twice", () => {
   const real = timelineStops(roles.map((r) => ({ id: r.id, tools: jobTools(skills, tools, r.id) })));
-  assert.deepEqual(around(real, { tool: "REST APIs", job: "yamaha" }).next, { tool: "JavaScript", job: "bluon" });
+  assert.deepEqual(around(real, { tool: "GitHub", job: "yamaha" }).next, { tool: "TypeScript", job: "bluon" });
   assert.equal(new Set(real.map((s) => `${s.job}:${s.tool}`)).size, real.length);
   // Ways of working are not labels under a job.
   assert.ok(!real.some((s) => s.tool === "Mentoring"));

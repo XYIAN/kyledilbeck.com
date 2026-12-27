@@ -6,9 +6,9 @@ export type Stop = { tool: string; job?: string };
 /** The labels under a job, in the order of the skills list. Ways of working are left out. */
 export const jobTools = <Tool extends string>(
   skills: readonly { group: string; items: readonly Tool[] }[],
-  tools: Partial<Record<Tool, { jobs: readonly string[] }>>,
+  tools: Partial<Record<Tool, { jobs: object }>>,
   job: string,
-): Tool[] => skills.filter((s) => s.group !== "Practice").flatMap((s) => s.items.filter((t) => tools[t]?.jobs.includes(job)));
+): Tool[] => skills.filter((s) => s.group !== "Practice").flatMap((s) => s.items.filter((t) => tools[t] && job in tools[t].jobs));
 
 /** Every tool of every job, in the order of the page. */
 export const timelineStops = (jobs: readonly { id: string; tools: readonly string[] }[]): Stop[] =>
