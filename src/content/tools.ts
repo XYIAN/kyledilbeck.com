@@ -11,6 +11,9 @@ const code = "public code";
 const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, wordpress, code, kyle] as const;
 
+/** The things to play with, each a component; the list is in Details.tsx. */
+export type TryIt = "rest";
+
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
   jobs: Partial<Record<JobId, (typeof sources)[number]>>;
@@ -23,6 +26,13 @@ export type Tool = {
   sample?: string;
   /** Needs a cloud account, a cluster or Docker, so only its syntax was checked. The popup says so. */
   sampleNotRun?: true;
+  /** Turns on the popup in plain words; docs/tool-popups.md, "The new popup". */
+  plain?: { what: string; mine: string };
+  tryIt?: TryIt;
+  /** Takes the place of `sample`: each a plain sentence and the code behind its eye button. */
+  examples?: readonly { say: string; sample: string; notRun?: true }[];
+  /** One thing done at that job, in plain words that Kyle approved. `text` is what it is based on, word for word. */
+  did?: Partial<Record<JobId, { say: string; text: string; from: typeof resume | typeof resume2025 }>>;
 };
 
 export const tools: Partial<Record<ToolName, Tool>> = {
@@ -104,8 +114,27 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
   "REST APIs": {
     jobs: { cpt: kyle, xyian: kyle, yamaha: resume, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
-    example: { job: "yamaha", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." },
-    sample: "rest.http",
+    plain: {
+      what: "A REST API is how two programs talk over the internet. One asks a clear question, such as \"Show me book 42\", and the other sends back the answer. Most apps on your phone do this all day.",
+      mine: "I build both sides: the part that answers, and the screens that ask.",
+    },
+    tryIt: "rest",
+    examples: [
+      { say: "Ask the server for one book.", sample: "rest-ask.mjs" },
+      { say: "Answer that question, on the server.", sample: "rest-answer.mjs" },
+      { say: "Tell people what happened when it goes wrong.", sample: "rest-fail.mjs" },
+      { say: "The message itself, as it travels between two computers.", sample: "rest-raw.http" },
+    ],
+    did: {
+      cpt: { say: "The company's internal operations platform: the screens, and the service behind them that sends the data.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API", from: resume },
+      xyian: { say: "12 web applications, with their own back ends that answer the screens.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends", from: resume },
+      yamaha: { say: "More than 120 screens for dealers worldwide, and the Java services that feed them.", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them.", from: resume },
+      bluon: { say: "Connected outside software to new and existing projects.", text: "Integrating external software libraries and APIs into new and existing projects", from: resume2025 },
+      ikaun: { say: "A web application whose React screens talk to a .NET back end.", text: "Shipped a .NET web application with a React front end", from: resume },
+      "media-capital": { say: "The service that fed live numbers to a monitoring dashboard.", text: "Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.", from: resume2025 },
+      freelance: { say: "Booking systems and web apps, connected to outside services.", text: "Built booking systems, traffic analytics, React web apps, API integrations and back-end reworks.", from: resume },
+      dd: { say: "A custom in-house service for the company's own apps.", text: "Created custom REST API (in-house & postman)", from: resume2025 },
+    },
   },
   GitHub: {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": kyle, freelance: kyle, dd: kyle },

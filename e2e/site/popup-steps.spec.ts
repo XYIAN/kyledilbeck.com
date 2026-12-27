@@ -90,6 +90,7 @@ test("arrow keys step, but not inside a code sample and not with Alt, and closin
   await title(page).click();
   await page.keyboard.press("ArrowRight");
   await expect(title(page)).toHaveText("REST APIs");
+  await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
   await popup(page).locator(".popup-code").focus();
   await page.keyboard.press("ArrowRight");
   await expect(title(page)).toHaveText("REST APIs");
@@ -192,11 +193,12 @@ test.describe("on a phone, 375 px", () => {
     await expect(title(page)).toHaveText("REST APIs");
     await drag(page, title(page), -20);
     await drag(page, title(page), -60, -200);
+    await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
     await drag(page, popup(page).locator(".popup-code"), -120);
     await expect(title(page)).toHaveText("REST APIs");
     // Dragging the end of a text selection sideways is not a swipe.
-    await popup(page).locator("blockquote").evaluate((e) => getSelection()!.selectAllChildren(e));
-    await popup(page).locator("blockquote").evaluate((el) => {
+    await popup(page).locator(".plain p").first().evaluate((e) => getSelection()!.selectAllChildren(e));
+    await popup(page).locator(".plain p").first().evaluate((el) => {
       const fire = (type: string, x: number) => {
         const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 200 });
         el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchend" ? [] : [touch], changedTouches: [touch] }));

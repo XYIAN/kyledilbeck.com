@@ -17,6 +17,34 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
 
 A part with nothing to show is left out. Every tool has at least one job (since 2026-12-27).
 
+## The new popup (issue #101)
+
+For a visitor who has never written code. REST APIs is the first tool that has it; a tool without `plain` keeps the
+layout above until its turn. From top to bottom:
+
+1. **In plain words** (`plain`): what the tool is, then what Kyle does with it. No technical word without a plain one.
+2. **Try it** (`tryIt`; so far REST APIs, `src/components/TryRest.tsx`): pick one of three questions to a small library and see
+   the answer: a book, a new book saved, a book that is not there. The answers are fixed data in
+   `src/content/rest-demo.ts`. Nothing is sent anywhere, and the popup says so.
+3. **Examples** (`examples`): each is one plain sentence with an eye button. The code is hidden until the button is
+   pressed, and opening one closes the one before.
+4. **Where I used it:** each job with one thing done there (`did`). This takes the place of the single quote at the top.
+5. Sites and example projects, as before.
+
+**The job lines in `did` are short plain sentences that Kyle approved** (2026-12-27). Beside each stands the text it is
+based on, word for word (`text`), and where that is from. A test looks it up in this site's text for that job, or in
+`tests/resume-2025.txt`, which holds the lines used from the Feb 2025 resume. A new line there is copied from the
+resume itself.
+
+**Controls:**
+- The three questions are radio buttons, so the arrow keys move between them, as people who use a keyboard expect. There
+  the arrows do not step to the next tool.
+- The answer is a polite live region: a screen reader hears it after a pick.
+- The eye button is a plain button with `aria-expanded`. Its name says which example it opens.
+- What was pressed stays in view, and what it opened too where both fit (`src/lib/reveal.ts`).
+- Opening a tool again starts fresh.
+- The answer comes in with a short slide, once. With motion off it is simply there.
+
 ## Content
 
 The jobs stay in `src/content/site.ts`. Each gets a short `id` that never changes, because links use it
@@ -29,6 +57,10 @@ type Tool = {
   here?: string;  // how this website uses it; a test ties each one to the code
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: string;  // a file in content/samples
+  plain?: { what: string; mine: string };  // turns on the new popup
+  tryIt?: "rest";  // something to play with, a component
+  examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
+  did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
 };
 
@@ -141,3 +173,5 @@ Each is its own pull request with its tests.
 7. Repository links for Express, AWS and Terraform: `examples` in `site.ts`, also shown on `/built/`.
 8. Previous and next: the order and its tests, then the row, the keys, the swipe and the motion.
 9. Every job of every tool, each with its source, and GitHub as a label of its own (issue #101).
+10. The new popup, with REST APIs complete, for Kyle to look at.
+11. The other tools, one group at a time.

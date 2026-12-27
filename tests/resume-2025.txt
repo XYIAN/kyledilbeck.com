@@ -1,0 +1,4 @@
+Lines of the Feb 2025 resume that the popups are based on (docs/tool-popups.md). Kyle approved using them on 2026-12-26.
+bluon: Integrating external software libraries and APIs into new and existing projects
+media-capital: Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.
+dd: Created custom REST API (in-house & postman)

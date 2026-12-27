@@ -5,9 +5,12 @@ import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
+import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
 
 const names = skills.flatMap((s) => s.items);
+const resume2025 = readFileSync(new URL("./resume-2025.txt", import.meta.url), "utf8");
+const practice = skills.find((s) => s.group === "Practice").items;
 const jobIds = roles.map((r) => r.id);
 
 test("job ids are the agreed ones, and each is a link target on the page", () => {
@@ -54,6 +57,30 @@ test("every example is word for word from a job that lists the tool", () => {
   }
 });
 
+test("the new popup has plain words, examples, and one thing done at every job", () => {
+  assert.ok(tools["REST APIs"].plain, "REST APIs has no plain words");
+  for (const [name, { plain, examples = [], jobs, did = {} }] of Object.entries(tools)) {
+    if (!plain) continue;
+    assert.ok(plain.what && plain.mine, name);
+    if (!practice.includes(name)) assert.ok(examples.length >= 2, `${name} has ${examples.length} examples`);
+    assert.equal(new Set(examples.map((e) => e.say)).size, examples.length, `${name}: two examples say the same`);
+    for (const [job, { say, text, from }] of Object.entries(did)) {
+      assert.ok(job in jobs, `${name}: ${job} is not one of its jobs`);
+      assert.ok(from === "resume" || from === "Feb 2025 resume", `${name} at ${job}: ${from} has no words to copy`);
+      const role = roles.find((r) => r.id === job);
+      assert.match(say, /^[A-Z0-9].*\.$/, `${name} at ${job}: not a sentence`);
+      if (from === "Feb 2025 resume") assert.ok(resume2025.includes(`\n${job}: ${text}\n`), `${name}: not a ${job} line of tests/resume-2025.txt: ${text}`);
+      else assert.ok([role.summary ?? "", ...role.bullets].some((t) => t.includes(text)), `${name}: not in the ${job} text: ${text}`);
+    }
+  }
+  assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
+});
+
+test("the answers to try are what a real server would say", () => {
+  for (const { id, request, status } of requests) assert.match(`${request} ${status}`, { get: /^GET \/books\/\d+ 200$/, add: /^POST \/books 201$/, missing: /^GET \/books\/\d+ 404$/ }[id]);
+  assert.deepEqual(requests.map((r) => r.id), ["get", "add", "missing"]);
+});
+
 test("what the popups say about this site is true of this repository", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const installed = { ...pkg.dependencies, ...pkg.devDependencies };
@@ -82,11 +109,11 @@ test("every tool has content and at least one job", () => {
   assert.deepEqual(names.filter((n) => Object.keys(tools[n].jobs).length === 0), []);
 });
 
-test("every tool outside Practice has its own short code sample, and no file is left over", () => {
+test("every tool outside Practice has its own short code samples, and no file is left over", () => {
   const dir = new URL("../content/samples/", import.meta.url);
-  const practice = skills.find((s) => s.group === "Practice").items;
-  assert.deepEqual(names.filter((n) => !tools[n].sample), practice);
-  const used = names.flatMap((n) => tools[n].sample ?? []);
+  const samples = (n) => tools[n].examples?.map((e) => e.sample) ?? tools[n].sample ?? [];
+  assert.deepEqual(names.filter((n) => samples(n).length === 0), practice);
+  const used = names.flatMap(samples);
   assert.deepEqual(used.toSorted(), readdirSync(dir).sort());
   for (const file of used) {
     const code = readFileSync(new URL(file, dir), "utf8");
