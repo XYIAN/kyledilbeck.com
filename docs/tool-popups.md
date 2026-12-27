@@ -19,11 +19,11 @@ A part with nothing to show is left out. Every tool has at least one job (since 
 
 ## The new popup (issue #101)
 
-For a visitor who has never written code. REST APIs is the first tool that has it; a tool without `plain` keeps the
-layout above until its turn. From top to bottom:
+For a visitor who has never written code. REST APIs was the first; the tools follow group by group, and a tool without
+`plain` keeps the layout above until its turn. From top to bottom:
 
 1. **In plain words** (`plain`): what the tool is, then what Kyle does with it. No technical word without a plain one.
-2. **Try it** (`tryIt`; so far REST APIs, `src/components/TryRest.tsx`): pick one of three questions to a small library and see
+2. **Try it** (`tryIt`, the tools in the table below). For REST APIs (`src/components/TryRest.tsx`): pick one of three questions to a small library and see
    the answer: a book, a new book saved, a book that is not there. The answers are fixed data in
    `src/content/rest-demo.ts`. Nothing is sent anywhere, and the popup says so.
 3. **Examples** (`examples`): each is one plain sentence with an eye button. The code is hidden until the button is
@@ -36,8 +36,18 @@ based on, word for word (`text`), and where that is from. A test looks it up in 
 `tests/resume-2025.txt`, which holds the lines used from the Feb 2025 resume. A new line there is copied from the
 resume itself.
 
+**Things to try.** All of them work inside the page and send nothing.
+
+| Tool | What a visitor does | Data |
+|---|---|---|
+| REST APIs | Picks a question to a small library, sees the answer | `src/content/rest-demo.ts` |
+| SQL | Picks a question about a table of six books, sees which rows come back and the line of SQL behind it | `src/content/sql-demo.ts`; a test runs each query in SQLite and compares the rows |
+| CSS / SCSS | Turns four switches on and off, sees a card change and the line of CSS behind each switch | `src/components/TryCss.tsx` |
+
+A job with no text to base a sentence on shows its name and dates only.
+
 **Controls:**
-- The three questions are radio buttons, so the arrow keys move between them, as people who use a keyboard expect. There
+- Questions are radio buttons (`TryPick.tsx`), switches are checkboxes. Radio buttons matter here, so the arrow keys move between them, as people who use a keyboard expect. There
   the arrows do not step to the next tool.
 - The answer is a polite live region: a screen reader hears it after a pick.
 - The eye button is a plain button with `aria-expanded`. Its name says which example it opens.
@@ -58,7 +68,7 @@ type Tool = {
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: string;  // a file in content/samples
   plain?: { what: string; mine: string };  // turns on the new popup
-  tryIt?: "rest";  // something to play with, a component
+  tryIt?: "rest" | "sql" | "css";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
   did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
@@ -174,4 +184,5 @@ Each is its own pull request with its tests.
 8. Previous and next: the order and its tests, then the row, the keys, the swipe and the motion.
 9. Every job of every tool, each with its source, and GitHub as a label of its own (issue #101).
 10. The new popup, with REST APIs complete, for Kyle to look at.
-11. The other tools, one group at a time.
+11. Languages, with the SQL and CSS things to try.
+12. The other tools, one group at a time.
