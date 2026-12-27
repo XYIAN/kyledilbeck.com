@@ -747,10 +747,63 @@ html:has(.popup[open]) {
   word-spacing: -0.35em; // The gap of a fixed-width font looks like two.
 }
 
+.try-sql {
+  white-space: pre-line;
+}
+
 .try-status {
   margin-right: var(--space-1);
   color: var(--accent-text);
   font-size: var(--text-title);
+}
+
+.try-switches {
+  display: grid;
+  gap: var(--space-2);
+
+  @media (min-width: 30rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.try-table {
+  width: 100%;
+  font-size: var(--text-small);
+  text-align: left;
+
+  th,
+  td {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+    border-bottom: var(--border-width) solid var(--surface-border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+}
+
+// The card to dress up (TryCss.tsx). It starts plain, so its first look is not the site's own card. The colors are the
+// ones the popup names, the same in every theme.
+.css-card {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--text-secondary);
+  background: white;
+  color: black;
+}
+
+.css-round {
+  border-radius: 1.25rem;
+}
+
+.css-color {
+  background: royalblue;
+  color: white;
+}
+
+.css-center {
+  text-align: center;
+}
+
+.css-shadow {
+  box-shadow: 0 0.5rem 1.5rem gray;
 }
 
 // Examples with an eye button (Examples.tsx).

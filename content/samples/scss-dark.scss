@@ -1,0 +1,11 @@
+:root {
+  --page: white;
+  --text: black;
+
+  @media (prefers-color-scheme: dark) {
+    --page: black;
+    --text: white;
+  }
+}
+
+body { background: var(--page); color: var(--text); }

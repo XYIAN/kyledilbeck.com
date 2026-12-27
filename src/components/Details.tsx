@@ -3,7 +3,9 @@
 import { type ReactNode, type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { TryCss } from "@/components/TryCss";
 import { TryRest } from "@/components/TryRest";
+import { TrySql } from "@/components/TrySql";
 import { type ServiceId, site } from "@/content/site";
 import type { TryIt } from "@/content/tools";
 import type { Span } from "@/lib/timeline";
@@ -220,7 +222,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   );
 }
 
-const tries: Record<TryIt, () => ReactNode> = { rest: TryRest };
+const tries: Record<TryIt, () => ReactNode> = { rest: TryRest, sql: TrySql, css: TryCss };
 
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
   const Try = tool.tryIt && tries[tool.tryIt];

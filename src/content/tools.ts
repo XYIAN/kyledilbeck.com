@@ -12,7 +12,7 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, wordpress, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest";
+export type TryIt = "rest" | "sql" | "css";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
@@ -38,30 +38,81 @@ export type Tool = {
 export const tools: Partial<Record<ToolName, Tool>> = {
   TypeScript: {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume2025, ikaun: resume2025, "media-capital": kyle, freelance: kyle },
-    example: { job: "yamaha", text: "Created a TypeScript component library and snippet libraries to speed up development." },
+    plain: {
+      what: "TypeScript is a language for building websites and apps. It works like a spell checker for code: it points out many mistakes while you type, before a visitor can run into them.",
+      mine: "I use it for whole applications, and for sets of ready-made parts that other developers build with.",
+    },
+    examples: [
+      { say: "Say what a book is, so a mistake shows up at once.", sample: "typescript-shape.ts" },
+      { say: "Make sure nobody forgets the case where something goes wrong.", sample: "typescript.ts" },
+    ],
+    did: {
+      cpt: { say: "The screens of the company's internal operations platform.", text: "builds the internal operations platform: React/TypeScript SPA", from: resume },
+      xyian: { say: "A set of ready-made screen parts, used again in client projects.", text: "Built a custom TypeScript UI component library with a full wiki, reused across client projects.", from: resume },
+      yamaha: { say: "Ready-made screen parts that sped up the team's work.", text: "Created a TypeScript component library and snippet libraries to speed up development.", from: resume },
+    },
     here: "Every component and all the content behind these pages.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
-    sample: "typescript.ts",
   },
   Python: {
     jobs: { cpt: kyle, xyian: resume, bluon: resume2025, ikaun: resume2025, "media-capital": resume, dd: resume2025 },
-    example: { job: "media-capital", text: "Built a Python and Flask system that tested high-traffic web features automatically, with a React dashboard for real-time monitoring and control." },
-    sample: "python.py",
+    plain: {
+      what: "Python is a language that reads almost like English. People use it to automate chores, to work with data, and for the part of a website you do not see.",
+      mine: "I use it for the programs behind web applications, and for work that should run by itself.",
+    },
+    examples: [
+      { say: "Put the date in the name of every photo in a folder.", sample: "python-rename.py" },
+      { say: "Find the words a text uses most.", sample: "python.py" },
+    ],
+    did: {
+      xyian: { say: "The programs behind web applications.", text: "with Django and FastAPI back ends", from: resume },
+      "media-capital": { say: "A system that tested busy web pages by itself.", text: "Built a Python and Flask system that tested high-traffic web features automatically", from: resume },
+      dd: { say: "Drone flights that ran by themselves at more than 200 building sites.", text: "Individually created flight programs in over 200 sites for automated 3D modeling, measurements, timelapse and requested pictures from stakeholders. (python)", from: resume2025 },
+    },
   },
   "C#": {
     jobs: { cpt: resume, ikaun: kyle },
-    example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
-    sample: "csharp.cs",
+    plain: {
+      what: "C# (say \"C sharp\") is a language from Microsoft that many companies use for their business software.",
+      mine: "I use it for the part of a system that holds the data and the rules, behind the screens.",
+    },
+    examples: [
+      { say: "Check a new book, and say what is wrong in plain words.", sample: "csharp-check.cs" },
+      { say: "Find the newer books on a shelf.", sample: "csharp.cs" },
+    ],
+    did: {
+      cpt: { say: "The service behind the company's internal operations platform.", text: "C#/.NET Azure Functions API", from: resume },
+      ikaun: { say: "A new web application, and older ones moved to an up-to-date version.", text: "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6.", from: resume },
+    },
   },
   Java: {
     jobs: { yamaha: resume, bluon: resume2025, dd: resume2025 },
-    example: { job: "yamaha", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." },
-    sample: "java.java",
+    plain: {
+      what: "Java is a language that has run large business systems for many years.",
+      mine: "I use it for the services that give screens their data.",
+    },
+    examples: [
+      { say: "Lend a book to one person only, even if two ask at once.", sample: "java-lend.java" },
+      { say: "List the newer books by title.", sample: "java.java" },
+    ],
+    did: {
+      yamaha: { say: "The services behind more than 120 screens for dealers worldwide.", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them.", from: resume },
+      dd: { say: "An in-house app for the photos from building sites.", text: "Created in house image management app for site and RFI pictures called D-Bot (Java)", from: resume2025 },
+    },
   },
   PHP: {
     jobs: { xyian: kyle, bluon: resume },
-    example: { job: "bluon", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design." },
-    sample: "php.php",
+    plain: {
+      what: "PHP is the language behind many websites, WordPress among them. It puts the page together before it is sent to you.",
+      mine: "I use it to look after existing sites, and to move them to something newer.",
+    },
+    examples: [
+      { say: "Greet a visitor by the time of day.", sample: "php-greeting.php" },
+      { say: "Look up books without letting a stranger slip in a command.", sample: "php.php" },
+    ],
+    did: {
+      bluon: { say: "The old PHP website, rebuilt with newer tools and designed for phones first.", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design.", from: resume },
+    },
   },
   React: {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume, ikaun: resume, "media-capital": resume, freelance: resume, dd: resume },
@@ -202,10 +253,81 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
 
   // The old text behind these lists names only, so there is no example sentence.
-  JavaScript: { jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: resume2025, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume2025 }, sample: "javascript.js" },
-  SQL: { jobs: { yamaha: kyle, bluon: resume2025, dd: resume2025 }, sample: "sql.sql" },
-  HTML: { jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 }, here: "This popup is a plain HTML dialog, no library.", sample: "html.html" },
-  "CSS / SCSS": { jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: kyle, ikaun: resume2025, "media-capital": kyle, freelance: kyle, dd: resume2025 }, here: "One set of sizes, one file per colour theme, and all of the motion.", sample: "scss.scss" },
+  JavaScript: {
+    jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: resume2025, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
+    plain: {
+      what: "JavaScript is what makes a web page do something when you press a button. Every web browser understands it.",
+      mine: "I use it on both sides: in the page you see, and in the programs behind it.",
+    },
+    examples: [
+      { say: "Count the likes when somebody presses a button.", sample: "javascript-press.js" },
+      { say: "Put books from the same year together.", sample: "javascript.js" },
+    ],
+    did: {
+      cpt: { say: "Office TV screens that show the state of the team's work, live.", text: "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens", from: resume },
+      xyian: { say: "A set of ready-made screen parts with a full guide.", text: "Created custom UI library (typescript & js w/ jsdoc) including an in-depth wiki.", from: resume2025 },
+      yamaha: { say: "More than 120 screens for dealers worldwide.", text: "Built, tested and shipped more than 120 screens used by dealers worldwide", from: resume },
+      bluon: { say: "The old website, rebuilt with newer tools and designed for phones first.", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design.", from: resume },
+      ikaun: { say: "Shared pieces of code, so the same rule was not written again and again.", text: "Wrote a library of custom hooks that removed repeated business logic", from: resume },
+      "media-capital": { say: "A dashboard to watch and control an automatic testing system.", text: "with a React dashboard for real-time monitoring and control.", from: resume },
+      freelance: { say: "Booking systems and web apps.", text: "Built booking systems, traffic analytics, React web apps", from: resume },
+      dd: { say: "The company's web application, moved to newer tools.", text: "migrated the company web application to React and Node.js", from: resume },
+    },
+  },
+  SQL: {
+    jobs: { yamaha: kyle, bluon: resume2025, dd: resume2025 },
+    plain: {
+      what: "SQL is how you ask a database a question. A database is a set of tables, like spreadsheets, that can hold millions of rows.",
+      mine: "I use it to find, count and combine what a business knows.",
+    },
+    tryIt: "sql",
+    examples: [
+      { say: "Find the authors with more than one new book.", sample: "sql.sql" },
+      { say: "Lend a book: both steps count, or neither does.", sample: "sql-lend.sql" },
+    ],
+    did: {
+      bluon: { say: "Up-to-date numbers for the teams inside the company.", text: "automated structuring data from big query to local production databases to serve internal teams real-time analytics", from: resume2025 },
+    },
+  },
+  HTML: {
+    jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
+    plain: {
+      what: "HTML is the skeleton of every web page. It says what each part is: a heading, a picture, a button.",
+      mine: "I write it so that everyone can use the page, also with only a keyboard or with a program that reads the page aloud.",
+    },
+    examples: [
+      { say: "Describe a picture for people who cannot see it.", sample: "html-picture.html" },
+      { say: "A search box that says what it is for.", sample: "html.html" },
+    ],
+    did: {
+      cpt: { say: "A standard starting point for more than 100 websites.", text: "100+ clean per-site repositories created from a standard template", from: resume },
+      xyian: { say: "12 web applications.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed", from: resume },
+      yamaha: { say: "More than 120 screens for dealers worldwide.", text: "Built, tested and shipped more than 120 screens used by dealers worldwide", from: resume },
+      bluon: { say: "Pages that are easier to read for color-blind people and that load faster.", text: "Redesigned pages for color-blind-safe contrast and faster loading.", from: resume },
+      "media-capital": { say: "A dashboard to watch and control an automatic testing system.", text: "with a React dashboard for real-time monitoring and control.", from: resume },
+      freelance: { say: "Websites for small businesses.", text: "Websites and web apps for small businesses", from: resume },
+      dd: { say: "A portal where employees found their time, tasks, plans and schedules.", text: "an employee portal for time, tasks, plans and schedules", from: resume },
+    },
+    here: "This popup is a plain HTML dialog, no library.",
+  },
+  "CSS / SCSS": {
+    jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: kyle, ikaun: resume2025, "media-capital": kyle, freelance: kyle, dd: resume2025 },
+    plain: {
+      what: "CSS is how a page gets its look: colors, sizes, spacing and movement. SCSS is a handier way to write it.",
+      mine: "I keep the sizes and colors in one place, so one change shows everywhere.",
+    },
+    tryIt: "css",
+    examples: [
+      { say: "Light by day, dark by night: follow what the visitor's device is set to.", sample: "scss-dark.scss" },
+      { say: "A card that answers when you point at it.", sample: "scss.scss" },
+    ],
+    did: {
+      xyian: { say: "Color themes, made and reworked for client projects.", text: "Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)", from: resume2025 },
+      bluon: { say: "Colors that color-blind people can tell apart.", text: "Redesigned pages for color-blind-safe contrast", from: resume },
+      freelance: { say: "Websites for small businesses.", text: "Websites and web apps for small businesses", from: resume },
+    },
+    here: "One set of sizes, one file per colour theme, and all of the motion.",
+  },
   "Redux Toolkit": { jobs: { bluon: resume2025 }, sample: "redux-toolkit.ts" },
   PrimeReact: { jobs: { cpt: kyle, xyian: code, yamaha: wordpress }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "primereact.tsx" },
   MUI: { jobs: { yamaha: wordpress, bluon: kyle }, sample: "mui.tsx" },
