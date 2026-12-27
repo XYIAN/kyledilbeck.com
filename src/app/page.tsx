@@ -26,15 +26,18 @@ const role = (id: string) => roles.find((r) => r.id === id)!;
 const line = spans(roles, new Date());
 
 // Only what the popups show goes to the browser. Titles and dates come from the jobs themselves.
+const sample = (file: string) => readFileSync(join(process.cwd(), "content/samples", file), "utf8").trimEnd();
 const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
   group,
   items: items.map((name) => {
     const tool = tools[name];
     return {
       name,
-      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i] }] : [])),
-      sample: tool?.sample && readFileSync(join(process.cwd(), "content/samples", tool.sample), "utf8").trimEnd(),
+      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.text }] : [])),
+      sample: tool?.sample && sample(tool.sample),
       sampleNotRun: tool?.sampleNotRun,
+      plain: tool?.plain,
+      examples: tool?.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
       here: tool?.here,
       projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       repo: examples.find((e) => e.tool === name),

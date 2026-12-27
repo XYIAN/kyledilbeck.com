@@ -173,6 +173,12 @@
     --step-from: calc(var(--space-10) * -1);
   }
 
+  // The answer in "Try it" (TryRest.tsx).
+  .try-reply {
+    --step-from: var(--space-5);
+    animation: step-in var(--motion-arrive) var(--ease-out) backwards;
+  }
+
   .drone {
     display: block;
     animation: fly var(--motion-flight) ease-in-out both;

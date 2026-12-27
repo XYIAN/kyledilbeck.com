@@ -57,6 +57,19 @@ test("pick a question and see the answer, with no request to anywhere", async ({
   expect(sent).toEqual([]);
 });
 
+test("on a phone the whole answer is in view after a pick, above the row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const name of [/Add/, /not there/, /book 42/]) {
+    await popup(page).evaluate((d) => d.scrollTo(0, 0));
+    await ask(page, name).check();
+    await expect.poll(async () => {
+      const [a, row] = [(await answer(page).boundingBox())!, (await popup(page).locator(".walk").boundingBox())!];
+      return a.y + a.height <= row.y + 1;
+    }).toBe(true);
+    await expect(ask(page, name)).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("arrow keys move between the questions and not to the next tool", async ({ page }) => {
   await ask(page, /book 42/).focus();
   await page.keyboard.press("ArrowRight");

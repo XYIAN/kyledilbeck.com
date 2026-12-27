@@ -429,6 +429,8 @@
   padding: var(--space-3) var(--card-padding) calc(var(--space-3) + env(safe-area-inset-bottom));
   border-top: var(--border-width) solid var(--surface-border);
   background: var(--page-background);
+  // The browser may round the row up by a part of a pixel. Without this, text shows in the gap under it.
+  box-shadow: 0 var(--border-width) var(--page-background);
 
   // A phone on its side, or a page zoomed far in: only the two buttons and the tools they go to. Screen readers still
   // get the rest.
@@ -697,6 +699,100 @@ html:has(.popup[open]) {
   background: var(--surface-card);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: var(--text-code);
+}
+
+// Questions to pick from, and the answer (TryRest.tsx).
+.try-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    accent-color: var(--accent-text);
+  }
+
+  &:hover,
+  &:has(:checked) {
+    border-color: var(--accent-text);
+  }
+}
+
+.try legend {
+  margin-bottom: var(--space-2);
+}
+
+.try-answer {
+  overflow: hidden;
+  padding: var(--space-4);
+  border-left: var(--stroke-height) solid var(--primary);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--surface-accent);
+}
+
+.try-line,
+.try-status {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.try-line {
+  word-spacing: -0.35em; // The gap of a fixed-width font looks like two.
+}
+
+.try-status {
+  margin-right: var(--space-1);
+  color: var(--accent-text);
+  font-size: var(--text-title);
+}
+
+// Examples with an eye button (Examples.tsx).
+.eyes > li {
+  padding-block: var(--space-2);
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
+.eye-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-inline);
+}
+
+.eye-btn {
+  display: inline-flex;
+  position: relative; // Holds the words for screen readers in place.
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+
+  svg {
+    width: var(--icon-size);
+  }
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-color: var(--accent-text);
+  }
+}
+
+.job-did {
+  color: var(--text-primary);
 }
 
 .popup-jobs a {

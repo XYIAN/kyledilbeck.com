@@ -1,12 +1,14 @@
 "use client";
 
 import { type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { TryRest } from "@/components/TryRest";
 import { type ServiceId, site } from "@/content/site";
 import type { Span } from "@/lib/timeline";
 import { around, type Stop, swipe, timelineStops } from "@/lib/walk";
 
-export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span };
+export type ToolJob = { id: string; title: string; company: string; dates: string; span: Span; did?: string };
 export type ToolProject = { name: string; href: string; source?: string; blurb: string };
 export type ToolEntry = {
   name: string;
@@ -14,6 +16,8 @@ export type ToolEntry = {
   example?: { text: string; company: string };
   sample?: string;
   sampleNotRun?: boolean;
+  plain?: { what: string; mine: string };
+  examples?: readonly { say: string; code: string; notRun?: boolean }[];
   here?: string;
   projects: readonly ToolProject[];
   /** A public example project that shows the tool. */
@@ -35,6 +39,8 @@ export type CareerJob = { id: string; company: string; span: Span; tools: readon
 
 /** A code sample scrolls sideways by itself, so arrow keys and swipes there are not steps. */
 const OWN_SCROLL = ".popup-code";
+/** Radio buttons use the arrow keys themselves. */
+const OWN_KEYS = `${OWN_SCROLL}, .try`;
 
 type Way = "previous" | "next";
 /** `came` is set by a step, for the direction of the slide. */
@@ -91,7 +97,7 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
     const way = ({ ArrowLeft: "previous", ArrowRight: "next" } as const)[e.key];
     if (!way || e.repeat || !dialog.current?.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const at = e.target instanceof Element ? e.target : document.body;
-    if ((at !== document.body && !dialog.current.contains(at)) || at.closest(OWN_SCROLL)) return;
+    if ((at !== document.body && !dialog.current.contains(at)) || at.closest(OWN_KEYS)) return;
     step(way);
   });
   useEffect(() => {
@@ -212,6 +218,16 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
   return (
     <>
+      {tool.plain ? (
+        <div className="plain stack-4">
+          <p>{tool.plain.what}</p>
+          <p>{tool.plain.mine}</p>
+        </div>
+      ) : null}
+
+      {tool.name === "REST APIs" ? <TryRest /> : null}
+      {tool.examples ? <Examples items={tool.examples} /> : null}
+
       {tool.example ? (
         <figure className="stack-2">
           <blockquote className="popup-example">{tool.example.text}</blockquote>
@@ -244,6 +260,7 @@ function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: nu
                   <span className="small quiet">
                     {job.title} · {job.dates}
                   </span>
+                  {job.did ? <span className="small job-did">{job.did}</span> : null}
                   {/* The dates above say the same in words. */}
                   <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
                     <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
