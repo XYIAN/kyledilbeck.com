@@ -32,7 +32,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     const tool = tools[name];
     return {
       name,
-      jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
+      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i] }] : [])),
       sample: tool?.sample && readFileSync(join(process.cwd(), "content/samples", tool.sample), "utf8").trimEnd(),
       sampleNotRun: tool?.sampleNotRun,
       here: tool?.here,

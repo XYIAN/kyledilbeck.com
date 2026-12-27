@@ -189,7 +189,7 @@ export const skills = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "C#", "Java", "SQL", "PHP", "HTML", "CSS / SCSS"] },
   { group: "Front end", items: ["React", "Next.js", "React Native", "Redux Toolkit", "PrimeReact", "MUI", "Tailwind CSS"] },
   { group: "Back end and data", items: [".NET", "Node.js", "Express", "Django", "FastAPI", "Flask", "PostgreSQL", "MongoDB", "REST APIs"] },
-  { group: "Cloud and delivery", items: ["Azure", "AWS", "GCP", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Linux", "Netlify"] },
+  { group: "Cloud and delivery", items: ["GitHub", "Azure", "AWS", "GCP", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Linux", "Netlify"] },
   { group: "Analytics and SEO", items: ["GA4", "Google Search Console", "BigQuery", "Web performance"] },
   { group: "Practice", items: ["AI-agent workflows", "Code review", "Technical writing", "Team leadership", "Mentoring", "Agile", "Jira"] },
 ] as const satisfies readonly { group: string; items: readonly string[] }[];
