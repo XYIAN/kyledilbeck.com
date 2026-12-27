@@ -4,8 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
-import { projects, roles, skills } from "../src/content/site.ts";
-import { tools } from "../src/content/tools.ts";
+import { projects, roles, site, skills } from "../src/content/site.ts";
+import { sources, tools } from "../src/content/tools.ts";
 
 const names = skills.flatMap((s) => s.items);
 const jobIds = roles.map((r) => r.id);
@@ -17,19 +17,39 @@ test("job ids are the agreed ones, and each is a link target on the page", () =>
   for (const id of jobIds) assert.equal(home.split(`id="job-${id}"`).length - 1, 1, `job-${id}`);
 });
 
-test("every tool with content is in the skills list, and its jobs exist, newest first", () => {
+test("every tool is in the skills list, and each of its jobs exists and says where we know it from", () => {
   assert.ok(Object.keys(tools).length > 40, "tools not found");
   for (const [name, tool] of Object.entries(tools)) {
     assert.ok(names.includes(name), `${name} is not in the skills list`);
-    assert.deepEqual(tool.jobs, jobIds.filter((id) => tool.jobs.includes(id)), `${name}: unknown, repeated or unsorted job`);
+    for (const [job, source] of Object.entries(tool.jobs)) {
+      assert.ok(jobIds.includes(job), `${name}: there is no job ${job}`);
+      assert.ok(sources.includes(source), `${name} at ${job} has no known source: ${source}`);
+    }
   }
+});
+
+test("a job that says \"resume\" has the tool in its own text", () => {
+  // Where the text uses another word for it.
+  const words = { "Next.js": /Next\.js/, "REST APIs": /REST services/, "Node.js": /Node/, "AI-agent workflows": /AI-agent/, "Technical writing": /[Ww]rote the|wiki/, "Team leadership": /Led|Managed/, Mentoring: /teaching/, "Web performance": /faster loading/ };
+  // BigQuery is in the resume's Bluon entry, which this site shortens.
+  for (const [name, { jobs }] of Object.entries(tools)) {
+    for (const job of jobIds.filter((id) => jobs[id] === "resume" && !(name === "BigQuery" && id === "bluon"))) {
+      const { title, summary = "", bullets } = roles.find((r) => r.id === job);
+      const text = [title, summary, ...bullets].join("\n");
+      assert.ok(words[name] ? words[name].test(text) : text.toLowerCase().includes(name.toLowerCase()), `${name} is not in the ${job} text`);
+    }
+  }
+});
+
+test("REST APIs, GitHub and the web's own languages are at every job, as Kyle said", () => {
+  for (const name of ["REST APIs", "GitHub", "JavaScript", "HTML", "CSS / SCSS", "React"]) assert.deepEqual(jobIds.filter((id) => !tools[name]?.jobs[id]), [], name);
 });
 
 test("every example is word for word from a job that lists the tool", () => {
   for (const [name, { jobs, example }] of Object.entries(tools)) {
     if (!example) continue;
     const role = roles.find((r) => r.id === example.job);
-    assert.ok(jobs.includes(example.job), `${name}: the example's job is not in its list`);
+    assert.ok(example.job in jobs, `${name}: the example's job is not in its list`);
     assert.ok([role.summary, ...role.bullets].includes(example.text), `${name}: the example is not in the ${example.job} text`);
   }
 });
@@ -44,6 +64,7 @@ test("what the popups say about this site is true of this repository", () => {
     "Tailwind CSS": "tailwindcss" in installed,
     "CSS / SCSS": "sass" in installed,
     HTML: readFileSync(new URL("../src/components/Details.tsx", import.meta.url), "utf8").includes("<dialog"),
+    GitHub: site.codeUrl === "https://github.com/XYIAN/kyledilbeck.com",
     "GitHub Actions": readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").includes("pull_request"),
   };
   assert.deepEqual(Object.keys(tools).filter((n) => tools[n].here).sort(), Object.keys(proof).sort(), "a claim has no proof here");
@@ -56,9 +77,9 @@ test("portfolio sites named in a popup link to their public code", () => {
   for (const name of named) assert.match(projects.find((p) => p.name === name)?.source ?? "", /^https:\/\/github\.com\/XYIAN/, name);
 });
 
-test("every tool has content, and only Express and AWS have no job", () => {
+test("every tool has content and at least one job", () => {
   assert.deepEqual(names.filter((n) => !(n in tools)), []);
-  assert.deepEqual(names.filter((n) => tools[n].jobs.length === 0), ["Express", "AWS"]);
+  assert.deepEqual(names.filter((n) => Object.keys(tools[n].jobs).length === 0), []);
 });
 
 test("every tool outside Practice has its own short code sample, and no file is left over", () => {

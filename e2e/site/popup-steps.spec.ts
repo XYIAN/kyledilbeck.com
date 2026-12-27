@@ -31,19 +31,19 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 });
 
 test("buttons: on from the last tool of a job to the next job, and back, without closing", async ({ page }) => {
-  await atJob(page, "yamaha", "REST APIs").click();
-  await expect(popup(page).getByRole("status")).toHaveText("REST APIs, Yamaha Motor · 6 of 6");
+  await atJob(page, "yamaha", "GitHub").click();
+  await expect(popup(page).getByRole("status")).toHaveText("GitHub, Yamaha Motor · 12 of 12");
   await next(page).click();
-  await expect(title(page)).toHaveText("JavaScript");
-  await expect(popup(page).getByRole("status")).toHaveText("JavaScript, Bluon · 1 of 15");
-  await expect(page.getByRole("dialog", { name: "JavaScript" })).toBeVisible();
+  await expect(title(page)).toHaveText("TypeScript");
+  await expect(popup(page).getByRole("status")).toHaveText("TypeScript, Bluon · 1 of 26");
+  await expect(page.getByRole("dialog", { name: "TypeScript" })).toBeVisible();
   await expect(next(page)).toBeFocused();
   await previous(page).click();
-  await expect(title(page)).toHaveText("REST APIs");
+  await expect(title(page)).toHaveText("GitHub");
 });
 
 test("the walk is the labels on the page, in their order, and stops at both ends with the focus kept", async ({ page }) => {
-  test.slow(); // 59 stops.
+  test.slow(); // 126 stops.
   const labels = await page.locator(".job-stack .chip-btn").allInnerTexts();
   await page.locator(".job-stack .chip-btn").first().click();
   await expect(previous(page)).toHaveAttribute("aria-disabled", "true");
@@ -65,7 +65,7 @@ test("the walk is the labels on the page, in their order, and stops at both ends
 
 test("from Tools I use it steps through that section", async ({ page }) => {
   await inTools(page, "TypeScript").click();
-  await expect(popup(page).getByRole("status")).toHaveText("TypeScript, Tool 1 of 45");
+  await expect(popup(page).getByRole("status")).toHaveText("TypeScript, Tool 1 of 46");
   await expect(previous(page)).toHaveAttribute("aria-disabled", "true");
   await next(page).click();
   await expect(title(page)).toHaveText(await page.locator("#skills .chip-btn").nth(1).innerText());
@@ -80,12 +80,12 @@ test("a What I do popup has no such row", async ({ page }) => {
 });
 
 test("arrow keys step, but not inside a code sample and not with Alt, and closing gives the focus back", async ({ page }) => {
-  const opener = atJob(page, "yamaha", "MUI");
+  const opener = atJob(page, "yamaha", "Node.js");
   await opener.click();
   await page.keyboard.press("ArrowRight");
   await expect(title(page)).toHaveText("REST APIs");
   await page.keyboard.press("ArrowLeft");
-  await expect(title(page)).toHaveText("MUI");
+  await expect(title(page)).toHaveText("Node.js");
   // A click on plain text leaves the focus nowhere; the keys still work.
   await title(page).click();
   await page.keyboard.press("ArrowRight");
@@ -102,7 +102,7 @@ test("arrow keys step, but not inside a code sample and not with Alt, and closin
 });
 
 test("a step while a link in the content has the focus does not lose it", async ({ page }) => {
-  await atJob(page, "yamaha", "MUI").click();
+  await atJob(page, "yamaha", "Node.js").click();
   await popup(page).getByRole("link", { name: /Yamaha Motor/ }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(title(page)).toHaveText("REST APIs");
@@ -121,7 +121,7 @@ for (const [width, height] of [[667, 375], [320, 256]] as const) {
   test(`in a low window (${width} by ${height}) the row is small and still in view after a step`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await atJob(page, "yamaha", "REST APIs").click();
-    for (const name of ["JavaScript", "SQL"]) {
+    for (const name of ["GitHub", "TypeScript"]) {
       await next(page).focus();
       await page.keyboard.press("Enter");
       await expect(title(page)).toHaveText(name);
@@ -130,7 +130,7 @@ for (const [width, height] of [[667, 375], [320, 256]] as const) {
     const [row, box] = [(await popup(page).locator(".walk").boundingBox())!, (await popup(page).boundingBox())!];
     expect(row.height).toBeLessThan(box.height * 0.4);
     expect((await next(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(popup(page).getByRole("status")).toHaveText("SQL, Bluon · 2 of 15");
+    await expect(popup(page).getByRole("status")).toHaveText("TypeScript, Bluon · 1 of 26");
   });
 }
 
@@ -160,7 +160,7 @@ test("holding an arrow key is one step", async ({ page }) => {
   await page.keyboard.down("ArrowRight");
   await page.keyboard.down("ArrowRight");
   await page.keyboard.up("ArrowRight");
-  await expect(title(page)).toHaveText("JavaScript");
+  await expect(title(page)).toHaveText("GitHub");
 });
 
 test("focus never leaves the popup after a step", async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe("on a phone, 375 px", () => {
   test("a swipe steps; scrolling, a slip, and a swipe on a code sample do not", async ({ page }) => {
     await atJob(page, "yamaha", "REST APIs").click();
     await drag(page, title(page), -120, 10);
-    await expect(title(page)).toHaveText("JavaScript");
+    await expect(title(page)).toHaveText("GitHub");
     await drag(page, title(page), 120, 10);
     await expect(title(page)).toHaveText("REST APIs");
     await drag(page, title(page), -20);
@@ -209,7 +209,7 @@ test.describe("on a phone, 375 px", () => {
   });
 
   test("the row is in view at once, big enough, covers nothing in focus, and nothing overflows at any stop", async ({ page }) => {
-    test.slow(); // 59 stops.
+    test.slow(); // 126 stops.
     await page.locator(".job-stack .chip-btn").first().click();
     for (;;) {
       const name = await title(page).innerText();
@@ -236,7 +236,7 @@ test.describe("on a phone, 375 px", () => {
 });
 
 test("the new content slides in once, only transform and opacity, and not with reduced motion", async ({ page }) => {
-  await atJob(page, "yamaha", "MUI").click();
+  await atJob(page, "yamaha", "Node.js").click();
   const stepAndLook = () =>
     next(page).evaluate(async (button) => {
       (button as HTMLElement).click();

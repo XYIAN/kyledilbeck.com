@@ -15,7 +15,7 @@ test("a tool opens a popup with its example and jobs, and a job link goes to tha
   await tool(page, "Java").click();
   await expect(page.getByRole("dialog", { name: "Java" })).toBeVisible();
   await expect(popup(page)).toContainText("with the Java REST services behind them.");
-  await expect(popup(page).getByRole("listitem")).toHaveCount(1);
+  await expect(popup(page).getByRole("listitem")).toHaveCount(3);
   await popup(page).getByRole("link", { name: "Yamaha Motor Sr. Software Developer · Apr 2023 to Sep 2024" }).click();
   await expect(popup(page)).toHaveCount(0);
   await expect(page).toHaveURL(/#job-yamaha$/);
@@ -23,10 +23,15 @@ test("a tool opens a popup with its example and jobs, and a job link goes to tha
   await expect(page.locator("#job-yamaha")).toBeFocused();
 });
 
+test("REST APIs lists all eight jobs", async ({ page }) => {
+  await tool(page, "REST APIs").click();
+  await expect(popup(page).locator(".popup-jobs").getByRole("listitem")).toHaveCount(8);
+});
+
 test("every tool opens its own popup", async ({ page }) => {
-  test.slow(); // 45 popups.
+  test.slow(); // 46 popups.
   const buttons = page.locator("#skills .chip-btn");
-  await expect(buttons).toHaveCount(45);
+  await expect(buttons).toHaveCount(46);
   for (const name of await buttons.allInnerTexts()) {
     await tool(page, name).click();
     await expect(popup(page).getByRole("heading", { level: 2 })).toHaveText(name);
@@ -71,8 +76,6 @@ test("a code sample shows as written, and a long line scrolls inside its box", a
   await tool(page, "AWS").click();
   const sample = popup(page).getByRole("region", { name: "AWS code sample" });
   await expect(sample).toContainText("getSignedUrl(s3, get, { expiresIn: 300 })");
-  // AWS has no job yet, so no empty heading.
-  await expect(popup(page)).not.toContainText("used it");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await sample.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(0);
   expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
