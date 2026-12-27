@@ -33,7 +33,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     const tool = tools[name];
     return {
       name,
-      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.text }] : [])),
+      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.say }] : [])),
       sample: tool?.sample && sample(tool.sample),
       sampleNotRun: tool?.sampleNotRun,
       plain: tool?.plain,

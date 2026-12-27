@@ -84,7 +84,7 @@ test("every job says one thing done there", async ({ page }) => {
   const jobs = popup(page).locator(".popup-jobs").getByRole("listitem");
   await expect(jobs).toHaveCount(8);
   await expect(jobs.locator(".job-did")).toHaveCount(8);
-  await expect(jobs.nth(2)).toContainText("with the Java REST services behind them.");
+  await expect(jobs.nth(2)).toContainText("and the Java services that feed them.");
 });
 
 test("a click on a question, then an arrow key, stays in the questions (Safari does not focus a radio on click)", async ({ page }) => {

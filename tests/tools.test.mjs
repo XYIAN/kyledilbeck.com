@@ -9,6 +9,7 @@ import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
 
 const names = skills.flatMap((s) => s.items);
+const resume2025 = readFileSync(new URL("./resume-2025.txt", import.meta.url), "utf8");
 const practice = skills.find((s) => s.group === "Practice").items;
 const jobIds = roles.map((r) => r.id);
 
@@ -63,11 +64,13 @@ test("the new popup has plain words, examples, and one thing done at every job",
     assert.ok(plain.what && plain.mine, name);
     if (!practice.includes(name)) assert.ok(examples.length >= 2, `${name} has ${examples.length} examples`);
     assert.equal(new Set(examples.map((e) => e.say)).size, examples.length, `${name}: two examples say the same`);
-    for (const [job, { text, from }] of Object.entries(did)) {
+    for (const [job, { say, text, from }] of Object.entries(did)) {
       assert.ok(job in jobs, `${name}: ${job} is not one of its jobs`);
       assert.ok(from === "resume" || from === "Feb 2025 resume", `${name} at ${job}: ${from} has no words to copy`);
       const role = roles.find((r) => r.id === job);
-      if (from === "resume") assert.ok([role.summary ?? "", ...role.bullets].some((t) => t.includes(text)), `${name}: not in the ${job} text: ${text}`);
+      assert.match(say, /^[A-Z0-9].*\.$/, `${name} at ${job}: not a sentence`);
+      if (from === "Feb 2025 resume") assert.ok(resume2025.includes(`\n${job}: ${text}\n`), `${name}: not a ${job} line of tests/resume-2025.txt: ${text}`);
+      else assert.ok([role.summary ?? "", ...role.bullets].some((t) => t.includes(text)), `${name}: not in the ${job} text: ${text}`);
     }
   }
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);

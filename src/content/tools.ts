@@ -31,8 +31,8 @@ export type Tool = {
   tryIt?: TryIt;
   /** Takes the place of `sample`: each a plain sentence and the code behind its eye button. */
   examples?: readonly { say: string; sample: string; notRun?: true }[];
-  /** One thing done at that job, in Kyle's own words from the text named in `from`. */
-  did?: Partial<Record<JobId, { text: string; from: typeof resume | typeof resume2025 }>>;
+  /** One thing done at that job, in plain words that Kyle approved. `text` is what it is based on, word for word. */
+  did?: Partial<Record<JobId, { say: string; text: string; from: typeof resume | typeof resume2025 }>>;
 };
 
 export const tools: Partial<Record<ToolName, Tool>> = {
@@ -126,14 +126,14 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       { say: "The message itself, as it travels between two computers.", sample: "rest-raw.http" },
     ],
     did: {
-      cpt: { text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API", from: resume },
-      xyian: { text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends", from: resume },
-      yamaha: { text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them.", from: resume },
-      bluon: { text: "Integrating external software libraries and APIs into new and existing projects", from: resume2025 },
-      ikaun: { text: "Shipped a .NET web application with a React front end", from: resume },
-      "media-capital": { text: "Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.", from: resume2025 },
-      freelance: { text: "Built booking systems, traffic analytics, React web apps, API integrations and back-end reworks.", from: resume },
-      dd: { text: "Created custom REST API", from: resume2025 },
+      cpt: { say: "The company's internal operations platform: the screens, and the service behind them that sends the data.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API", from: resume },
+      xyian: { say: "12 web applications, with their own back ends that answer the screens.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends", from: resume },
+      yamaha: { say: "More than 120 screens for dealers worldwide, and the Java services that feed them.", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them.", from: resume },
+      bluon: { say: "Connected outside software to new and existing projects.", text: "Integrating external software libraries and APIs into new and existing projects", from: resume2025 },
+      ikaun: { say: "A web application whose React screens talk to a .NET back end.", text: "Shipped a .NET web application with a React front end", from: resume },
+      "media-capital": { say: "The service that fed live numbers to a monitoring dashboard.", text: "Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.", from: resume2025 },
+      freelance: { say: "Booking systems and web apps, connected to outside services.", text: "Built booking systems, traffic analytics, React web apps, API integrations and back-end reworks.", from: resume },
+      dd: { say: "A custom in-house service for the company's own apps.", text: "Created custom REST API (in-house & postman)", from: resume2025 },
     },
   },
   GitHub: {

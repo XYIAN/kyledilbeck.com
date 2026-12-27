@@ -31,9 +31,10 @@ layout above until its turn. From top to bottom:
 4. **Where I used it:** each job with one thing done there (`did`). This takes the place of the single quote at the top.
 5. Sites and example projects, as before.
 
-**The words in `did` are Kyle's own.** They are copied from this site's text for that job, or from the Feb 2025 resume,
-and say which. A test checks the first kind. The second kind is checked by hand, because that resume is not in
-this repository.
+**The job lines in `did` are short plain sentences that Kyle approved** (2026-12-27). Beside each stands the text it is
+based on, word for word (`text`), and where that is from. A test looks it up in this site's text for that job, or in
+`tests/resume-2025.txt`, which holds the lines used from the Feb 2025 resume. A new line there is copied from the
+resume itself.
 
 **Controls:**
 - The three questions are radio buttons, so the arrow keys move between them, as people who use a keyboard expect. There
@@ -59,7 +60,7 @@ type Tool = {
   plain?: { what: string; mine: string };  // turns on the new popup
   tryIt?: "rest";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
-  did?: Partial<Record<JobId, { text: string; from: Source }>>;  // one thing done at that job
+  did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
 };
 
