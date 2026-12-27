@@ -37,6 +37,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
       sample: tool?.sample && sample(tool.sample),
       sampleNotRun: tool?.sampleNotRun,
       plain: tool?.plain,
+      tryIt: tool?.tryIt,
       examples: tool?.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
       here: tool?.here,
       projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),

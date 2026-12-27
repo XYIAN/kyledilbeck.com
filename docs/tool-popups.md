@@ -23,7 +23,7 @@ For a visitor who has never written code. REST APIs is the first tool that has i
 layout above until its turn. From top to bottom:
 
 1. **In plain words** (`plain`): what the tool is, then what Kyle does with it. No technical word without a plain one.
-2. **Try it** (REST APIs only, `src/components/TryRest.tsx`): pick one of three questions to a small library and see
+2. **Try it** (`tryIt`; so far REST APIs, `src/components/TryRest.tsx`): pick one of three questions to a small library and see
    the answer: a book, a new book saved, a book that is not there. The answers are fixed data in
    `src/content/rest-demo.ts`. Nothing is sent anywhere, and the popup says so.
 3. **Examples** (`examples`): each is one plain sentence with an eye button. The code is hidden until the button is
@@ -40,6 +40,8 @@ this repository.
   the arrows do not step to the next tool.
 - The answer is a polite live region: a screen reader hears it after a pick.
 - The eye button is a plain button with `aria-expanded`. Its name says which example it opens.
+- What was pressed stays in view, and what it opened too where both fit (`src/lib/reveal.ts`).
+- Opening a tool again starts fresh.
 - The answer comes in with a short slide, once. With motion off it is simply there.
 
 ## Content
@@ -55,6 +57,7 @@ type Tool = {
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: string;  // a file in content/samples
   plain?: { what: string; mine: string };  // turns on the new popup
+  tryIt?: "rest";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
   did?: Partial<Record<JobId, { text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];

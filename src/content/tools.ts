@@ -11,6 +11,9 @@ const code = "public code";
 const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, wordpress, code, kyle] as const;
 
+/** The things to play with, each a component; the list is in Details.tsx. */
+export type TryIt = "rest";
+
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
   jobs: Partial<Record<JobId, (typeof sources)[number]>>;
@@ -25,6 +28,7 @@ export type Tool = {
   sampleNotRun?: true;
   /** Turns on the popup in plain words; docs/tool-popups.md, "The new popup". */
   plain?: { what: string; mine: string };
+  tryIt?: TryIt;
   /** Takes the place of `sample`: each a plain sentence and the code behind its eye button. */
   examples?: readonly { say: string; sample: string; notRun?: true }[];
   /** One thing done at that job, in Kyle's own words from the text named in `from`. */
@@ -114,6 +118,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       what: "A REST API is how two programs talk over the internet. One asks a clear question, such as \"Show me book 42\", and the other sends back the answer. Most apps on your phone do this all day.",
       mine: "I build both sides: the part that answers, and the screens that ask.",
     },
+    tryIt: "rest",
     examples: [
       { say: "Ask the server for one book.", sample: "rest-ask.mjs" },
       { say: "Answer that question, on the server.", sample: "rest-answer.mjs" },

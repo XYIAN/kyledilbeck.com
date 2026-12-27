@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type DemoRequest, requests } from "@/content/rest-demo";
+import { reveal } from "@/lib/reveal";
 
 /** Ask a small library something and see the answer. Everything is in rest-demo.ts; nothing leaves the page. */
 export function TryRest() {
   const [picked, setPicked] = useState<DemoRequest>(requests[0]);
   const answer = useRef<HTMLDivElement>(null);
-  const asked = useRef(false);
+  const pressed = useRef<HTMLElement>(null);
 
   // On a phone the answer can be below the fold.
   useEffect(() => {
-    if (asked.current) answer.current?.scrollIntoView({ block: "nearest" });
+    if (pressed.current) reveal(answer.current, pressed.current);
   }, [picked]);
 
   return (
@@ -20,8 +21,10 @@ export function TryRest() {
         <legend className="strong">Try it: ask a small library</legend>
         {requests.map((r) => (
           <label key={r.id} className="try-ask">
-            <input type="radio" name="try-rest" checked={r === picked} onChange={() => {
-                asked.current = true;
+            <input type="radio" name="try-rest" checked={r === picked} onChange={(e) => {
+                // Safari does not focus a radio on click, and then the arrow keys would step to the next tool.
+                e.currentTarget.focus({ preventScroll: true });
+                pressed.current = e.currentTarget.closest("label");
                 setPicked(r);
               }} />
             {r.ask}

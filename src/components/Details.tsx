@@ -1,10 +1,11 @@
 "use client";
 
-import { type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { TryRest } from "@/components/TryRest";
 import { type ServiceId, site } from "@/content/site";
+import type { TryIt } from "@/content/tools";
 import type { Span } from "@/lib/timeline";
 import { around, type Stop, swipe, timelineStops } from "@/lib/walk";
 
@@ -17,6 +18,7 @@ export type ToolEntry = {
   sample?: string;
   sampleNotRun?: boolean;
   plain?: { what: string; mine: string };
+  tryIt?: TryIt;
   examples?: readonly { say: string; code: string; notRun?: boolean }[];
   here?: string;
   projects: readonly ToolProject[];
@@ -60,6 +62,8 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
   // A new object on every press, so the same thing can open again. Kept after closing, so the popup does not go blank
   // on its way out.
   const [shown, setShown] = useState<Shown | null>(null);
+  // Counts the openings, so the same tool starts fresh when it is opened again.
+  const [opened, setOpened] = useState(0);
   const finger = useRef<{ x: number; y: number }>(null);
 
   const stop = shown && "tool" in shown ? shown.stop : undefined;
@@ -83,6 +87,7 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
       if (!found) return;
       opener.current = button;
       setShown(found);
+      setOpened((n) => n + 1);
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
@@ -125,7 +130,7 @@ export function Details({ groups, services, career, firstYear }: { groups: reado
   };
 
   // A new key makes new elements, so the slide runs again on every step. The Close button and the row below stay.
-  const slide = { key: stop ? `${stop.job}:${stop.tool}` : "service", className: "step", "data-came": shown && "tool" in shown ? shown.came : undefined };
+  const slide = { key: `${opened}:${stop ? `${stop.job}:${stop.tool}` : "service"}`, className: "step", "data-came": shown && "tool" in shown ? shown.came : undefined };
 
   return (
     <dialog
@@ -215,7 +220,10 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   );
 }
 
+const tries: Record<TryIt, () => ReactNode> = { rest: TryRest };
+
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
+  const Try = tool.tryIt && tries[tool.tryIt];
   return (
     <>
       {tool.plain ? (
@@ -225,7 +233,7 @@ function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: nu
         </div>
       ) : null}
 
-      {tool.name === "REST APIs" ? <TryRest /> : null}
+      {Try ? <Try /> : null}
       {tool.examples ? <Examples items={tool.examples} /> : null}
 
       {tool.example ? (
@@ -260,12 +268,12 @@ function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: nu
                   <span className="small quiet">
                     {job.title} · {job.dates}
                   </span>
-                  {job.did ? <span className="small job-did">{job.did}</span> : null}
-                  {/* The dates above say the same in words. */}
-                  <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
-                    <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
-                  </svg>
                 </a>
+                {job.did ? <p className="small job-did">{job.did}</p> : null}
+                {/* The dates above say the same in words. */}
+                <svg className="job-line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+                  <rect className="job-bar" x={job.span.from} width={job.span.width} height="1" />
+                </svg>
               </li>
             ))}
           </ul>

@@ -761,9 +761,14 @@ html:has(.popup[open]) {
 
 .eye-row {
   display: flex;
+  flex-wrap: wrap; // With large text the button goes under the sentence.
   align-items: center;
   justify-content: space-between;
-  gap: var(--gap-inline);
+  gap: var(--space-2) var(--gap-inline);
+
+  > p {
+    flex: 1 1 var(--eye-text);
+  }
 }
 
 .eye-btn {

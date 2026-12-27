@@ -9,6 +9,7 @@ import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
 
 const names = skills.flatMap((s) => s.items);
+const practice = skills.find((s) => s.group === "Practice").items;
 const jobIds = roles.map((r) => r.id);
 
 test("job ids are the agreed ones, and each is a link target on the page", () => {
@@ -60,7 +61,7 @@ test("the new popup has plain words, examples, and one thing done at every job",
   for (const [name, { plain, examples = [], jobs, did = {} }] of Object.entries(tools)) {
     if (!plain) continue;
     assert.ok(plain.what && plain.mine, name);
-    assert.ok(examples.length >= 2, `${name} has ${examples.length} examples`);
+    if (!practice.includes(name)) assert.ok(examples.length >= 2, `${name} has ${examples.length} examples`);
     assert.equal(new Set(examples.map((e) => e.say)).size, examples.length, `${name}: two examples say the same`);
     for (const [job, { text, from }] of Object.entries(did)) {
       assert.ok(job in jobs, `${name}: ${job} is not one of its jobs`);
@@ -108,7 +109,6 @@ test("every tool has content and at least one job", () => {
 test("every tool outside Practice has its own short code samples, and no file is left over", () => {
   const dir = new URL("../content/samples/", import.meta.url);
   const samples = (n) => tools[n].examples?.map((e) => e.sample) ?? tools[n].sample ?? [];
-  const practice = skills.find((s) => s.group === "Practice").items;
   assert.deepEqual(names.filter((n) => samples(n).length === 0), practice);
   const used = names.flatMap(samples);
   assert.deepEqual(used.toSorted(), readdirSync(dir).sort());
