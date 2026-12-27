@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 
 // The popup in plain words, with things to try: docs/tool-popups.md, issue #101.
@@ -85,6 +85,56 @@ test("every job says one thing done there", async ({ page }) => {
   await expect(jobs).toHaveCount(8);
   await expect(jobs.locator(".job-did")).toHaveCount(8);
   await expect(jobs.nth(2)).toContainText("with the Java REST services behind them.");
+});
+
+test("a click on a question, then an arrow key, stays in the questions (Safari does not focus a radio on click)", async ({ page }) => {
+  // A click from script does not focus either, so this is Safari's behaviour in any browser.
+  await ask(page, /Add/).evaluate((e) => (e as HTMLElement).click());
+  await page.keyboard.press("ArrowRight");
+  await expect(title(page)).toHaveText("REST APIs");
+  await expect(ask(page, /not there/)).toBeChecked();
+});
+
+test("closing and opening the same tool starts fresh", async ({ page }) => {
+  await ask(page, /not there/).check();
+  await eyes(page).first().click();
+  await page.keyboard.press("Escape");
+  await page.locator("#skills").getByRole("button", { name: "REST APIs", exact: true }).click();
+  await expect(ask(page, /book 42/)).toBeChecked();
+  await expect(code(page)).toHaveCount(0);
+});
+
+for (const [width, height] of [[375, 667], [1280, 720], [667, 375], [320, 256]] as const) {
+  test(`what was pressed stays in view at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const inView = (l: Locator) =>
+      expect.poll(async () => {
+        const [a, box, row] = [(await l.boundingBox())!, (await popup(page).boundingBox())!, (await popup(page).locator(".walk").boundingBox())!];
+        return a.y >= box.y - 1 && a.y + a.height <= row.y + 1;
+      }).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      await eyes(page).nth(i).focus();
+      await page.keyboard.press("Enter");
+      await inView(eyes(page).nth(i));
+    }
+    await ask(page, /book 42/).focus();
+    for (const name of [/Add/, /not there/]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(ask(page, name)).toBeFocused();
+      await inView(ask(page, name));
+    }
+  });
+}
+
+test("with text at 200% nothing is cut off on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await eyes(page).first().click();
+  expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+});
+
+test("a job link is named by the job, not by everything done there", async ({ page }) => {
+  await expect(popup(page).getByRole("link", { name: "Yamaha Motor Sr. Software Developer · Apr 2023 to Sep 2024", exact: true })).toBeVisible();
 });
 
 test("coming back to the tool starts fresh", async ({ page }) => {
