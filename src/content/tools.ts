@@ -44,12 +44,12 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     examples: [
       { say: "Say what a book is, so a mistake shows up at once.", sample: "typescript-shape.ts" },
-      { say: "Make sure nobody forgets the case where something goes wrong.", sample: "typescript.ts" },
+      { say: "Check that it worked before using the answer.", sample: "typescript.ts" },
     ],
     did: {
-      cpt: { say: "The screens of the company's internal operations platform.", text: "builds the internal operations platform: React/TypeScript SPA", from: resume },
+      cpt: { say: "Screens for the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA", from: resume },
       xyian: { say: "A set of ready-made screen parts, used again in client projects.", text: "Built a custom TypeScript UI component library with a full wiki, reused across client projects.", from: resume },
-      yamaha: { say: "Ready-made screen parts that sped up the team's work.", text: "Created a TypeScript component library and snippet libraries to speed up development.", from: resume },
+      yamaha: { say: "Ready-made screen parts, made to speed up the team's work.", text: "Created a TypeScript component library and snippet libraries to speed up development.", from: resume },
     },
     here: "Every component and all the content behind these pages.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
@@ -61,7 +61,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       mine: "I use it for the programs behind web applications, and for work that should run by itself.",
     },
     examples: [
-      { say: "Put the date in the name of every photo in a folder.", sample: "python-rename.py" },
+      { say: "Put the date a photo was last saved in its file name.", sample: "python-rename.py" },
       { say: "Find the words a text uses most.", sample: "python.py" },
     ],
     did: {
@@ -81,8 +81,8 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       { say: "Find the newer books on a shelf.", sample: "csharp.cs" },
     ],
     did: {
-      cpt: { say: "The service behind the company's internal operations platform.", text: "C#/.NET Azure Functions API", from: resume },
-      ikaun: { say: "A new web application, and older ones moved to an up-to-date version.", text: "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6.", from: resume },
+      cpt: { say: "Part of the service behind the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API", from: resume },
+      ikaun: { say: "A new web application, and older ones moved to a newer version.", text: "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6.", from: resume },
     },
   },
   Java: {
@@ -104,10 +104,10 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: kyle, bluon: resume },
     plain: {
       what: "PHP is the language behind many websites, WordPress among them. It puts the page together before it is sent to you.",
-      mine: "I use it to look after existing sites, and to move them to something newer.",
+      mine: "I know it from older sites, which I rebuild with newer tools.",
     },
     examples: [
-      { say: "Greet a visitor by the time of day.", sample: "php-greeting.php" },
+      { say: "Greet a visitor by the time of day where the website runs.", sample: "php-greeting.php" },
       { say: "Look up books without letting a stranger slip in a command.", sample: "php.php" },
     ],
     did: {
@@ -277,13 +277,13 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   SQL: {
     jobs: { yamaha: kyle, bluon: resume2025, dd: resume2025 },
     plain: {
-      what: "SQL is how you ask a database a question. A database is a set of tables, like spreadsheets, that can hold millions of rows.",
+      what: "SQL is how you ask a database a question. The databases it works with are sets of tables, like spreadsheets, that can hold millions of rows.",
       mine: "I use it to find, count and combine what a business knows.",
     },
     tryIt: "sql",
     examples: [
       { say: "Find the authors with more than one new book.", sample: "sql.sql" },
-      { say: "Lend a book: both steps count, or neither does.", sample: "sql-lend.sql" },
+      { say: "Lend a book: it leaves the shelf and goes on the list, or neither happens.", sample: "sql-lend.sql" },
     ],
     did: {
       bluon: { say: "Up-to-date numbers for the teams inside the company.", text: "automated structuring data from big query to local production databases to serve internal teams real-time analytics", from: resume2025 },
@@ -293,7 +293,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
     plain: {
       what: "HTML is the skeleton of every web page. It says what each part is: a heading, a picture, a button.",
-      mine: "I write it so that everyone can use the page, also with only a keyboard or with a program that reads the page aloud.",
+      mine: "I write it so that as many people as possible can use the page, including those who use only a keyboard, or a program that reads the page aloud.",
     },
     examples: [
       { say: "Describe a picture for people who cannot see it.", sample: "html-picture.html" },
@@ -306,7 +306,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       bluon: { say: "Pages that are easier to read for color-blind people and that load faster.", text: "Redesigned pages for color-blind-safe contrast and faster loading.", from: resume },
       "media-capital": { say: "A dashboard to watch and control an automatic testing system.", text: "with a React dashboard for real-time monitoring and control.", from: resume },
       freelance: { say: "Websites for small businesses.", text: "Websites and web apps for small businesses", from: resume },
-      dd: { say: "A portal where employees found their time, tasks, plans and schedules.", text: "an employee portal for time, tasks, plans and schedules", from: resume },
+      dd: { say: "A portal for employees' hours, tasks, plans and schedules.", text: "an employee portal for time, tasks, plans and schedules", from: resume },
     },
     here: "This popup is a plain HTML dialog, no library.",
   },
@@ -318,15 +318,15 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     tryIt: "css",
     examples: [
-      { say: "Light by day, dark by night: follow what the visitor's device is set to.", sample: "scss-dark.scss" },
+      { say: "Light or dark: follow what the visitor's device is set to.", sample: "scss-dark.scss" },
       { say: "A card that answers when you point at it.", sample: "scss.scss" },
     ],
     did: {
       xyian: { say: "Color themes, made and reworked for client projects.", text: "Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)", from: resume2025 },
-      bluon: { say: "Colors that color-blind people can tell apart.", text: "Redesigned pages for color-blind-safe contrast", from: resume },
+      bluon: { say: "Colors with enough contrast for color-blind people to read.", text: "Redesigned pages for color-blind-safe contrast", from: resume },
       freelance: { say: "Websites for small businesses.", text: "Websites and web apps for small businesses", from: resume },
     },
-    here: "One set of sizes, one file per colour theme, and all of the motion.",
+    here: "One set of sizes, one file per color theme, and all of the motion.",
   },
   "Redux Toolkit": { jobs: { bluon: resume2025 }, sample: "redux-toolkit.ts" },
   PrimeReact: { jobs: { cpt: kyle, xyian: code, yamaha: wordpress }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "primereact.tsx" },

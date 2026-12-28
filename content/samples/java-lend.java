@@ -1,12 +1,12 @@
 class Library {
-  private final Set<String> onShelf = new HashSet<>();
+  private final Set<String> shelf = ConcurrentHashMap.newKeySet();
 
   void add(String title) {
-    onShelf.add(title);
+    shelf.add(title);
   }
 
   // True only for the first person who asks
-  synchronized boolean lend(String title) {
-    return onShelf.remove(title);
+  boolean lend(String title) {
+    return shelf.remove(title);
   }
 }

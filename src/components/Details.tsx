@@ -43,7 +43,7 @@ export type CareerJob = { id: string; company: string; span: Span; tools: readon
 
 /** A code sample scrolls sideways by itself, so arrow keys and swipes there are not steps. */
 const OWN_SCROLL = ".popup-code";
-/** Radio buttons use the arrow keys themselves. */
+/** Radio buttons use the arrow keys themselves. Switches do not, but a step there would throw away what was built. */
 const OWN_KEYS = `${OWN_SCROLL}, .try`;
 
 type Way = "previous" | "next";

@@ -5,5 +5,6 @@ function label(book: Book) {
 }
 
 label({ title: "Dune", year: 1965 }); // "Dune (1965)"
-// @ts-expect-error: no year, and we hear it right away
-label({ title: "Dune" });
+
+// label({ title: "Dune" });
+// The editor says at once: Property 'year' is missing

@@ -49,7 +49,8 @@ A job with no text to base a sentence on shows its name and dates only.
 **Controls:**
 - Questions are radio buttons (`TryPick.tsx`), switches are checkboxes. Radio buttons matter here, so the arrow keys move between them, as people who use a keyboard expect. There
   the arrows do not step to the next tool.
-- The answer is a polite live region: a screen reader hears it after a pick.
+- A screen reader hears the answer after a pick, or a short line such as "3 books found." where the answer is a table.
+  Switches say themselves that they are on or off.
 - The eye button is a plain button with `aria-expanded`. Its name says which example it opens.
 - What was pressed stays in view, and what it opened too where both fit (`src/lib/reveal.ts`).
 - Opening a tool again starts fresh.

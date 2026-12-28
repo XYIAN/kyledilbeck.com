@@ -6,7 +6,7 @@ import { questions } from "@/content/sql-demo";
 /** Ask a small table a question and see which rows come back. */
 export function TrySql() {
   return (
-    <TryPick legend="Try it: ask a table of books" items={questions}>
+    <TryPick legend="Try it: ask a table of books" items={questions} found={(q) => q.found}>
       {({ ask, sql, columns, rows }) => (
         <>
           <table className="try-table">
@@ -32,7 +32,7 @@ export function TrySql() {
           </table>
           <p className="small quiet">The question in SQL:</p>
           <p className="small">
-            <code className="try-line try-sql">{sql}</code>
+            <code className="try-sql">{sql}</code>
           </p>
         </>
       )}

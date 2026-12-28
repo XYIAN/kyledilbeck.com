@@ -88,10 +88,11 @@ test("the SQL to try gives exactly the rows the popup shows", () => {
   const add = db.prepare("INSERT INTO books VALUES (?, ?, ?)");
   for (const { title, author, year } of books) add.run(title, author, year);
   assert.ok(questions.length >= 3);
-  for (const { ask, sql, columns, rows } of questions) {
+  for (const { ask, found: says, sql, columns, rows } of questions) {
     const found = db.prepare(sql).all().map((r) => Object.values(r));
     assert.deepEqual(rows.map((r) => [...r]), found, ask);
     assert.equal(columns.length, found[0].length, ask);
+    assert.ok(says.startsWith(`${rows.length} `), `${ask}: says ${says}`);
   }
 });
 
