@@ -42,12 +42,14 @@ resume itself.
 |---|---|---|
 | REST APIs | Picks a question to a small library, sees the answer | `src/content/rest-demo.ts` |
 | SQL | Picks a question about a table of six books, sees which rows come back and the line of SQL behind it | `src/content/sql-demo.ts`; a test runs each query in SQLite and compares the rows |
+| React | Puts books on a reading pile of at most three, sees the count, the list and the boxes follow | `src/components/TryReact.tsx` |
+| Tailwind CSS | The same card as CSS, with Tailwind's short names; the names shown are the ones at work | `src/components/TryCss.tsx` |
 | CSS / SCSS | Turns four switches on and off, sees a card change and the line of CSS behind each switch | `src/components/TryCss.tsx` |
 
 A job with no text to base a sentence on shows its name and dates only.
 
 **Controls:**
-- Questions are radio buttons (`TryPick.tsx`), switches are checkboxes. Radio buttons matter here, so the arrow keys move between them, as people who use a keyboard expect. There
+- Questions are radio buttons (`TryPick.tsx`), switches are checkboxes (`TrySwitches.tsx`). Radio buttons matter here, so the arrow keys move between them, as people who use a keyboard expect. There
   the arrows do not step to the next tool.
 - A screen reader hears the answer after a pick, or a short line such as "3 books found." where the answer is a table.
   Switches say themselves that they are on or off.
@@ -69,7 +71,7 @@ type Tool = {
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: string;  // a file in content/samples
   plain?: { what: string; mine: string };  // turns on the new popup
-  tryIt?: "rest" | "sql" | "css";  // something to play with, a component
+  tryIt?: "rest" | "sql" | "css" | "tailwind" | "react";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
   did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
@@ -121,6 +123,8 @@ const tools: Partial<Record<ToolName, Tool>> = {
 You can go from one tool to the next without closing the popup (Kyle, 2026-12-26, issue #99). A row at the
 bottom of the popup holds Previous, where you are, and Next. It stays in view while the rest scrolls.
 In a very low window (a phone on its side, or a page zoomed far in) it shrinks to the two buttons.
+Where large text leaves a phone narrower than 15rem, it does not stay in view but stands at the end of the popup,
+so the text has the room.
 
 **The order is the order on the page.** The popup walks the list it was opened from:
 
@@ -185,4 +189,5 @@ Each is its own pull request with its tests.
 9. Every job of every tool, each with its source, and GitHub as a label of its own (issue #101).
 10. The new popup, with REST APIs complete, for Kyle to look at.
 11. Languages, with the SQL and CSS things to try.
-12. The other tools, one group at a time.
+12. Front end, with the React and Tailwind things to try, and the row at large text.
+13. The other tools, one group at a time.

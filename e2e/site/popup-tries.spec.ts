@@ -20,7 +20,7 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 test("every tool in the new form starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 320, height: 640 });
-  expect(names.length).toBeGreaterThan(9);
+  expect(names.length).toBeGreaterThan(16);
   for (const name of names) {
     await open(page, name);
     await expect(title(page)).toHaveText(name);
@@ -132,13 +132,74 @@ test("on a phone the card is in view together with the switch that was pressed",
   }
 });
 
+test("Tailwind CSS: the names shown are the ones that change the card", async ({ page }) => {
+  await open(page, "Tailwind CSS");
+  const card = popup(page).locator(".css-card");
+  const look = () => card.evaluate((e) => JSON.stringify([...getComputedStyle(e)].map((p) => getComputedStyle(e).getPropertyValue(p))));
+  const plain = await look();
+  const switches = popup(page).getByRole("checkbox");
+  await expect(switches).toHaveCount(4);
+  for (const box of await switches.all()) {
+    await box.check();
+    expect(await look()).not.toBe(plain);
+    await expect(card).toHaveClass(`css-card ${await answer(page).locator("code").innerText()}`);
+    await box.uncheck();
+    expect(await look()).toBe(plain);
+  }
+});
+
+test("React: one press updates the count, the list and the boxes that are left", async ({ page }) => {
+  await open(page, "React");
+  const box = (name: string) => popup(page).getByRole("checkbox", { name });
+  const count = answer(page).locator("[aria-live]");
+  await expect(count).toHaveText("Your pile is empty.");
+  await box("Dune").check();
+  await box("Kindred").check();
+  await expect(count).toHaveText("2 of 3 books on your pile.");
+  await expect(answer(page).getByRole("listitem")).toHaveText(["Dune", "Kindred"]);
+  await expect(answer(page).locator("code")).toHaveText('pile = ["Dune", "Kindred"]');
+  await box("The Martian").check();
+  await expect(count).toHaveText("3 of 3 books on your pile. It is full.");
+  await expect(box("Klara and the Sun")).toBeDisabled();
+  await box("Dune").uncheck();
+  await expect(box("Klara and the Sun")).toBeEnabled();
+  await expect(answer(page).getByRole("listitem")).toHaveText(["Kindred", "The Martian"]);
+});
+
+for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["React", "checkbox"]] as const) {
+  test(`${name}: with text at 200% a phone shows what was pressed and the start of the answer`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await open(page, name);
+    const controls = popup(page).getByRole(role);
+    for (let i = await controls.count() - 1; i >= 0; i--) {
+      if (await controls.nth(i).isDisabled()) continue;
+      await controls.nth(i).check();
+      const seen = await popup(page).evaluate((d) => {
+        const row = d.querySelector(".walk")!.getBoundingClientRect();
+        const box = d.getBoundingClientRect();
+        const end = Math.min(box.bottom, row.top);
+        const px = (e: Element) => { const r = e.getBoundingClientRect(); return { px: Math.min(end, r.bottom) - Math.max(box.top, r.top), height: r.height }; };
+        return { pressed: px(document.activeElement!.closest("label")!), answer: px(d.querySelector(".try-answer")!).px };
+      });
+      expect(seen.pressed.px).toBeGreaterThanOrEqual(seen.pressed.height - 1);
+      expect(seen.answer).toBeGreaterThan(90);
+    }
+    // The row is at the end, whole, with both buttons as wide as they need.
+    const next = popup(page).getByRole("button", { name: /^Next/ });
+    await next.scrollIntoViewIfNeeded();
+    await expect(next).toBeInViewport({ ratio: 1 });
+    expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+  });
+}
+
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
       await open(page, name);
-      for (const box of await popup(page).getByRole("checkbox").all()) await box.check();
+      for (const box of await popup(page).getByRole("checkbox").all()) if (await box.isEnabled()) await box.check();
       await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
