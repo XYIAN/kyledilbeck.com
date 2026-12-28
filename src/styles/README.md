@@ -14,7 +14,7 @@ components own layout.** No colour is ever written in a component.
 | The colours of one theme | its file in `themes/palettes/` |
 | Which themes exist, and which are the defaults | `themes/_registry.scss` |
 | A new kind of colour, for every theme at once | `themes/_derive.scss` |
-| Placement on a page (grid, flex) | the TSX file; Tailwind is used for this only |
+| Placement on a page (grid, flex) | the TSX file; Tailwind is used for this only, except in its own popup (`TryCss.tsx`) |
 
 ## Themes
 

@@ -8,6 +8,7 @@ export function TrySwitches<Item extends { id: string; ask: string }>({ legend, 
   const [on, setOn] = useState<readonly Item[]>([]);
   const answer = useRef<HTMLDivElement>(null);
   const pressed = useRef<HTMLElement>(null);
+  const full = (item: Item) => on.length >= most && !on.includes(item);
 
   // On a phone the answer can be below the fold.
   useEffect(() => {
@@ -24,10 +25,12 @@ export function TrySwitches<Item extends { id: string; ask: string }>({ legend, 
               <input
                 type="checkbox"
                 checked={on.includes(item)}
-                disabled={on.length >= most && !on.includes(item)}
+                // Not `disabled`: it could not take the focus, and then an arrow key would step to the next tool.
+                aria-disabled={full(item) || undefined}
                 // As in TryPick.tsx: Safari does not focus it on click.
                 onClick={(e) => e.currentTarget.focus({ preventScroll: true })}
                 onChange={(e) => {
+                  if (full(item)) return;
                   pressed.current = e.currentTarget.closest("label");
                   setOn(e.currentTarget.checked ? [...on, item] : on.filter((o) => o !== item));
                 }}

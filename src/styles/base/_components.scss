@@ -464,7 +464,7 @@
 
 .popup:has(.walk) {
   // What gets the focus stops above the row, not under it.
-  scroll-padding-bottom: clamp(0px, (100vw - var(--walk-sticks-from)) * 999, var(--walk-height));
+  scroll-padding-bottom: clamp(0px, (100vw - var(--walk-sticks-from) + 1px) * 999, var(--walk-height));
 
   // The row keeps clear of a phone's home bar, so the body need not.
   .popup-body {
@@ -730,7 +730,7 @@ html:has(.popup[open]) {
     border-color: var(--accent-text);
   }
 
-  &:has(:disabled) {
+  &:has([aria-disabled]) {
     border-color: transparent;
     color: var(--text-secondary);
     cursor: default;
@@ -770,11 +770,9 @@ html:has(.popup[open]) {
 
 .try-switches {
   display: grid;
+  // By the size of the text, which a media query does not know.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-2);
-
-  @media (min-width: 30rem) {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 .try-table {
@@ -791,13 +789,13 @@ html:has(.popup[open]) {
   }
 }
 
-// The card to dress up (TryCss.tsx). It starts plain, so its first look is not the site's own card. The colors are the
-// ones the popup names, the same in every theme.
 .try-pile {
   padding-left: var(--space-5);
   list-style: disc;
 }
 
+// The card to dress up (TryCss.tsx). It starts plain, so its first look is not the site's own card. The colors are the
+// ones the popup names, the same in every theme.
 .css-stage {
   padding: var(--space-5);
   border-radius: var(--radius-card);

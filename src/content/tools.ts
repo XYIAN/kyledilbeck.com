@@ -145,7 +145,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     examples: [
       { say: "Make one page per book ahead of time, so nobody waits for it.", sample: "nextjs.tsx" },
-      { say: "Give every book its own title in search results.", sample: "nextjs-title.tsx" },
+      { say: "Give every book's page its own title, for the browser tab and for search engines.", sample: "nextjs-title.tsx" },
     ],
     did: {
       cpt: { say: "Office TV screens that show the state of the team's work, live.", text: "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens", from: resume },
@@ -158,7 +158,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { bluon: resume, ikaun: resume },
     plain: {
       what: "React Native is for building phone apps. Most of the code is written once and works on both iPhone and Android.",
-      mine: "I use it to add to phone apps in the same style of work as React on the web.",
+      mine: "I use it to add features to phone apps, working much as I do with React on the web.",
     },
     examples: [
       { say: "A list of books you can tap.", sample: "react-native.tsx" },
@@ -166,7 +166,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     ],
     did: {
       bluon: { say: "Numbers that show how people use the website and the phone app.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
-      ikaun: { say: "Part of more than 30 new features for a start-up that processes data.", text: "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up.", from: resume },
+      ikaun: { say: "More than 30 features for a start-up that processes data, across its web and phone apps.", text: "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up.", from: resume },
     },
   },
   ".NET": {
@@ -367,7 +367,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   "Redux Toolkit": {
     jobs: { bluon: resume2025 },
     plain: {
-      what: "Redux Toolkit keeps what many parts of an app need in one place, such as the contents of a shopping cart. Then every screen shows the same.",
+      what: "Redux Toolkit keeps what many parts of an app need in one place, such as the contents of a shopping cart. Then every screen shows the same, up-to-date information.",
       mine: "I use it when many screens need the same information. For a small app I leave it out.",
     },
     examples: [
@@ -390,11 +390,11 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   MUI: {
     jobs: { yamaha: kyle, bluon: kyle },
     plain: {
-      what: "MUI is another box of ready-made parts for React. Its look follows Google's design rules, and you can change it.",
+      what: "MUI is a box of ready-made parts for React, such as buttons, forms and menus. Its look follows Google's design rules, and you can change it.",
       mine: "I use it to build forms and screens that all look and work the same way.",
     },
     examples: [
-      { say: "A form that says when the title is missing.", sample: "mui.tsx" },
+      { say: "A title field that says when it is empty, and a Save button that waits for it.", sample: "mui.tsx" },
       { say: "A short message that the book is saved.", sample: "mui-saved.tsx" },
     ],
   },
@@ -407,7 +407,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     tryIt: "tailwind",
     examples: [
       { say: "One column on a phone, two on a tablet, three on a computer.", sample: "tailwind.html" },
-      { say: "A button that shows when you point at it or reach it with the keyboard.", sample: "tailwind-button.html" },
+      { say: "A button that gets darker when you point at it, and gets a ring when you reach it with the keyboard.", sample: "tailwind-button.html" },
     ],
     did: {
       xyian: { say: "Color themes, made and reworked for client projects.", text: "Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)", from: resume2025 },
