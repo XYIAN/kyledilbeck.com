@@ -20,7 +20,7 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 test("every tool in the new form starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 320, height: 640 });
-  expect(names.length).toBeGreaterThan(16);
+  expect(names.length).toBeGreaterThan(24);
   for (const name of names) {
     await open(page, name);
     await expect(title(page)).toHaveText(name);
@@ -130,6 +130,22 @@ test("on a phone the card is in view together with the switch that was pressed",
     await expect(popup(page).locator(".css-card")).toBeInViewport({ ratio: 1 });
     await expect(box).toBeInViewport({ ratio: 1 });
   }
+});
+
+test("MongoDB: each kind of thing comes back with its own fields", async ({ page }) => {
+  await open(page, "MongoDB");
+  const fields = answer(page).getByRole("rowheader");
+  await expect(fields).toHaveText(["title", "author", "year"]);
+  await popup(page).getByRole("radio", { name: /film/ }).check();
+  await expect(fields).toHaveText(["title", "director", "minutes"]);
+  await expect(answer(page)).toContainText('db.shelf.find({ kind: "film" })');
+  await expect(answer(page).locator("[aria-live]")).toHaveText("1 film found, with its own fields.");
+});
+
+test("PostgreSQL has the same questions to try as SQL", async ({ page }) => {
+  await open(page, "PostgreSQL");
+  await popup(page).getByRole("radio", { name: /2000 or later/ }).check();
+  await expect(answer(page).getByRole("row")).toHaveCount(4);
 });
 
 test("Tailwind CSS: every single name on the card does something", async ({ page }) => {
@@ -254,7 +270,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
