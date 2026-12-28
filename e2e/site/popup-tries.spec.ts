@@ -132,6 +132,22 @@ test("on a phone the card is in view together with the switch that was pressed",
   }
 });
 
+test("Tailwind CSS: every single name on the card does something", async ({ page }) => {
+  await open(page, "Tailwind CSS");
+  for (const box of await popup(page).getByRole("checkbox").all()) await box.check();
+  const idle = await popup(page).locator(".css-card").evaluate((card) => {
+    const look = () => JSON.stringify([...getComputedStyle(card)].map((p) => getComputedStyle(card).getPropertyValue(p)));
+    const all = look();
+    return [...card.classList].filter((name) => {
+      card.classList.remove(name);
+      const same = look() === all;
+      card.classList.add(name);
+      return same;
+    });
+  });
+  expect(idle).toEqual([]);
+});
+
 test("Tailwind CSS: the names shown are the ones that change the card", async ({ page }) => {
   await open(page, "Tailwind CSS");
   const card = popup(page).locator(".css-card");
@@ -161,10 +177,48 @@ test("React: one press updates the count, the list and the boxes that are left",
   await box("The Martian").check();
   await expect(count).toHaveText("3 of 3 books on your pile. It is full.");
   await expect(box("Klara and the Sun")).toBeDisabled();
+  // The box that is off can still be reached, so nobody loses the pile or wonders where it went.
+  await box("Klara and the Sun").click({ force: true });
+  await expect(box("Klara and the Sun")).not.toBeChecked();
+  await expect(box("Klara and the Sun")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(title(page)).toHaveText("React");
+  await expect(count).toHaveText("3 of 3 books on your pile. It is full.");
   await box("Dune").uncheck();
   await expect(box("Klara and the Sun")).toBeEnabled();
   await expect(answer(page).getByRole("listitem")).toHaveText(["Kindred", "The Martian"]);
 });
+
+// Width, height, text size in percent: also the sizes where the row just sticks, or just does not.
+for (const [width, height, text] of [[390, 844, 100], [320, 640, 120], [320, 256, 130], [360, 740, 150], [390, 844, 150], [480, 800, 200], [390, 844, 200]] as const) {
+  test(`${width} by ${height}, text at ${text}%: the row never covers what has the focus, and nothing is cut off`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
+    await open(page, "React");
+    const covered: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press("Tab");
+      const under = await popup(page).evaluate((d) => {
+        const e = document.activeElement!;
+        const row = d.querySelector(".walk")!;
+        if (!d.contains(e) || row.contains(e)) return "";
+        const box = (e.closest("label") ?? e).getBoundingClientRect();
+        // At the end of the popup the row is after the content, never over it.
+        return box.top >= row.getBoundingClientRect().top - 1 ? e.closest("label")?.textContent ?? e.textContent ?? "" : "";
+      });
+      if (under) covered.push(under);
+    }
+    expect(covered).toEqual([]);
+    expect(await popup(page).evaluate((d) => Math.max(...[...d.querySelectorAll(".try-ask, .try-answer, .walk-btn")].map((e) => e.getBoundingClientRect().right)) - d.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
+    // While it sticks, most of the popup is left for the rest.
+    const [sticks, share] = await popup(page).evaluate((d) => {
+      d.scrollTo(0, 0);
+      const [row, box] = [d.querySelector(".walk")!.getBoundingClientRect(), d.getBoundingClientRect()];
+      return [row.top < box.bottom, row.height / box.height];
+    });
+    if (sticks) expect(share).toBeLessThan(0.43);
+  });
+}
 
 for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["React", "checkbox"]] as const) {
   test(`${name}: with text at 200% a phone shows what was pressed and the start of the answer`, async ({ page }) => {
