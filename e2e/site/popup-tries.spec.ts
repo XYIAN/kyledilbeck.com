@@ -195,6 +195,13 @@ for (const [width, height, text] of [[390, 844, 100], [320, 640, 120], [320, 256
     await page.setViewportSize({ width, height });
     await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
     await open(page, "React");
+    // Windows and Linux show a scrollbar that takes width. A Mac does not, so there the test makes one.
+    await popup(page).evaluate((d) => {
+      const style = new CSSStyleSheet();
+      style.replaceSync(".popup::-webkit-scrollbar { width: 15px; }");
+      document.adoptedStyleSheets.push(style);
+      if (d.offsetWidth - d.clientWidth < 15) throw new Error("no scrollbar");
+    });
     const covered: string[] = [];
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press("Tab");
