@@ -91,7 +91,6 @@ const tools: Partial<Record<ToolName, Tool>> = {
   |---|---|
   | `resume` | The current resume or this site says so. |
   | `Feb 2025 resume` | That resume names the tool under that job. |
-  | `WordPress site` | Kyle's earlier site named it. |
   | `public code` | The public code of an XYIAN site uses it. |
   | `Kyle, 2026-12-27` | Only Kyle's own word: he went through the list job by job. |
 

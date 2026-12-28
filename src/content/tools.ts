@@ -6,10 +6,9 @@ import type { JobId, ProjectName, ToolName } from "./site";
 // Strongest first. The meaning of each is in docs/tool-popups.md, "Content".
 const resume = "resume";
 const resume2025 = "Feb 2025 resume";
-const wordpress = "WordPress site";
 const code = "public code";
 const kyle = "Kyle, 2026-12-27";
-export const sources = [resume, resume2025, wordpress, code, kyle] as const;
+export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
 export type TryIt = "rest" | "sql" | "css";
@@ -329,8 +328,8 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     here: "One set of sizes, one file per color theme, and all of the motion.",
   },
   "Redux Toolkit": { jobs: { bluon: resume2025 }, sample: "redux-toolkit.ts" },
-  PrimeReact: { jobs: { cpt: kyle, xyian: code, yamaha: wordpress }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "primereact.tsx" },
-  MUI: { jobs: { yamaha: wordpress, bluon: kyle }, sample: "mui.tsx" },
+  PrimeReact: { jobs: { cpt: kyle, xyian: code, yamaha: kyle }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "primereact.tsx" },
+  MUI: { jobs: { yamaha: kyle, bluon: kyle }, sample: "mui.tsx" },
   "Tailwind CSS": { jobs: { cpt: kyle, xyian: resume2025 }, here: "Places things on the page, such as these columns.", projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "tailwind.html" },
   MongoDB: { jobs: { bluon: resume2025 }, sample: "mongodb.js" },
   GCP: { jobs: { bluon: resume2025 }, sample: "gcp.sh", sampleNotRun: true },
