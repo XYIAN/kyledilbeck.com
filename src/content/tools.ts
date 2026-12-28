@@ -202,7 +202,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   Django: {
     jobs: { xyian: resume },
     plain: {
-      what: "Django is a complete kit for building web applications in Python. It comes with sign-in, a database layer and pages to manage the content.",
+      what: "Django is a complete kit for building web applications in Python. It comes with sign-in, a way to store data and pages to manage the content.",
       mine: "I use it when an application needs most of that from the first day.",
     },
     examples: [
@@ -245,16 +245,16 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   PostgreSQL: {
     jobs: { cpt: resume, xyian: kyle, bluon: resume2025 },
     plain: {
-      what: "PostgreSQL is a database: it keeps records safe and in order, and finds the right ones quickly. It is free to use, and you ask it questions in SQL.",
+      what: "PostgreSQL is a database: it keeps records safe and organized, and finds the right ones quickly. It is free to use, and you ask it questions in SQL.",
       mine: "I use it for data that must be right, such as who has which book.",
     },
     tryIt: "sql",
     examples: [
-      { say: "Make sure a book is never lent to two people.", sample: "postgresql-loans.sql" },
+      { say: "Make sure a book is never lent to two people at the same time.", sample: "postgresql-loans.sql" },
       { say: "Find the latest book of every author.", sample: "postgresql.sql" },
     ],
     did: {
-      cpt: { say: "The database behind the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL", from: resume },
+      cpt: { say: "Part of the company's internal operations platform, which keeps its data in PostgreSQL, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL", from: resume },
     },
   },
   "REST APIs": {
@@ -496,7 +496,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   Express: {
     jobs: { xyian: kyle, bluon: resume2025 },
     plain: {
-      what: "Express is a small helper for Node.js. When a request comes in from the web, it decides which piece of code answers it.",
+      what: "Express is a small add-on for Node.js, which runs JavaScript on a server. When a request comes in from the web, it decides which piece of code answers it.",
       mine: "I use it for small web services. One of my example projects is linked below.",
     },
     examples: [

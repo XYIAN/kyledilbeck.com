@@ -3,15 +3,19 @@
 export type Thing = { kind: string; title: string } & Record<string, string | number>;
 
 const book: Thing = { kind: "book", title: "Kindred", author: "Octavia E. Butler", year: 1979 };
-const film: Thing = { kind: "film", title: "Arrival", director: "Denis Villeneuve", minutes: 116 };
+const movie: Thing = { kind: "movie", title: "Arrival", director: "Denis Villeneuve", minutes: 116 };
 const game: Thing = { kind: "game", title: "Chess", players: 2 };
-export const shelf: readonly Thing[] = [book, film, game];
+export const shelf: readonly Thing[] = [book, movie, game];
 
-const find = (record: Thing) => ({
+const find = (record: Thing, has: string) => ({
   id: record.kind,
   ask: `Find the ${record.kind}`,
-  found: `1 ${record.kind} found, with its own fields.`,
+  found: `1 ${record.kind} found. ${has}`,
   query: `db.shelf.find({ kind: "${record.kind}" })`,
   record,
 });
-export const finds = shelf.map(find);
+export const finds = [
+  find(book, "It has an author and a year."),
+  find(movie, "It has no author: it has a director and a length."),
+  find(game, "It has none of those: it only has a number of players."),
+];

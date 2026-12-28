@@ -6,5 +6,7 @@ def download():
     for book in library.values():
         rows.writerow([book["title"], book["year"]])
     name = "attachment; filename=books.csv"
-    return Response(file.getvalue(), mimetype="text/csv",
+    # The mark in utf-8-sig tells Excel how to read "Brontë".
+    text = file.getvalue().encode("utf-8-sig")
+    return Response(text, mimetype="text/csv",
                     headers={"Content-Disposition": name})

@@ -12,17 +12,15 @@ export function TryMongo() {
           <table className="try-table">
             <caption className="sr-only">{ask}</caption>
             <tbody>
-              {Object.entries(record)
-                .filter(([field]) => field !== "kind")
-                .map(([field, value]) => (
-                  <tr key={field}>
-                    <th scope="row">{field}</th>
-                    <td>{value}</td>
-                  </tr>
-                ))}
+              {Object.entries(record).map(([field, value]) => (
+                <tr key={field}>
+                  <th scope="row">{field}</th>
+                  <td>{value}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
-          <p className="small quiet">The question in MongoDB:</p>
+          <p className="small quiet">All three are on the same shelf, although each has its own fields. The question in MongoDB:</p>
           <p className="small">
             <code className="try-sql">{query}</code>
           </p>
