@@ -3,7 +3,9 @@
 import { type ReactNode, type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { TryCss } from "@/components/TryCss";
 import { TryRest } from "@/components/TryRest";
+import { TrySql } from "@/components/TrySql";
 import { type ServiceId, site } from "@/content/site";
 import type { TryIt } from "@/content/tools";
 import type { Span } from "@/lib/timeline";
@@ -41,7 +43,7 @@ export type CareerJob = { id: string; company: string; span: Span; tools: readon
 
 /** A code sample scrolls sideways by itself, so arrow keys and swipes there are not steps. */
 const OWN_SCROLL = ".popup-code";
-/** Radio buttons use the arrow keys themselves. */
+/** Radio buttons use the arrow keys themselves. Switches do not, but a step there would throw away what was built. */
 const OWN_KEYS = `${OWN_SCROLL}, .try`;
 
 type Way = "previous" | "next";
@@ -220,7 +222,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   );
 }
 
-const tries: Record<TryIt, () => ReactNode> = { rest: TryRest };
+const tries: Record<TryIt, () => ReactNode> = { rest: TryRest, sql: TrySql, css: TryCss };
 
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
   const Try = tool.tryIt && tries[tool.tryIt];

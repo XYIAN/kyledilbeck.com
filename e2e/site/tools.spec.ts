@@ -14,8 +14,8 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 test("a tool opens a popup with its example and jobs, and a job link goes to that job", async ({ page }) => {
   await tool(page, "Java").click();
   await expect(page.getByRole("dialog", { name: "Java" })).toBeVisible();
-  await expect(popup(page)).toContainText("with the Java REST services behind them.");
-  await expect(popup(page).getByRole("listitem")).toHaveCount(3);
+  await expect(popup(page)).toContainText("The services behind more than 120 screens for dealers worldwide.");
+  await expect(popup(page).locator(".popup-jobs").getByRole("listitem")).toHaveCount(3);
   await popup(page).getByRole("link", { name: "Yamaha Motor Sr. Software Developer · Apr 2023 to Sep 2024" }).click();
   await expect(popup(page)).toHaveCount(0);
   await expect(page).toHaveURL(/#job-yamaha$/);

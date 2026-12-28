@@ -1,10 +1,12 @@
 // Keeps the tool popups honest: see docs/tool-popups.md. Reads the content files themselves.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
+import { books, questions } from "../src/content/sql-demo.ts";
 import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
 
@@ -74,6 +76,24 @@ test("the new popup has plain words, examples, and one thing done at every job",
     }
   }
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
+});
+
+test("every language has the new popup", () => {
+  assert.deepEqual(skills.find((s) => s.group === "Languages").items.filter((n) => !tools[n].plain), []);
+});
+
+test("the SQL to try gives exactly the rows the popup shows", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE books (title TEXT, author TEXT, year INTEGER)");
+  const add = db.prepare("INSERT INTO books VALUES (?, ?, ?)");
+  for (const { title, author, year } of books) add.run(title, author, year);
+  assert.ok(questions.length >= 3);
+  for (const { ask, found: says, sql, columns, rows } of questions) {
+    const found = db.prepare(sql).all().map((r) => Object.values(r));
+    assert.deepEqual(rows.map((r) => [...r]), found, ask);
+    assert.equal(columns.length, found[0].length, ask);
+    assert.ok(says.startsWith(`${rows.length} `), `${ask}: says ${says}`);
+  }
 });
 
 test("the answers to try are what a real server would say", () => {
