@@ -11,7 +11,7 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react";
+export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
@@ -171,33 +171,91 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
   ".NET": {
     jobs: { cpt: resume, ikaun: resume },
-    example: { job: "ikaun", text: "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6." },
-    sample: "dotnet.cs",
+    plain: {
+      what: ".NET (say \"dot net\") is Microsoft's toolbox for building programs, such as the services behind a company's software. Most people write C# with it.",
+      mine: "I use it for the services behind business applications, and to move older programs to a newer version.",
+    },
+    examples: [
+      { say: "Save a new book, or say what is missing.", sample: "dotnet-add.cs" },
+      { say: "Look up one book, or say that it is not there.", sample: "dotnet.cs" },
+    ],
+    did: {
+      cpt: { say: "Part of the service behind the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API", from: resume },
+      ikaun: { say: "A new web application, and older ones moved to a newer version.", text: "Shipped a .NET web application with a React front end and migrated older applications from .NET Framework 3.5 and 4.8 to .NET 6.", from: resume },
+    },
   },
   "Node.js": {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: resume, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume },
-    example: { job: "bluon", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design." },
-    sample: "nodejs.mjs",
+    plain: {
+      what: "Node.js runs JavaScript outside the web browser. So one language can serve both the page you see and the program behind it.",
+      mine: "I use it for the programs behind websites, and for small tools that do a chore.",
+    },
+    examples: [
+      { say: "Answer a visitor, with nothing extra installed.", sample: "nodejs-server.mjs" },
+      { say: "Count the errors in a very large file, line by line.", sample: "nodejs.mjs" },
+    ],
+    did: {
+      bluon: { say: "The old website, rebuilt with newer tools and designed for phones first.", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design.", from: resume },
+      dd: { say: "The company's web application, moved to newer tools.", text: "migrated the company web application to React and Node.js", from: resume },
+    },
   },
   Django: {
     jobs: { xyian: resume },
-    example: { job: "xyian", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends, and upgraded every existing application to Python 3, Next.js 15 and React 19." },
-    sample: "django.py",
+    plain: {
+      what: "Django is a complete kit for building web applications in Python. It comes with sign-in, a database layer and pages to manage the content.",
+      mine: "I use it when an application needs most of that from the first day.",
+    },
+    examples: [
+      { say: "A page to list, filter and search the books, in a few lines.", sample: "django-admin.py" },
+      { say: "Send the newer books to a screen.", sample: "django.py" },
+    ],
+    did: {
+      xyian: { say: "The programs behind web applications.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends", from: resume },
+    },
   },
   FastAPI: {
     jobs: { xyian: resume, "media-capital": resume2025 },
-    example: { job: "xyian", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends, and upgraded every existing application to Python 3, Next.js 15 and React 19." },
-    sample: "fastapi.py",
+    plain: {
+      what: "FastAPI is a kit for building web services in Python. It checks what comes in, and writes the guide for other developers by itself.",
+      mine: "I use it for services that send data to a website or a dashboard.",
+    },
+    examples: [
+      { say: "Refuse a book with no title or an impossible year.", sample: "fastapi.py" },
+      { say: "Look up one book, or say that it is not there.", sample: "fastapi-find.py" },
+    ],
+    did: {
+      xyian: { say: "The programs behind web applications.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends", from: resume },
+      "media-capital": { say: "The service that fed live numbers to a monitoring dashboard.", text: "Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.", from: resume2025 },
+    },
   },
   Flask: {
     jobs: { "media-capital": resume },
-    example: { job: "media-capital", text: "Built a Python and Flask system that tested high-traffic web features automatically, with a React dashboard for real-time monitoring and control." },
-    sample: "flask.py",
+    plain: {
+      what: "Flask is a small kit for building websites and web services in Python. It starts with very little, and you add what you need.",
+      mine: "I use it for small services that do one job.",
+    },
+    examples: [
+      { say: "Download the list of books as a spreadsheet file.", sample: "flask-download.py" },
+      { say: "Look up one book, or say that it is not there.", sample: "flask.py" },
+    ],
+    did: {
+      "media-capital": { say: "A system that tested busy web pages by itself.", text: "Built a Python and Flask system that tested high-traffic web features automatically", from: resume },
+    },
   },
   PostgreSQL: {
     jobs: { cpt: resume, xyian: kyle, bluon: resume2025 },
-    example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
-    sample: "postgresql.sql",
+    plain: {
+      what: "PostgreSQL is a database: it keeps records safe and in order, and finds the right ones quickly. It is free to use, and you ask it questions in SQL.",
+      mine: "I use it for data that must be right, such as who has which book.",
+    },
+    tryIt: "sql",
+    examples: [
+      { say: "Make sure a book is never lent to two people.", sample: "postgresql-loans.sql" },
+      { say: "Find the latest book of every author.", sample: "postgresql.sql" },
+    ],
+    did: {
+      cpt: { say: "The database behind the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL", from: resume },
+    },
   },
   "REST APIs": {
     jobs: { cpt: kyle, xyian: kyle, yamaha: resume, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
@@ -415,7 +473,18 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     here: "Places things on the page, such as these columns.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
-  MongoDB: { jobs: { bluon: resume2025 }, sample: "mongodb.js" },
+  MongoDB: {
+    jobs: { bluon: resume2025 },
+    plain: {
+      what: "MongoDB is a database that keeps each record like a small document. Two records in the same list can have different fields.",
+      mine: "I use it when the records differ a lot from each other.",
+    },
+    tryIt: "mongo",
+    examples: [
+      { say: "Lend a book to one person only, even if two ask at once.", sample: "mongodb-lend.js" },
+      { say: "Find the authors with the most new books.", sample: "mongodb.js" },
+    ],
+  },
   GCP: { jobs: { bluon: resume2025 }, sample: "gcp.sh", sampleNotRun: true },
   Docker: { jobs: { bluon: resume2025, "media-capital": resume2025 }, sample: "docker.dockerfile", sampleNotRun: true },
   Kubernetes: { jobs: { bluon: resume2025 }, sample: "kubernetes.yaml", sampleNotRun: true },
@@ -424,6 +493,16 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   Agile: { jobs: { yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, dd: resume2025 } },
 
   // Their public example projects are in site.ts.
-  Express: { jobs: { xyian: kyle, bluon: resume2025 }, sample: "express.mjs" },
+  Express: {
+    jobs: { xyian: kyle, bluon: resume2025 },
+    plain: {
+      what: "Express is a small helper for Node.js. When a request comes in from the web, it decides which piece of code answers it.",
+      mine: "I use it for small web services. One of my example projects is linked below.",
+    },
+    examples: [
+      { say: "Refuse a book without a title.", sample: "express.mjs" },
+      { say: "When something breaks, tell the visitor clearly and keep the details for us.", sample: "express-error.mjs" },
+    ],
+  },
   AWS: { jobs: { xyian: kyle }, sample: "aws.mjs" },
 };
