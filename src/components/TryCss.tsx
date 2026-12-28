@@ -1,73 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { reveal } from "@/lib/reveal";
+import { TrySwitches } from "@/components/TrySwitches";
 
-/** Each switch is one line of CSS. The class of the same name in _components.scss does what the line says. */
+/**
+ * Each switch is one line of CSS, or the Tailwind names for about the same. In _components.scss the class `css-` plus
+ * the id does what the line says. The Tailwind names are put on the card as they are: the one place where this site
+ * uses Tailwind for a look.
+ */
 const switches = [
-  { id: "round", ask: "Round the corners", line: "border-radius: 1.25rem;" },
-  { id: "color", ask: "Give it a color", line: "background: royalblue; color: white;" },
-  { id: "center", ask: "Center the words", line: "text-align: center;" },
-  { id: "shadow", ask: "Lift it off the page", line: "box-shadow: 0 0.5rem 1.5rem gray;" },
+  { id: "round", ask: "Round the corners", line: "border-radius: 1.25rem;", names: "rounded-2xl" },
+  { id: "color", ask: "Give it a color", line: "background: royalblue; color: white;", names: "bg-blue-700 text-white" },
+  { id: "center", ask: "Center the words", line: "text-align: center;", names: "text-center" },
+  { id: "shadow", ask: "Lift it off the page", line: "box-shadow: 0 0.5rem 1.5rem gray;", names: "shadow-xl" },
 ] as const;
 
-type Id = (typeof switches)[number]["id"];
-
 /** Turn four switches on and off and watch a card change. */
-export function TryCss() {
-  const [on, setOn] = useState<readonly Id[]>([]);
-  const answer = useRef<HTMLDivElement>(null);
-  const pressed = useRef<HTMLElement>(null);
-
-  // On a phone the card can be below the fold.
-  useEffect(() => {
-    if (pressed.current) reveal(answer.current, pressed.current);
-  }, [on]);
-
+export function TryCss({ tailwind = false }) {
   return (
-    <div className="stack-4">
-      <fieldset className="try stack-2">
-        <legend className="strong">Try it: dress up a card</legend>
-        <div className="try-switches">
-          {switches.map(({ id, ask }) => (
-            <label key={id} className="try-ask">
-              <input
-                type="checkbox"
-                checked={on.includes(id)}
-                // As in TryPick.tsx: Safari does not focus it on click.
-                onClick={(e) => e.currentTarget.focus({ preventScroll: true })}
-                onChange={(e) => {
-                  pressed.current = e.currentTarget.closest("label");
-                  setOn(e.currentTarget.checked ? [...on, id] : on.filter((o) => o !== id));
-                }}
-              />
-              {ask}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div ref={answer} className="try-answer stack-4">
-        <div className="css-stage">
-          <div className={["css-card", ...on.map((id) => `css-${id}`)].join(" ")}>
-            <p className="strong">The reading room</p>
-            <p className="small">Open today until six.</p>
+    <TrySwitches legend="Try it: dress up a card" items={switches}>
+      {(on) => (
+        <>
+          <div className="css-stage">
+            <div className={["css-card", ...on.map(({ id, names }) => (tailwind ? names : `css-${id}`))].join(" ")}>
+              <p className="strong">The reading room</p>
+              <p className="small">Open today until six.</p>
+            </div>
           </div>
-        </div>
-        {/* Not a live region: a screen reader already says that the switch is on or off. */}
-        <div className="small">
-          {on.length ? (
-            <ul aria-label="The CSS that does it">
-              {switches.filter(({ id }) => on.includes(id)).map(({ id, line }) => (
-                <li key={id}>
-                  <code>{line}</code>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="quiet">Nothing is on: a plain card.</p>
-          )}
-        </div>
-      </div>
-    </div>
+          {/* Not a live region: a screen reader already says that the switch is on or off. */}
+          <div className="small">
+            {on.length === 0 ? <p className="quiet">Nothing is on: a plain card.</p> : null}
+            {on.length > 0 && tailwind ? (
+              <>
+                <p className="quiet">The names on the card:</p>
+                <p>
+                  <code>{on.map(({ names }) => names).join(" ")}</code>
+                </p>
+              </>
+            ) : null}
+            {on.length > 0 && !tailwind ? (
+              <ul aria-label="The CSS that does it">
+                {on.map(({ id, line }) => (
+                  <li key={id}>
+                    <code>{line}</code>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </>
+      )}
+    </TrySwitches>
   );
 }
+
+export const TryTailwind = () => <TryCss tailwind />;

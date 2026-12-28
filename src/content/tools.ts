@@ -11,7 +11,7 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest" | "sql" | "css";
+export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
@@ -115,22 +115,59 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
   React: {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume, ikaun: resume, "media-capital": resume, freelance: resume, dd: resume },
-    example: { job: "yamaha", text: "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team." },
+    plain: {
+      what: "React is a tool for building websites and apps from small parts, like building blocks. When something changes, it updates every place that shows it.",
+      mine: "It is what I build most screens with, this page included. I have also taught it to other developers.",
+    },
+    tryIt: "react",
+    examples: [
+      { say: "A pile of books that keeps its own count.", sample: "react-pile.tsx" },
+      { say: "A search box that counts the matches while you type.", sample: "react.tsx" },
+    ],
+    did: {
+      cpt: { say: "Screens for the company's internal operations platform, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA", from: resume },
+      xyian: { say: "12 web applications, and the existing ones brought up to date.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed, with Django and FastAPI back ends, and upgraded every existing application to Python 3, Next.js 15 and React 19.", from: resume },
+      yamaha: { say: "The system Yamaha's dealers use, moved from an older tool to React while I taught the team.", text: "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team.", from: resume },
+      bluon: { say: "The old website, rebuilt with newer tools and designed for phones first.", text: "Led the rebuild of the legacy PHP front and back end in React and Node with a mobile-first design.", from: resume },
+      ikaun: { say: "The screens of a new web application.", text: "Shipped a .NET web application with a React front end", from: resume },
+      "media-capital": { say: "A dashboard to watch and control an automatic testing system.", text: "with a React dashboard for real-time monitoring and control.", from: resume },
+      freelance: { say: "Web apps for clients.", text: "React web apps", from: resume },
+      dd: { say: "The company's web application, moved to newer tools.", text: "migrated the company web application to React and Node.js", from: resume },
+    },
     here: "Every part of these pages, this popup included.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
-    sample: "react.tsx",
   },
   "Next.js": {
     jobs: { cpt: resume, xyian: resume, bluon: resume2025 },
-    example: { job: "cpt", text: "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens, with device pairing and CI guards that block personal data from shipping." },
+    plain: {
+      what: "Next.js builds whole websites on top of React. It can prepare pages ahead of time, so they open quickly and search engines can read them.",
+      mine: "I use it for complete websites and web applications. This site is one of them.",
+    },
+    examples: [
+      { say: "Make one page per book ahead of time, so nobody waits for it.", sample: "nextjs.tsx" },
+      { say: "Give every book its own title in search results.", sample: "nextjs-title.tsx" },
+    ],
+    did: {
+      cpt: { say: "Office TV screens that show the state of the team's work, live.", text: "Built the office TV dashboards (Next.js, React) that show live delivery data from Jira and GitHub on seven screens", from: resume },
+      xyian: { say: "12 web applications that I built on my own.", text: "Shipped 12 Next.js 14 and 15 web applications single-handed", from: resume },
+    },
     here: "Builds every page ahead of time, so there is no server to wait for.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
-    sample: "nextjs.tsx",
   },
   "React Native": {
     jobs: { bluon: resume, ikaun: resume },
-    example: { job: "ikaun", text: "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up." },
-    sample: "react-native.tsx",
+    plain: {
+      what: "React Native is for building phone apps. Most of the code is written once and works on both iPhone and Android.",
+      mine: "I use it to add to phone apps in the same style of work as React on the web.",
+    },
+    examples: [
+      { say: "A list of books you can tap.", sample: "react-native.tsx" },
+      { say: "Share a book through the phone's own share menu.", sample: "react-native-share.tsx" },
+    ],
+    did: {
+      bluon: { say: "Numbers that show how people use the website and the phone app.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
+      ikaun: { say: "Part of more than 30 new features for a start-up that processes data.", text: "Delivered more than 30 features across React, React Native and .NET for a data-processing start-up.", from: resume },
+    },
   },
   ".NET": {
     jobs: { cpt: resume, ikaun: resume },
@@ -327,10 +364,57 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     here: "One set of sizes, one file per color theme, and all of the motion.",
   },
-  "Redux Toolkit": { jobs: { bluon: resume2025 }, sample: "redux-toolkit.ts" },
-  PrimeReact: { jobs: { cpt: kyle, xyian: code, yamaha: kyle }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "primereact.tsx" },
-  MUI: { jobs: { yamaha: kyle, bluon: kyle }, sample: "mui.tsx" },
-  "Tailwind CSS": { jobs: { cpt: kyle, xyian: resume2025 }, here: "Places things on the page, such as these columns.", projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "tailwind.html" },
+  "Redux Toolkit": {
+    jobs: { bluon: resume2025 },
+    plain: {
+      what: "Redux Toolkit keeps what many parts of an app need in one place, such as the contents of a shopping cart. Then every screen shows the same.",
+      mine: "I use it when many screens need the same information. For a small app I leave it out.",
+    },
+    examples: [
+      { say: "Add a book to the shelf that all screens share.", sample: "redux-toolkit.ts" },
+      { say: "Show how many books are on that shelf, on any screen.", sample: "redux-toolkit-count.tsx" },
+    ],
+  },
+  PrimeReact: {
+    jobs: { cpt: kyle, xyian: code, yamaha: kyle },
+    plain: {
+      what: "PrimeReact is a box of ready-made parts for React, such as tables, menus and calendars.",
+      mine: "I use it so that my time goes into what makes an app special, not into building one more table.",
+    },
+    examples: [
+      { say: "A table of books you can sort and search.", sample: "primereact.tsx" },
+      { say: "Suggest titles while somebody types.", sample: "primereact-suggest.tsx" },
+    ],
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
+  },
+  MUI: {
+    jobs: { yamaha: kyle, bluon: kyle },
+    plain: {
+      what: "MUI is another box of ready-made parts for React. Its look follows Google's design rules, and you can change it.",
+      mine: "I use it to build forms and screens that all look and work the same way.",
+    },
+    examples: [
+      { say: "A form that says when the title is missing.", sample: "mui.tsx" },
+      { say: "A short message that the book is saved.", sample: "mui-saved.tsx" },
+    ],
+  },
+  "Tailwind CSS": {
+    jobs: { cpt: kyle, xyian: resume2025 },
+    plain: {
+      what: "Tailwind CSS is a quick way to style a page. You put short names on each part, such as \"text-center\", and each name changes one thing.",
+      mine: "I use it to place things on a page, and to try out a look quickly.",
+    },
+    tryIt: "tailwind",
+    examples: [
+      { say: "One column on a phone, two on a tablet, three on a computer.", sample: "tailwind.html" },
+      { say: "A button that shows when you point at it or reach it with the keyboard.", sample: "tailwind-button.html" },
+    ],
+    did: {
+      xyian: { say: "Color themes, made and reworked for client projects.", text: "Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)", from: resume2025 },
+    },
+    here: "Places things on the page, such as these columns.",
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
+  },
   MongoDB: { jobs: { bluon: resume2025 }, sample: "mongodb.js" },
   GCP: { jobs: { bluon: resume2025 }, sample: "gcp.sh", sampleNotRun: true },
   Docker: { jobs: { bluon: resume2025, "media-capital": resume2025 }, sample: "docker.dockerfile", sampleNotRun: true },

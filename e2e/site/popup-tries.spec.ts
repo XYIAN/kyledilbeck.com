@@ -172,7 +172,9 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     await open(page, name);
     const controls = popup(page).getByRole(role);
-    for (let i = await controls.count() - 1; i >= 0; i--) {
+    expect(await controls.count()).toBeGreaterThan(2);
+    // Not back to the first question: at this size the others stand between it and the answer.
+    for (let i = await controls.count() - 1; i >= (role === "radio" ? 1 : 0); i--) {
       if (await controls.nth(i).isDisabled()) continue;
       await controls.nth(i).check();
       const seen = await popup(page).evaluate((d) => {
