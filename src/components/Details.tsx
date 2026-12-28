@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ComponentType, type TouchEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
-import { TryCss } from "@/components/TryCss";
+import { TryCss, TryTailwind } from "@/components/TryCss";
+import { TryReact } from "@/components/TryReact";
 import { TryRest } from "@/components/TryRest";
 import { TrySql } from "@/components/TrySql";
 import { type ServiceId, site } from "@/content/site";
@@ -222,7 +223,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   );
 }
 
-const tries: Record<TryIt, () => ReactNode> = { rest: TryRest, sql: TrySql, css: TryCss };
+const tries: Record<TryIt, ComponentType> = { rest: TryRest, sql: TrySql, css: TryCss, tailwind: TryTailwind, react: TryReact };
 
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
   const Try = tool.tryIt && tries[tool.tryIt];

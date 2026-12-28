@@ -78,8 +78,9 @@ test("the new popup has plain words, examples, and one thing done at every job",
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
 });
 
-test("every language has the new popup", () => {
-  assert.deepEqual(skills.find((s) => s.group === "Languages").items.filter((n) => !tools[n].plain), []);
+test("every language and front-end tool has the new popup", () => {
+  const done = ["Languages", "Front end"];
+  assert.deepEqual(skills.filter((s) => done.includes(s.group)).flatMap((s) => s.items).filter((n) => !tools[n].plain), []);
 });
 
 test("the SQL to try gives exactly the rows the popup shows", () => {
