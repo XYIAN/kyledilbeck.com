@@ -52,6 +52,55 @@ test("SQL: a question shows its rows and the line behind it", async ({ page }) =
   await expect(title(page)).toHaveText("SQL");
 });
 
+test("SQL: a year stays in one piece on a small phone, and only a short line is read out", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "SQL");
+  const lines = await answer(page).locator("td:last-child, th:last-child").evaluateAll((cells) =>
+    cells.map((c) => {
+      const range = document.createRange();
+      range.selectNodeContents(c);
+      return range.getClientRects().length;
+    }),
+  );
+  expect(new Set(lines)).toEqual(new Set([1]));
+  expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+  await popup(page).getByRole("radio", { name: /2000 or later/ }).check();
+  await expect(answer(page).locator("[aria-live]")).toHaveText("3 books found.");
+  await expect(answer(page).locator("[aria-live] table")).toHaveCount(0);
+});
+
+for (const name of ["SQL", "REST APIs"]) {
+  test(`${name}: a click on the question that is already picked, then an arrow key, stays in the tool`, async ({ page }) => {
+    await open(page, name);
+    // A click from script does not move the focus, as in Safari.
+    await popup(page).getByRole("radio").first().evaluate((e) => (e as HTMLElement).click());
+    await page.keyboard.press("ArrowRight");
+    await expect(title(page)).toHaveText(name);
+    await expect(popup(page).getByRole("radio").nth(1)).toBeChecked();
+  });
+}
+
+test("CSS: each line shown gives exactly the look of its switch", async ({ page }) => {
+  await open(page, "CSS / SCSS");
+  const card = popup(page).locator(".css-card");
+  const all = (css: string) =>
+    card.evaluate((e, css) => {
+      const copy = e.cloneNode(true) as HTMLElement;
+      copy.className = css ? "css-card" : e.className;
+      copy.style.cssText = css;
+      e.after(copy);
+      const style = getComputedStyle(copy);
+      const found = Object.fromEntries([...style].map((p) => [p, style.getPropertyValue(p)]));
+      copy.remove();
+      return found;
+    }, css);
+  for (const box of await popup(page).getByRole("checkbox").all()) {
+    await box.check();
+    expect(await all(await answer(page).locator("code").innerText())).toEqual(await all(""));
+    await box.uncheck();
+  }
+});
+
 test("CSS: each switch changes the card, says which line does it, and can be undone", async ({ page }) => {
   await open(page, "CSS / SCSS");
   const card = popup(page).locator(".css-card");
