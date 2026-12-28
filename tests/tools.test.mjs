@@ -98,7 +98,7 @@ test("the SQL to try gives exactly the rows the popup shows", () => {
   }
 });
 
-test("the MongoDB to try finds exactly the record the popup shows, and no two have the same fields", () => {
+test("the MongoDB to try finds exactly one record with each filter, and no two have the same fields", () => {
   assert.ok(finds.length >= 3);
   for (const { ask, found, query, record } of finds) {
     // The filter in the line on the page, for example { kind: "film" }.
@@ -106,7 +106,7 @@ test("the MongoDB to try finds exactly the record the popup shows, and no two ha
     assert.deepEqual(shelf.filter((r) => r[field] === value), [record], ask);
     assert.ok(found.startsWith(`1 ${value} found`), found);
   }
-  const fields = shelf.map((r) => Object.keys(r).join());
+  const fields = shelf.map((r) => Object.keys(r).sort().join());
   assert.equal(new Set(fields).size, shelf.length, "the point is that the fields differ");
 });
 

@@ -135,11 +135,14 @@ test("on a phone the card is in view together with the switch that was pressed",
 test("MongoDB: each kind of thing comes back with its own fields", async ({ page }) => {
   await open(page, "MongoDB");
   const fields = answer(page).getByRole("rowheader");
-  await expect(fields).toHaveText(["title", "author", "year"]);
-  await popup(page).getByRole("radio", { name: /film/ }).check();
-  await expect(fields).toHaveText(["title", "director", "minutes"]);
-  await expect(answer(page)).toContainText('db.shelf.find({ kind: "film" })');
-  await expect(answer(page).locator("[aria-live]")).toHaveText("1 film found, with its own fields.");
+  const said = answer(page).locator("[aria-live]");
+  await expect(fields).toHaveText(["kind", "title", "author", "year"]);
+  await popup(page).getByRole("radio", { name: /movie/ }).check();
+  await expect(fields).toHaveText(["kind", "title", "director", "minutes"]);
+  await expect(answer(page)).toContainText('db.shelf.find({ kind: "movie" })');
+  await expect(said).toHaveText("1 movie found. It has no author: it has a director and a length.");
+  await popup(page).getByRole("radio", { name: /game/ }).check();
+  await expect(fields).toHaveText(["kind", "title", "players"]);
 });
 
 test("PostgreSQL has the same questions to try as SQL", async ({ page }) => {
@@ -147,6 +150,33 @@ test("PostgreSQL has the same questions to try as SQL", async ({ page }) => {
   await popup(page).getByRole("radio", { name: /2000 or later/ }).check();
   await expect(answer(page).getByRole("row")).toHaveCount(4);
 });
+
+for (const name of ["SQL", "MongoDB"]) {
+  for (const [text, whole] of [[100, true], [200, false]] as const) {
+    test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await open(page, name);
+      await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
+      for (const radio of await popup(page).getByRole("radio").all()) {
+        await radio.check();
+        const [cut, split] = await answer(page).evaluate((box) => {
+          const words = [...box.querySelectorAll("th, td")].flatMap((cell) => {
+            const node = cell.firstChild as Text;
+            return [...node.data.matchAll(/\S+/g)].map((m) => {
+              const range = document.createRange();
+              range.setStart(node, m.index);
+              range.setEnd(node, m.index + m[0].length);
+              return { word: m[0], lines: range.getClientRects().length };
+            });
+          });
+          return [box.scrollWidth - box.clientWidth, words.filter((w) => w.lines > 1).map((w) => w.word)];
+        });
+        expect(cut).toBe(0);
+        if (whole) expect(split).toEqual([]);
+      }
+    });
+  }
+}
 
 test("Tailwind CSS: every single name on the card does something", async ({ page }) => {
   await open(page, "Tailwind CSS");
