@@ -362,32 +362,32 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { bluon: resume },
     plain: {
       what: "BigQuery is Google's database for very large tables, such as every visit to a website. It can go through millions of rows in seconds.",
-      mine: "I worked with it at Bluon. The heavy counting belongs there, once. A dashboard should read the small result, so that it opens fast and costs little.",
+      mine: "I worked with it at Bluon. It should do the heavy counting one time and save the small result. A dashboard that reads only that opens fast and costs little.",
     },
     examples: [
       { say: "Count the visitors of each day in a week.", sample: "bigquery.sql", notRun: true },
-      { say: "Keep a small table with the visits per day, for a dashboard to read.", sample: "bigquery-daily.sql", notRun: true },
+      { say: "Keep a small table with the views of each page per day, for a dashboard to read.", sample: "bigquery-daily.sql", notRun: true },
     ],
     did: {
       bluon: { say: "Analytics data moved automatically from Google's cloud into the company's own databases.", text: "automated structuring data from big query to local production databases to serve internal teams real-time analytics", from: resume2025 },
     },
   },
   GA4: {
-    jobs: { xyian: kyle, bluon: resume, ikaun: resume2025 },
+    jobs: { xyian: kyle, bluon: resume, ikaun: kyle },
     plain: {
-      what: "GA4, short for Google Analytics 4, counts what visitors do on a website or in an app: which pages they open and which buttons they press.",
+      what: "GA4, short for Google Analytics 4, can count what visitors do on a website or in an app, such as which pages they open and which buttons they press.",
       mine: "I first decide which question the numbers have to answer, and measure only that. Then I check them against something we already know, because a wrong number looks as good as a right one.",
     },
     tryIt: "ga4",
     examples: [
-      { say: "Fetch Google's script only after a visitor has agreed.", sample: "ga4-consent.js" },
-      { say: "Count a search, after the visitor has agreed.", sample: "ga4.js" },
+      { say: "Do not count visitors whose browser sends a privacy signal.", sample: "ga4-privacy.js" },
+      { say: "Count a search, and how many books it found.", sample: "ga4.js" },
     ],
     did: {
-      bluon: { say: "Numbers on how people used the website and the phone apps.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
-      ikaun: { say: "The company's start with Google Analytics, to see how visitors used its website.", text: "Introduced the company to Google analytics and tracking customer web traffic.", from: resume2025 },
+      bluon: { say: "A way to see how people used the website and the phone apps.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
+      ikaun: { say: "The company's first use of Google Analytics, to follow the visits to its website.", text: "Introduced the company to Google analytics and tracking customer web traffic.", from: resume2025 },
     },
-    here: "Counts visits without Google's advertising features, and skips visitors whose browser asks not to be tracked.",
+    here: "Counts visits with Google's advertising features off, and skips visitors whose browser sends the privacy signal Global Privacy Control.",
   },
   "Web performance": {
     jobs: { xyian: resume2025, bluon: resume },
@@ -404,7 +404,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       xyian: { say: "Pages that fetch only what a visitor needs at that moment.", text: "Utilize tools such as lazy loading, code splitting, SSR to optimize performance.", from: resume2025 },
       bluon: { say: "Pages that are easier to read for color-blind people and that load faster.", text: "Redesigned pages for color-blind-safe contrast and faster loading.", from: resume },
     },
-    here: "Every page is made ahead of time, so the server has nothing left to work out.",
+    here: "Every page is made ahead of time, so the server only has to send it.",
   },
   "AI-agent workflows": {
     jobs: { cpt: resume, xyian: kyle },
@@ -629,11 +629,11 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: kyle, bluon: resume2025 },
     plain: {
       what: "Google Search Console shows how a website does in Google's search: what people typed, how often they saw the site, and what keeps a page from being found.",
-      mine: "I look for pages that many people see in the results and few open. Often the title does not say what the page offers, and that is a small repair.",
+      mine: "I look for pages that many people see in the results and few open. Often the title does not say what the page offers, and that is quick to fix.",
     },
     examples: [
       { say: "Tell Google which pages there are, and when they changed.", sample: "search-console.xml" },
-      { say: "Give a page the title and the summary that a search can show.", sample: "search-console-title.html" },
+      { say: "Give a page its title and summary for the search results, and name its main address.", sample: "search-console-title.html" },
     ],
     here: "Each build writes the list of pages that Google reads.",
   },

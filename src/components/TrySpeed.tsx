@@ -10,7 +10,7 @@ export function TrySpeed() {
       {(on) => (
         <>
           <p aria-live="polite" className="strong">
-            The page takes about {Math.round(seconds(on))} seconds.
+            Everything has arrived after about {Math.round(seconds(on))} seconds.
           </p>
           <table className="try-table">
             <caption className="sr-only">What the page has to fetch</caption>
@@ -27,7 +27,7 @@ export function TrySpeed() {
               </tr>
             </tbody>
           </table>
-          <p className="small quiet">A made-up page on a slow phone connection. KB, kilobytes, is how much has to come over.</p>
+          <p className="small quiet">A made-up page on a slow phone connection, and only the download is counted. KB (kilobytes) says how much has to be downloaded.</p>
         </>
       )}
     </TrySwitches>
