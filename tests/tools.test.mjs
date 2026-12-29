@@ -149,7 +149,7 @@ test("stopped copies are always replaced, also when one starts and another stops
 });
 
 test("GA4's rows are what the line of code sends, with only the details Google documents and never a name", () => {
-  const details = { page_view: { page_location: "Which page" }, search: { search_term: "Which word" }, share: { method: "How", item_id: "Which book" } };
+  const details = { page_view: { page_title: "Which page" }, search: { search_term: "Which word" }, share: { method: "How", item_id: "Which book" } };
   assert.ok(visits.length >= 3);
   for (const { ask, code, rows } of visits) {
     const sent = [];
