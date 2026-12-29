@@ -74,7 +74,8 @@ test("the Close button and a click outside close it, a click inside does not, an
 
 test("a code sample shows as written, and a long line scrolls inside its box", async ({ page }) => {
   await tool(page, "AWS").click();
-  const sample = popup(page).getByRole("region", { name: "AWS code sample" });
+  await popup(page).getByRole("button", { name: /^Show code: Share a private file/ }).click();
+  const sample = popup(page).getByRole("region", { name: /^Code: Share a private file/ });
   await expect(sample).toContainText("getSignedUrl(s3, get, { expiresIn: 300 })");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await sample.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(0);

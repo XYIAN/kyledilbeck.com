@@ -4,6 +4,8 @@ import { type ComponentType, type TouchEvent, useEffect, useEffectEvent, useRef,
 import { Examples } from "@/components/Examples";
 import { ServiceIcon } from "@/components/ServiceIcon";
 import { TryCss, TryTailwind } from "@/components/TryCss";
+import { TryActions, TryDocker, TryTerraform } from "@/components/TryDelivery";
+import { TryKubernetes } from "@/components/TryKubernetes";
 import { TryMongo } from "@/components/TryMongo";
 import { TryReact } from "@/components/TryReact";
 import { TryRest } from "@/components/TryRest";
@@ -224,7 +226,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   );
 }
 
-const tries: Record<TryIt, ComponentType> = { rest: TryRest, sql: TrySql, css: TryCss, tailwind: TryTailwind, react: TryReact, mongo: TryMongo };
+const tries: Record<TryIt, ComponentType> = { rest: TryRest, sql: TrySql, css: TryCss, tailwind: TryTailwind, react: TryReact, mongo: TryMongo, actions: TryActions, docker: TryDocker, terraform: TryTerraform, kubernetes: TryKubernetes };
 
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
   const Try = tool.tryIt && tries[tool.tryIt];

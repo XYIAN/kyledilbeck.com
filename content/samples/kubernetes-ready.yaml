@@ -1,0 +1,10 @@
+# Part of the same file, for each copy
+containers:
+  - name: api
+    image: example.com/books-api:1.4.2
+    # No visitors until this page answers
+    readinessProbe:
+      httpGet: { path: /ready, port: 3000 }
+    # Restarted when this one stops answering
+    livenessProbe:
+      httpGet: { path: /health, port: 3000 }
