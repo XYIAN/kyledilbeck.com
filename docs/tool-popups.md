@@ -48,7 +48,11 @@ resume itself.
 | React | Puts books on a reading pile of at most three, sees the count, the list and the boxes follow | `src/components/TryReact.tsx` |
 | Tailwind CSS | The same card as CSS, with Tailwind's short names; the names shown are the ones at work | `src/components/TryCss.tsx` |
 | PostgreSQL | The same as SQL | the same |
-| MongoDB | Picks a book, a film or a game from one list, sees that each record has its own fields | `src/content/mongo-demo.ts`; a test finds each record with the filter that is shown |
+| MongoDB | Picks a book, a movie or a game from one list, sees that each record has its own fields | `src/content/mongo-demo.ts`; a test finds each record with the filter that is shown |
+| GitHub Actions | Sends in a good change, one with a typing mistake or one that gives a wrong answer, sees which check stops it | `changes` in `src/content/delivery-demo.ts`; a test runs each line |
+| Docker | Runs a program on my computer, on a server, and on a server in its box | `places`, same file |
+| Terraform | Picks a change and reads what would be added, changed or deleted | `plans`, same file; the last lines are what Terraform prints, compared with the rows by a test |
+| Kubernetes | Stops one of three copies and sees a new one take its place; with none left the site is down | `src/components/TryKubernetes.tsx` |
 | CSS / SCSS | Turns four switches on and off, sees a card change and the line of CSS behind each switch | `src/components/TryCss.tsx` |
 
 A job with no text to base a sentence on shows its name and dates only.
@@ -76,7 +80,7 @@ type Tool = {
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   sample?: string;  // a file in content/samples
   plain?: { what: string; mine: string };  // turns on the new popup
-  tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo";  // something to play with, a component
+  tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
   did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
@@ -196,4 +200,5 @@ Each is its own pull request with its tests.
 11. Languages, with the SQL and CSS things to try.
 12. Front end, with the React and Tailwind things to try, and the row at large text.
 13. Back end and data, with the databases to try.
-14. The other tools, one group at a time.
+14. Cloud and delivery, with GitHub Actions, Docker, Terraform and Kubernetes to try.
+15. The other tools, one group at a time.

@@ -7,3 +7,5 @@ dd: Individually created flight programs in over 200 sites for automated 3D mode
 dd: Created in house image management app for site and RFI pictures called D-Bot (Java)
 bluon: automated structuring data from big query to local production databases to serve internal teams real-time analytics
 xyian: Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)
+media-capital: Automated CI/CD deployment pipelines using GitHub Actions and Docker, ensuring smooth updates to the AI-driven monitoring system.
+media-capital: Deployed applications on Linux-based cloud environments, optimizing server performance and security.

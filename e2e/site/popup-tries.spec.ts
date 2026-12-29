@@ -151,7 +151,53 @@ test("PostgreSQL has the same questions to try as SQL", async ({ page }) => {
   await expect(answer(page).getByRole("row")).toHaveCount(4);
 });
 
-for (const name of ["SQL", "MongoDB"]) {
+for (const [name, pick, says] of [
+  ["GitHub Actions", /typing mistake/, "Stopped"],
+  ["Terraform", /another region/, "deleted and made again"],
+  ["Docker", /only the program/, "does not start"],
+] as const) {
+  test(`${name}: another pick gives another answer, and only the short line is read out`, async ({ page }) => {
+    await open(page, name);
+    const said = answer(page).locator("[aria-live]");
+    await expect(said).not.toContainText(says);
+    await popup(page).getByRole("radio", { name: pick }).check();
+    await expect(said).toContainText(says);
+    await expect(answer(page).getByRole("rowheader")).not.toHaveCount(0);
+    await expect(title(page)).toHaveText(name);
+  });
+}
+
+test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "Kubernetes");
+  const said = popup(page).locator(".try-answer [aria-live]");
+  const stop = popup(page).getByRole("button", { name: /^Stop copy/ });
+  await expect(stop).toHaveText(["Stop copy 1", "Stop copy 2", "Stop copy 3"]);
+  await stop.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(said).toContainText("Copy 2 stopped. 2 copies still run, so the site stays up.");
+  await expect(stop).toHaveCount(2);
+  await page.keyboard.press("Enter"); // The place is empty for a moment: nothing to stop.
+  await page.keyboard.press("ArrowRight"); // And no step to the next tool.
+  await page.clock.runFor(3000);
+  await expect(said).toContainText("Copy 4 took its place. 3 copies are running.");
+  await expect(stop).toHaveText(["Stop copy 1", "Stop copy 4", "Stop copy 3"]);
+  await expect(stop.nth(1)).toBeFocused();
+  await expect(title(page)).toHaveText("Kubernetes");
+});
+
+test("Kubernetes: with every copy stopped the site is down, until new ones start", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "Kubernetes");
+  const said = popup(page).locator(".try-answer [aria-live]");
+  for (const n of [1, 2, 3]) await popup(page).getByRole("button", { name: `Stop copy ${n}` }).click();
+  await expect(said).toContainText("the site is down");
+  await page.clock.runFor(3000);
+  await expect(said).toContainText("3 copies are running.");
+  await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
+});
+
+for (const name of ["SQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
@@ -300,7 +346,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");

@@ -107,12 +107,13 @@ for (const [name, repo] of [["Express", "express-books-api"], ["AWS", "aws-priva
 }
 
 test("a sample that was only checked for syntax says so, and one that was run does not", async ({ page }) => {
-  await tool(page, "Azure").click();
-  await expect(popup(page).getByText("For illustration")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await tool(page, "PHP").click();
-  await expect(popup(page).getByText("Written for this page")).toBeVisible();
-  await expect(popup(page).getByText("For illustration")).toHaveCount(0);
+  for (const [name, notRun] of [["Azure", 1], ["PHP", 0]] as const) {
+    await tool(page, name).click();
+    await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
+    await expect(popup(page).getByText("Written for this page")).toBeVisible();
+    await expect(popup(page).getByText("For illustration")).toHaveCount(notRun);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {
