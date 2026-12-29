@@ -39,7 +39,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume2025, ikaun: resume2025, "media-capital": kyle, freelance: kyle },
     plain: {
       what: "TypeScript is a language for building websites and apps. It works like a spell checker for code: it points out many mistakes while you type, before a visitor can run into them.",
-      mine: "I use it for whole applications, and for sets of ready-made parts that other developers build with.",
+      mine: "I describe the shape of the data first, so many mistakes cannot even be written. When I change it in one place, I see every other place that has to change too.",
     },
     examples: [
       { say: "Say what a book is, so a mistake shows up at once.", sample: "typescript-shape.ts" },
@@ -57,7 +57,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: resume, bluon: resume2025, ikaun: resume2025, "media-capital": resume, dd: resume2025 },
     plain: {
       what: "Python is a language that reads almost like English. People use it to automate chores, to work with data, and for the part of a website you do not see.",
-      mine: "I use it for the programs behind web applications, and for work that should run by itself.",
+      mine: "I often use it to connect things: read from one place, check it, pass it on. I write such jobs so that running them twice does no harm.",
     },
     examples: [
       { say: "Put the date a photo was last saved in its file name.", sample: "python-rename.py" },
@@ -73,7 +73,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, ikaun: kyle },
     plain: {
       what: "C# (say \"C sharp\") is a language from Microsoft that many companies use for their business software.",
-      mine: "I use it for the part of a system that holds the data and the rules, behind the screens.",
+      mine: "It checks much of the work before the program ever runs. I make the code deal with a missing value, so it is never a surprise for the person using it.",
     },
     examples: [
       { say: "Check a new book, and say what is wrong in plain words.", sample: "csharp-check.cs" },
@@ -88,7 +88,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { yamaha: resume, bluon: resume2025, dd: resume2025 },
     plain: {
       what: "Java is a language that has run large business systems for many years.",
-      mine: "I use it for the services that give screens their data.",
+      mine: "I built services for a worldwide dealer system with it. In a system that large I change one small piece at a time, so that what works keeps working.",
     },
     examples: [
       { say: "Lend a book to one person only, even if two ask at once.", sample: "java-lend.java" },
@@ -103,7 +103,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: kyle, bluon: resume },
     plain: {
       what: "PHP is the language behind many websites, WordPress among them. It puts the page together before it is sent to you.",
-      mine: "I know it from older sites, which I rebuild with newer tools.",
+      mine: "I know it from older sites. Before I replace one, I write down what it really does, because the old code is often the only place where the rules are kept.",
     },
     examples: [
       { say: "Greet a visitor by the time of day where the website runs.", sample: "php-greeting.php" },
@@ -117,7 +117,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume, ikaun: resume, "media-capital": resume, freelance: resume, dd: resume },
     plain: {
       what: "React is a tool for building websites and apps from small parts, like building blocks. When something changes, it updates every place that shows it.",
-      mine: "It is what I build most screens with, this page included. I have also taught it to other developers.",
+      mine: "I keep each fact in one place and let the screen follow from it, so two parts of a page can never disagree. I have also taught it to other developers.",
     },
     tryIt: "react",
     examples: [
@@ -141,7 +141,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, xyian: resume, bluon: resume2025 },
     plain: {
       what: "Next.js builds whole websites on top of React. It can prepare pages ahead of time, so they open quickly and search engines can read them.",
-      mine: "I use it for complete websites and web applications. This site is one of them.",
+      mine: "For every page I decide when it is made: ahead of time, or when somebody asks for it. Ahead of time is fastest, so I start there. This site is made that way.",
     },
     examples: [
       { say: "Make one page per book ahead of time, so nobody waits for it.", sample: "nextjs.tsx" },
@@ -158,7 +158,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { bluon: resume, ikaun: resume },
     plain: {
       what: "React Native is for building phone apps. Most of the code is written once and works on both iPhone and Android.",
-      mine: "I use it to add features to phone apps, working much as I do with React on the web.",
+      mine: "I built features for phone apps with it. On a phone the connection drops and space is short, so an app has to cope with both.",
     },
     examples: [
       { say: "A list of books you can tap.", sample: "react-native.tsx" },
@@ -261,7 +261,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: kyle, yamaha: resume, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
     plain: {
       what: "A REST API is how two programs talk over the internet. One asks a clear question, such as \"Show me book 42\", and the other sends back the answer. Most apps on your phone do this all day.",
-      mine: "I build both sides: the part that answers, and the screens that ask.",
+      mine: "I agree on the questions and answers first, so both sides can be built at the same time. When something goes wrong, the answer says clearly what.",
     },
     tryIt: "rest",
     examples: [
@@ -351,7 +351,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: resume2025, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
     plain: {
       what: "JavaScript is what makes a web page do something when you press a button. Every web browser understands it.",
-      mine: "I use it on both sides: in the page you see, and in the programs behind it.",
+      mine: "I let the browser do what it already does well, and send as little code as I can. Less code means a page that opens faster.",
     },
     examples: [
       { say: "Count the likes when somebody presses a button.", sample: "javascript-press.js" },
@@ -372,7 +372,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { yamaha: kyle, bluon: resume2025, dd: resume2025 },
     plain: {
       what: "SQL is how you ask a database a question. The databases it works with are sets of tables, like spreadsheets, that can hold millions of rows.",
-      mine: "I use it to find, count and combine what a business knows.",
+      mine: "I let the database do the heavy work and fetch only what the screen needs. When a question is slow, I first look at how the database searches.",
     },
     tryIt: "sql",
     examples: [
@@ -387,7 +387,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
     plain: {
       what: "HTML is the skeleton of every web page. It says what each part is: a heading, a picture, a button.",
-      mine: "I write it so that as many people as possible can use the page, including those who use only a keyboard, or a program that reads the page aloud.",
+      mine: "I pick the element that means what it does: a real button, a real heading. Then keyboards, screen readers and search engines understand the page.",
     },
     examples: [
       { say: "Describe a picture for people who cannot see it.", sample: "html-picture.html" },
@@ -408,7 +408,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: kyle, ikaun: resume2025, "media-capital": kyle, freelance: kyle, dd: resume2025 },
     plain: {
       what: "CSS is how a page gets its look: colors, sizes, spacing and movement. SCSS is a handier way to write it.",
-      mine: "I keep the sizes and colors in one place, so one change shows everywhere.",
+      mine: "I keep sizes and colors in one place and start with the smallest screen. A long name or large text must not break the page.",
     },
     tryIt: "css",
     examples: [
@@ -426,7 +426,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { bluon: resume2025 },
     plain: {
       what: "Redux Toolkit keeps what many parts of an app need in one place, such as the contents of a shopping cart. Then every screen shows the same, up-to-date information.",
-      mine: "I use it when many screens need the same information. For a small app I leave it out.",
+      mine: "I worked with it at Bluon. One shared place makes a large app easier to follow, but it is extra work, so only what many screens share belongs there.",
     },
     examples: [
       { say: "Add a book to the shelf that all screens share.", sample: "redux-toolkit.ts" },
@@ -437,7 +437,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: code, yamaha: kyle },
     plain: {
       what: "PrimeReact is a box of ready-made parts for React, such as tables, menus and calendars.",
-      mine: "I use it so that my time goes into what makes an app special, not into building one more table.",
+      mine: "I take the ready-made part for what is hard to build well, such as a table that sorts and filters. Then I check it with the keyboard and fit it to the product's own look.",
     },
     examples: [
       { say: "A table of books you can sort and search.", sample: "primereact.tsx" },
@@ -449,7 +449,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { yamaha: kyle, bluon: kyle },
     plain: {
       what: "MUI is a box of ready-made parts for React, such as buttons, forms and menus. Its look follows Google's design rules, and you can change it.",
-      mine: "I use it to build forms and screens that all look and work the same way.",
+      mine: "I worked with it at Yamaha and Bluon. Its strength is the theme: set colors and sizes once, and the whole app follows.",
     },
     examples: [
       { say: "A title field that says when it is empty, and a Save button that waits for it.", sample: "mui.tsx" },
@@ -460,7 +460,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: resume2025 },
     plain: {
       what: "Tailwind CSS is a quick way to style a page. You put short names on each part, such as \"text-center\", and each name changes one thing.",
-      mine: "I use it to place things on a page, and to try out a look quickly.",
+      mine: "It keeps the look right beside the part it belongs to, so I can change one part without breaking another. When the same names keep coming back, I make them one part.",
     },
     tryIt: "tailwind",
     examples: [
