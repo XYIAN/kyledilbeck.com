@@ -6,6 +6,7 @@ import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
+import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
 import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
@@ -78,8 +79,8 @@ test("the new popup has plain words, examples, and one thing done at every job",
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
 });
 
-test("every language and front-end tool has the new popup", () => {
-  const done = ["Languages", "Front end"];
+test("every language, front-end and back-end tool has the new popup", () => {
+  const done = ["Languages", "Front end", "Back end and data"];
   assert.deepEqual(skills.filter((s) => done.includes(s.group)).flatMap((s) => s.items).filter((n) => !tools[n].plain), []);
 });
 
@@ -95,6 +96,18 @@ test("the SQL to try gives exactly the rows the popup shows", () => {
     assert.equal(columns.length, found[0].length, ask);
     assert.ok(says.startsWith(`${rows.length} `), `${ask}: says ${says}`);
   }
+});
+
+test("the MongoDB to try finds exactly one record with each filter, and no two have the same fields", () => {
+  assert.ok(finds.length >= 3);
+  for (const { ask, found, query, record } of finds) {
+    // The filter in the line on the page, for example { kind: "film" }.
+    const [, field, value] = query.match(/^db\.shelf\.find\(\{ (\w+): "([^"]+)" \}\)$/) ?? assert.fail(`${ask}: ${query}`);
+    assert.deepEqual(shelf.filter((r) => r[field] === value), [record], ask);
+    assert.ok(found.startsWith(`1 ${value} found`), found);
+  }
+  const fields = shelf.map((r) => Object.keys(r).sort().join());
+  assert.equal(new Set(fields).size, shelf.length, "the point is that the fields differ");
 });
 
 test("the answers to try are what a real server would say", () => {
