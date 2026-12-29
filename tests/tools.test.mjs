@@ -148,15 +148,16 @@ test("stopped copies are always replaced, also when one starts and another stops
   assert.match([{ stop: 0 }, { stop: 1 }, { stop: 2 }].reduce(copiesStep, threeCopies).said, /site is down/);
 });
 
-test("GA4's rows are what the line of code sends, and no name is in it", () => {
+test("GA4's rows are what the line of code sends, with only the details Google documents and never a name", () => {
+  const details = { page_view: { page_location: "Which page" }, search: { search_term: "Which word" }, share: { method: "How", item_id: "Which book" } };
   assert.ok(visits.length >= 3);
   for (const { ask, code, rows } of visits) {
     const sent = [];
     new Function("gtag", code)((...a) => sent.push(a));
     assert.equal(sent.length, 1, ask);
-    const [kind, event, details] = sent[0];
+    const [kind, event, params] = sent[0];
     assert.equal(kind, "event");
-    assert.deepEqual(rows.map((r) => r[1]), [event, ...Object.values(details), "Not sent"], ask);
+    assert.deepEqual(rows, [["Google's name for it", event], ...Object.entries(params).map(([k, v]) => [details[event][k], v]), ["Your name", "Not sent"]], ask);
   }
 });
 

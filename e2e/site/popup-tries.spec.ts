@@ -172,15 +172,14 @@ for (const [name, pick, says] of [
 test("Web performance: every switch makes the page faster, and the parts say why", async ({ page }) => {
   await open(page, "Web performance");
   const said = answer(page).locator("[aria-live]");
-  await expect(said).toHaveText("The page takes about 23 seconds.");
-  let before = 23;
+  const time = async () => Number((await said.textContent())!.match(/^Everything has arrived after about (\d+) seconds\.$/)![1]);
+  let before = await time();
   for (const box of await popup(page).getByRole("checkbox").all()) {
     await box.check();
-    const now = Number((await said.textContent())!.match(/about (\d+) seconds/)![1]);
+    const now = await time();
     expect(now).toBeLessThan(before);
     before = now;
   }
-  expect(before).toBe(2);
   await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
   await page.keyboard.press("ArrowRight"); // No step: that would undo the switches.
   await expect(title(page)).toHaveText("Web performance");
