@@ -228,13 +228,15 @@ for (const name of ["SQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) 
 
 test("with text at 200% on a small phone no tool is wider than its popup, and Close is in reach", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const text = (size: string) => page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
   const tooWide: string[] = [];
   for (const name of names) {
     await open(page, name);
     await expect(title(page)).toHaveText(name);
+    await text("200%");
     if (await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)) tooWide.push(name);
     await page.keyboard.press("Escape");
+    await text("");
   }
   expect(tooWide).toEqual([]);
 });

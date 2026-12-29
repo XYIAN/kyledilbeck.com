@@ -1,6 +1,7 @@
 # The service may read these secrets, and change none
 az role assignment create \
-  --assignee "$SERVICE_ID" \
+  --assignee-object-id "$SERVICE_ID" \
+  --assignee-principal-type ServicePrincipal \
   --role "Key Vault Secrets User" \
   --scope "$VAULT_ID"
 

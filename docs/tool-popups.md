@@ -51,8 +51,8 @@ resume itself.
 | MongoDB | Picks a book, a movie or a game from one list, sees that each record has its own fields | `src/content/mongo-demo.ts`; a test finds each record with the filter that is shown |
 | GitHub Actions | Sends in a good change, one with a typing mistake or one that gives a wrong answer, sees which check stops it | `changes` in `src/content/delivery-demo.ts`; a test runs each line |
 | Docker | Runs a program on my computer, on a server, and on a server in its box | `places`, same file |
-| Terraform | Picks a change and reads what would be added, changed or deleted | `plans`, same file; the last lines are what Terraform prints, compared with the rows by a test |
-| Kubernetes | Stops one of three copies and sees a new one take its place; with none left the site is down | `src/components/TryKubernetes.tsx` |
+| Terraform | Picks a change and reads what would be added, changed or deleted | `plans`, same file; the line below the rows is the one Terraform prints, compared with the rows by a test |
+| Kubernetes | Stops one of three copies and sees a new one take its place; with none left the site is down | `src/lib/copies.ts` |
 | CSS / SCSS | Turns four switches on and off, sees a card change and the line of CSS behind each switch | `src/components/TryCss.tsx` |
 
 A job with no text to base a sentence on shows its name and dates only.

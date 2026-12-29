@@ -306,7 +306,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     examples: [
       { say: "Set up a place for a small service, with an identity of its own.", sample: "azure.sh", notRun: true },
-      { say: "Let a service use a password without writing it down anywhere.", sample: "azure-secret.sh", notRun: true },
+      { say: "Let a service use a password that is kept in a safe, not in the code.", sample: "azure-secret.sh", notRun: true },
     ],
     did: {
       cpt: { say: "Part of the company's internal operations platform, which runs on Azure, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.", from: resume },
@@ -320,7 +320,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     tryIt: "terraform",
     examples: [
-      { say: "Set up a place in the cloud that cannot be deleted by accident.", sample: "terraform.tf", notRun: true },
+      { say: "Set up a place in the cloud that Terraform refuses to delete.", sample: "terraform.tf", notRun: true },
       { say: "Accept “test” or “live”, and refuse anything else.", sample: "terraform-choice.tf", notRun: true },
     ],
     did: {
@@ -354,7 +354,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     },
     examples: [
       { say: "Build the site, and send old addresses to the new ones.", sample: "netlify.toml" },
-      { say: "Tell browsers to run only the site's own scripts.", sample: "netlify-headers.toml" },
+      { say: "Tell browsers to run only the site's own scripts.", sample: "netlify-headers.toml", notRun: true },
     ],
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
@@ -550,7 +550,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   Docker: {
     jobs: { bluon: resume2025, "media-capital": resume2025 },
     plain: {
-      what: "Docker packs a program in a box, together with everything it needs. The box then runs the same way on every computer.",
+      what: "Docker packs a program in a box, together with everything it needs. The box then runs the same way on almost every computer.",
       mine: "I worked with it at Bluon and Media Capital. It ends “but it works on my computer”, as long as the box stays small and holds no passwords.",
     },
     tryIt: "docker",

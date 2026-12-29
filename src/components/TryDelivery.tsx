@@ -32,4 +32,4 @@ function TryOutcome({ legend, items, code }: { legend: string; items: readonly O
 
 export const TryActions = () => <TryOutcome legend="Try it: send in a change" items={changes} code="The line that was sent in:" />;
 export const TryDocker = () => <TryOutcome legend="Try it: run a program somewhere else" items={places} code="The line that starts it:" />;
-export const TryTerraform = () => <TryOutcome legend="Try it: ask for a change, read the plan" items={plans} code="The last line of the plan, before anything happens:" />;
+export const TryTerraform = () => <TryOutcome legend="Try it: ask for a change, read the plan" items={plans} code="The line that sums up the plan, before anything happens:" />;
