@@ -22,7 +22,10 @@ A part with nothing to show is left out. Every tool has at least one job (since 
 For a visitor who has never written code. REST APIs was the first; the tools follow group by group, and a tool without
 `plain` keeps the layout above until its turn. From top to bottom:
 
-1. **In plain words** (`plain`): what the tool is, then what Kyle does with it. No technical word without a plain one.
+1. **In plain words** (`plain`): what the tool is, then how Kyle works with it. No technical word without a plain one.
+   The second part shows a developer's judgment in one to three short sentences: what the tool is good at, what to
+   watch for, what he does about it. Not "I use it for small services" (Kyle, 2026-12-28: "too basic"). A tool from a
+   past job is in the past tense. No resume backs these lines, so each one needs his yes.
 2. **Try it** (`tryIt`, the tools in the table below). For REST APIs (`src/components/TryRest.tsx`): pick one of three questions to a small library and see
    the answer: a book, a new book saved, a book that is not there. The answers are fixed data in
    `src/content/rest-demo.ts`. Nothing is sent anywhere, and the popup says so.

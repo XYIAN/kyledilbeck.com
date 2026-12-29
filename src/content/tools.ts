@@ -173,7 +173,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, ikaun: resume },
     plain: {
       what: ".NET (say \"dot net\") is Microsoft's toolbox for building programs, such as the services behind a company's software. Most people write C# with it.",
-      mine: "I use it for the services behind business applications, and to move older programs to a newer version.",
+      mine: "I keep the rules here, behind the screens: who may do what, and what counts as valid. Every app then gets the same answer.",
     },
     examples: [
       { say: "Save a new book, or say what is missing.", sample: "dotnet-add.cs" },
@@ -188,7 +188,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: resume, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume },
     plain: {
       what: "Node.js runs JavaScript outside the web browser. So one language can serve both the page you see and the program behind it.",
-      mine: "I use it for the programs behind websites, and for small tools that do a chore.",
+      mine: "It is at its best with many small requests at once, because it does not stand still while it waits for a database. Heavy calculations I give to something else.",
     },
     examples: [
       { say: "Answer a visitor, with nothing extra installed.", sample: "nodejs-server.mjs" },
@@ -203,7 +203,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: resume },
     plain: {
       what: "Django is a complete kit for building web applications in Python. It comes with sign-in, a way to store data and pages to manage the content.",
-      mine: "I use it when an application needs most of that from the first day.",
+      mine: "I let it handle what is easy to get wrong, such as passwords and database changes, and spend my time on what makes the product special.",
     },
     examples: [
       { say: "A page to list, filter and search the books, in a few lines.", sample: "django-admin.py" },
@@ -217,7 +217,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: resume, "media-capital": resume2025 },
     plain: {
       what: "FastAPI is a kit for building web services in Python. It checks what comes in, and writes the guide for other developers by itself.",
-      mine: "I use it for services that send data to a website or a dashboard.",
+      mine: "I describe once what valid data looks like. Bad requests are then refused at the door, and the guide for other developers stays up to date.",
     },
     examples: [
       { say: "Refuse a book with no title or an impossible year.", sample: "fastapi.py" },
@@ -232,7 +232,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { "media-capital": resume },
     plain: {
       what: "Flask is a small kit for building websites and web services in Python. It starts with very little, and you add what you need.",
-      mine: "I use it for small services that do one job.",
+      mine: "I built an automatic testing system with it. Flask suits that kind of work: a small core, and only the parts the job needs.",
     },
     examples: [
       { say: "Download the list of books as a spreadsheet file.", sample: "flask-download.py" },
@@ -246,7 +246,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { cpt: resume, xyian: kyle, bluon: resume2025 },
     plain: {
       what: "PostgreSQL is a database: it keeps records safe and organized, and finds the right ones quickly. It is free to use, and you ask it questions in SQL.",
-      mine: "I use it for data that must be right, such as who has which book.",
+      mine: "I put the important rules in the database itself, such as one open loan per book. Then they hold even when a program has a mistake.",
     },
     tryIt: "sql",
     examples: [
@@ -477,7 +477,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { bluon: resume2025 },
     plain: {
       what: "MongoDB is a database that keeps each record like a small document. Two records in the same list can have different fields.",
-      mine: "I use it when the records differ a lot from each other.",
+      mine: "I worked with it at Bluon. It is quick to change, but the program has to keep the data tidy, so I choose it only when records really differ.",
     },
     tryIt: "mongo",
     examples: [
@@ -497,7 +497,7 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     jobs: { xyian: kyle, bluon: resume2025 },
     plain: {
       what: "Express is a small add-on for Node.js, which runs JavaScript on a server. When a request comes in from the web, it decides which piece of code answers it.",
-      mine: "I use it for small web services. One of my example projects is linked below.",
+      mine: "It does little by itself, so the order is up to me: check who is asking, check what they sent, then answer. I plan for errors from the start.",
     },
     examples: [
       { say: "Refuse a book without a title.", sample: "express.mjs" },
