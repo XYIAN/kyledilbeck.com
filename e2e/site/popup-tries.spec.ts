@@ -66,7 +66,7 @@ test("SQL: a year stays in one piece on a small phone, and only a short line is 
   expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
   await popup(page).getByRole("radio", { name: /2000 or later/ }).check();
   await expect(answer(page).locator("[aria-live]")).toHaveText("3 books found.");
-  await expect(answer(page).locator("[aria-live] table")).toHaveCount(0);
+  await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
 });
 
 for (const name of ["SQL", "REST APIs"]) {
@@ -162,6 +162,7 @@ for (const [name, pick, says] of [
     await expect(said).not.toContainText(says);
     await popup(page).getByRole("radio", { name: pick }).check();
     await expect(said).toContainText(says);
+    await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
     await expect(answer(page).getByRole("rowheader")).not.toHaveCount(0);
     await expect(title(page)).toHaveText(name);
   });
@@ -177,6 +178,7 @@ test("Kubernetes: a new copy takes the place of a stopped one, and the focus sta
   await page.keyboard.press("Enter");
   await expect(said).toContainText("Copy 2 stopped. 2 copies still run, so the site stays up.");
   await expect(stop).toHaveCount(2);
+  await expect(popup(page).getByRole("button", { name: "Copy 4 is starting" })).toBeFocused();
   await page.keyboard.press("Enter"); // The place is empty for a moment: nothing to stop.
   await page.keyboard.press("ArrowRight"); // And no step to the next tool.
   await page.clock.runFor(3000);
@@ -223,6 +225,19 @@ for (const name of ["SQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) 
     });
   }
 }
+
+test("with text at 200% on a small phone no tool is wider than its popup, and Close is in reach", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const tooWide: string[] = [];
+  for (const name of names) {
+    await open(page, name);
+    await expect(title(page)).toHaveText(name);
+    if (await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)) tooWide.push(name);
+    await page.keyboard.press("Escape");
+  }
+  expect(tooWide).toEqual([]);
+});
 
 test("Tailwind CSS: every single name on the card does something", async ({ page }) => {
   await open(page, "Tailwind CSS");
@@ -352,6 +367,10 @@ for (const scheme of ["dark", "light"] as const) {
       await page.waitForLoadState("networkidle");
       await open(page, name);
       for (const box of await popup(page).getByRole("checkbox").all()) if (await box.isEnabled()) await box.check();
+      if (name === "Kubernetes") {
+        await page.clock.install(); // The copy keeps starting while axe looks.
+        await popup(page).getByRole("button", { name: "Stop copy 2" }).click();
+      }
       await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);

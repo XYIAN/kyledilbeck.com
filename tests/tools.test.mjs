@@ -11,6 +11,7 @@ import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
 import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
+import { copiesStep, threeCopies } from "../src/lib/copies.ts";
 
 const names = skills.flatMap((s) => s.items);
 const resume2025 = readFileSync(new URL("./resume-2025.txt", import.meta.url), "utf8");
@@ -115,10 +116,10 @@ test("the changes to try pass or fail the checks exactly as the popup says", () 
   const passes = ({ code }) => {
     try {
       const total = new Function("prices", `return ${code}`)([2, 3]);
-      return total === 5 ? ["Passed", "Passed", "Yes"] : ["Passed", "Failed", "No"];
+      return total === 5 ? ["Passed", "Passed", "Can go live"] : ["Passed", "Failed", "Stays out"];
     } catch (error) {
       assert.ok(error instanceof ReferenceError, String(error));
-      return ["Failed", "Not run", "No"];
+      return ["Failed", "Not run", "Stays out"];
     }
   };
   assert.equal(new Set(changes.map((c) => c.rows.map((r) => r[1]).join())).size, 3, "three different endings");
@@ -132,6 +133,17 @@ test("Terraform's last line counts what the rows say", () => {
     const again = count("Deleted and made again");
     assert.equal(code, `Plan: ${count("Added") + again} to add, ${count("Changed")} to change, ${count("Deleted") + again} to destroy.`, ask);
   }
+});
+
+test("stopped copies are always replaced, also when one starts and another stops at the same moment", () => {
+  const all = [{ stop: 1 }, { start: 4 }, { stop: 0 }, { start: 5 }].reduce(copiesStep, threeCopies);
+  assert.deepEqual(all.slots, [{ n: 5, running: true }, { n: 4, running: true }, { n: 3, running: true }]);
+  assert.match(all.said, /^Copy 5 took its place\. 3 copies are running\.$/);
+  // A second press on the same place does nothing, and so does the start of a copy that is not there.
+  const once = copiesStep(threeCopies, { stop: 1 });
+  assert.equal(copiesStep(once, { stop: 1 }), once);
+  assert.equal(copiesStep(once, { start: 9 }), once);
+  assert.match([{ stop: 0 }, { stop: 1 }, { stop: 2 }].reduce(copiesStep, threeCopies).said, /site is down/);
 });
 
 test("a program to try works only where nothing is missing", () => {
