@@ -199,12 +199,17 @@ test("Kubernetes: with every copy stopped the site is down, until new ones start
   await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
 });
 
-for (const name of ["SQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) {
+for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await open(page, name);
       await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
+      // As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider.
+      await popup(page).evaluate((d) => {
+        if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
+        d.style.letterSpacing = "0.03em";
+      });
       for (const radio of await popup(page).getByRole("radio").all()) {
         await radio.check();
         const [cut, split] = await answer(page).evaluate((box) => {
