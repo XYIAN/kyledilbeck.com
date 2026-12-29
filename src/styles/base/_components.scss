@@ -748,6 +748,7 @@ html:has(.popup[open]) {
 }
 
 .try-answer {
+  container-type: inline-size;
   overflow: hidden;
   padding: var(--space-4);
   border-left: var(--stroke-height) solid var(--primary);
@@ -792,7 +793,13 @@ html:has(.popup[open]) {
     padding: var(--space-1) var(--space-3) var(--space-1) 0;
     border-bottom: var(--border-width) solid var(--surface-border);
     vertical-align: top;
-    overflow-wrap: anywhere;
+    // Every column keeps room for its longest word.
+    overflow-wrap: break-word;
+
+    // Large text on a small phone: a word may break, or the table would be cut off.
+    @container (width < 13rem) {
+      overflow-wrap: anywhere;
+    }
   }
 
   // The years and the counts stay whole.
