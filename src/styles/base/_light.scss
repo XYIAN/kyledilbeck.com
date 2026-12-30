@@ -122,6 +122,16 @@ body::before {
   font-weight: normal;
 }
 
+.work-more {
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+// Gets the focus from "Show more". Keeps clear of the header and of the floating Book a Call.
+.work-title {
+  scroll-margin-block: var(--header-space) var(--badge-space);
+}
+
 .work-held {
   display: none;
 

@@ -25,7 +25,7 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   }
   await button(page, "Client sites").click();
   expect(await titles(page)).toEqual(CLIENT);
-  await expect(line(page)).toHaveText("Client sites: 3 of 6 projects");
+  await expect(line(page)).toHaveText("Client sites: 3 of 3 projects");
   await expect(line(page)).toHaveRole("status"); // Read out when it changes.
   await expect(button(page, "Client sites")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Featured")).toHaveAttribute("aria-pressed", "false");
@@ -34,16 +34,18 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   expect(cspViolations).toEqual([]);
 });
 
-test("the buttons work by keyboard and keep the focus", async ({ page, calendlyRequests }) => {
+test("the buttons work by keyboard and keep the focus", async ({ page, browserName, calendlyRequests }) => {
   void calendlyRequests;
+  // As it comes, Safari on a Mac goes to buttons with Option+Tab only.
+  const option = browserName === "webkit" ? "Alt+" : "";
   await page.goto("/portfolio/");
   await button(page, "Featured").focus();
-  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) await page.keyboard.press(`${option}Tab`);
   await expect(button(page, "My own work")).toBeFocused();
   await page.keyboard.press("Enter");
   expect(await titles(page)).toEqual(OWN);
   await expect(button(page, "My own work")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press(`${option}Shift+Tab`);
   await page.keyboard.press("Space");
   expect(await titles(page)).toEqual(CLIENT);
 });
@@ -111,6 +113,84 @@ test("a card that is not shown fetches nothing, and a running clip pauses when i
   expect(asked.filter((a) => /motion-lab|mumbo/.test(a))).toEqual([]);
   await page.evaluate(() => document.getElementById("held")!.remove());
   await expect.poll(() => asked.filter((a) => /motion-lab|mumbo/.test(a)).length).toBeGreaterThanOrEqual(3);
+});
+
+const more = (page: Page) => page.getByRole("button", { name: /^Show \d+ more projects?$/ });
+
+/** The page with fewer cards at a time, so that the six real cards are enough to see "Show more" at work. */
+async function openInSteps(page: Page, step: number, address = "/portfolio/") {
+  await page.route(/\/portfolio\/(\?.*)?$/, async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue(); // Next.js asks for the page ahead of time.
+    const answer = await route.fetch();
+    const html = await answer.text();
+    const parts = html.split('\\"step\\":8');
+    expect(parts).toHaveLength(2);
+    // The changed script no longer has the hash that the page's policy asks for.
+    await route.fulfill({ response: answer, body: parts.join(`\\"step\\":${step}`).replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "") });
+  });
+  await page.goto(address);
+}
+
+test("Show more on the opening view brings the other cards below, and the focus goes to the first of them", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.goto("/portfolio/");
+  await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
+  await more(page).focus();
+  await page.keyboard.press("Enter");
+  expect(await titles(page)).toEqual([...FEATURED, "Bluon", "Open source"]);
+  await expect(page.getByRole("heading", { name: "Bluon" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Bluon" })).toBeInViewport();
+  await expect(line(page)).toHaveText("All: 6 of 6 projects");
+  await expect(button(page, "All")).toHaveAttribute("aria-pressed", "true");
+  await expect(more(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\?show=all$/);
+  // Nothing more to show in a category either.
+  await button(page, "Client sites").click();
+  await expect(more(page)).toHaveCount(0);
+});
+
+test("Show more adds a few at a time until all are there, and a switch starts again", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await openInSteps(page, 2, "/portfolio/?show=all");
+  await expect(line(page)).toHaveText("All: 2 of 6 projects");
+  await more(page).click();
+  expect(await titles(page)).toEqual(FEATURED);
+  await expect(line(page)).toHaveText("All: 4 of 6 projects");
+  await expect(page.getByRole("heading", { name: "Mumbo Beatz" })).toBeFocused();
+  await button(page, "My own work").click();
+  await expect(line(page)).toHaveText("My own work: 2 of 3 projects");
+  await expect(more(page)).toHaveAccessibleName("Show 1 more project");
+  await more(page).click();
+  expect(await titles(page)).toEqual(OWN);
+  await expect(more(page)).toHaveCount(0);
+  await button(page, "All").click();
+  await expect(line(page)).toHaveText("All: 2 of 6 projects");
+});
+
+test("a card held back fetches nothing until Show more brings it", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  const client = () => asked.filter((a) => /work-(mumbo|juan)/.test(a)).length;
+  await page.setViewportSize({ width: 1280, height: 3000 });
+  await openInSteps(page, 1, "/portfolio/?show=own");
+  await expect(line(page)).toHaveText("My own work: 1 of 3 projects");
+  await page.waitForTimeout(1500);
+  // The page opened on Featured for a moment, so count from here.
+  asked.length = 0;
+  await page.waitForTimeout(500);
+  expect(client()).toBe(0);
+  expect(await page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, false]);
+  await more(page).click();
+  await expect.poll(() => page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, true]);
+});
+
+test("without JavaScript there is no Show more", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/portfolio/");
+  await expect(more(page)).toHaveCount(0);
+  await context.close();
 });
 
 test("new cards rise once, those that stay do not move, and with motion off nothing does", async ({ page, calendlyRequests }) => {
