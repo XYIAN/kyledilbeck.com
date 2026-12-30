@@ -47,9 +47,9 @@ export function Consent() {
 
   return (
     <section ref={box} className="consent" aria-label="Cookie choice" tabIndex={-1}>
-      <div className="stack-2">
+      <div>
         <p className="strong">May I count your visit?</p>
-        <p className="small">If you accept, Google Analytics sets cookies and shows me which pages people read. Not for advertising.</p>
+        <p className="small">If you accept, Google Analytics sets cookies to count which pages people read. Not for ads.</p>
       </div>
       <div className="consent-buttons">
         <button type="button" className="btn" onClick={() => answer(false)}>
