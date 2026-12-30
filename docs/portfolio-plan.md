@@ -2,56 +2,119 @@
 
 Status: a plan. Nothing here is built. The choices at the end are Kyle's.
 
-Kyle, 2026-12-30: "i want to slowly replace the other cards with more items like gatewright and motion lab".
+## What Kyle decided (2026-12-30)
 
-Today the page has six cards: two of Kyle's own builds with a clip (Gatewright, Motion Lab) and four older ones (Bluon,
-Mumbo Beatz, Juan Ruiz Sourcing, Open source).
+- **The older cards stay for now:** "maybe we can keep them for now and set it up like a search where it shows the
+  features ones that i pick but then users cna click to toggle between all or client sites or my perosnal sites and
+  games [...] in the future i might want to remove some or fine tune".
+- **A "show more" button** "for more cards if user wants to see mroe (and if we have more)".
+- **Order from the data:** "maybe we can even rank them in the json etc so we can have feauted then shown by rank and hten
+  sort by release date or similar".
 
-## How many cards
+An earlier version of this plan had a limit of six own builds, no filter, and cards that leave. These answers replace that.
 
-Measured on 2026-12-30 with copies of the two clips, next to the four older cards:
+## What a visitor sees
 
-| Cards with a clip | Page speed (Lighthouse, phone) | Cards on a phone | Cards on a laptop | Clip files if one scrolls through |
-|---|---|---|---|---|
-| 2 (today) | 100 | 3.0 screens | 1.8 screens | 1.3 MB |
-| 4 | 100 | 4.1 screens | 2.5 screens | 2.6 MB |
-| 6 | 100 | 5.1 screens | 3.1 screens | 3.9 MB |
-| 8 | 100 | 6.2 screens | 3.8 screens | 5.2 MB |
-| 12 | 100 | 8.4 screens | 5.0 screens | 7.8 MB |
+1. The page opens on **Featured**: the cards Kyle picked, at most 4.
+2. Above the cards is a row of buttons: Featured, All, and one for each category. Each says how many cards it has.
+3. Below the cards is "Show more", only when there is more.
 
-Speed is not the limit, because a clip loads only when its card is near the screen. Length and data are. At most 3 clips
-ran at once on the phone and 4 on the laptop. On a tall upright screen (1440 x 2560) all of them ran up to 8. How smooth
-that is on a slow computer was not measured.
+| View | Cards at first | "Show more" |
+|---|---|---|
+| Featured | All featured ones, at most 4 | Switches to All. The featured cards are first there too, so nothing moves and the next cards appear below |
+| All, or a category | 8 | Adds the next 8, until all are shown |
 
-- **At most 6 own builds and 8 cards in all.** A new build above that takes the place of an older one.
-- **No filter.** With 8 cards, looking is quicker than choosing.
-- **Two groups from the third own build on:** "My own builds", then "Client work". Each gets a heading, and the card
-  titles go one heading level down.
+The numbers are the same on a phone and on a desk. Two cards fit side by side on a desk, so 4 cards are two rows (about 1.2
+laptop screens) and about 2 phone screens. 8 cards are about 4 phone screens.
 
-## Order
+## Why cards are held back
 
-1. The strongest build is first, because on a phone it is the only one seen without scrolling. Kyle picks it; today it is
-   Gatewright.
-2. The other own builds follow, newest first.
-3. Client work comes after them, newest first.
+Measured on 2026-12-30 with copies of the two clips, next to the four older cards, all cards shown:
 
-The order is the order of the list in `src/content/site.ts`. No dates on the cards.
+| Cards with a clip | All cards | Page speed (Lighthouse, phone) | On a phone | On a laptop | Clip files if one scrolls through |
+|---|---|---|---|---|---|
+| 2 (today) | 6 | 100 | 3.0 screens | 1.8 screens | 1.3 MB |
+| 4 | 8 | 100 | 4.1 screens | 2.5 screens | 2.6 MB |
+| 6 | 10 | 100 | 5.1 screens | 3.1 screens | 3.9 MB |
+| 8 | 12 | 100 | 6.2 screens | 3.8 screens | 5.2 MB |
+| 12 | 16 | 100 | 8.4 screens | 5.0 screens | 7.8 MB |
 
-## The four older cards
+Speed is not the problem. Eight phone screens and 7.8 MB are. How smoothly many clips run on a slow computer was not
+measured. On a tall upright screen up to 10 ran at once.
 
-They are more than cards: popups on the home page link to three of them.
+**What a card that is not shown loads: nothing.** All cards are in the HTML, and the ones held back have `display: none`.
 
-| Project | Named in |
-|---|---|
-| Mumbo Beatz, Juan Ruiz Sourcing | 8 tool popups and 1 service popup, always together |
-| Bluon | 2 service popups |
-| Open source | No popup. The home page and the contact links lead to the same GitHub address |
+- Their stills have `loading="lazy"`, and a browser does not fetch such a picture while it is not displayed. Only the very first card
+  has an eager still, and it is always shown.
+- Their clips start through an `IntersectionObserver`, which never reports a card without a box as visible.
+- A clip that runs while its card is filtered away pauses, for the same reason.
 
-- They move to "Client work", below the own builds. From then on, one leaves for each new build, so the page stays at six cards.
-- **Proposed order of leaving:** Open source first, since nothing is lost. Then Bluon, which has a drawing and not a picture of
-  the work. Mumbo Beatz and Juan Ruiz Sourcing last: they are live sites for real clients that a visitor can open.
-- **A card that leaves keeps its popup links.** The list gets a mark such as `card: false`, and the page skips those.
-- When the last one leaves, the heading "Client work" goes too. The testimonials stay on the page.
+Tried on 2026-12-30 in Chromium, with every card but the first hidden: only the first still and clip were fetched. Once shown,
+the others loaded, and a running clip paused when its card was hidden again. Slice 3 keeps this as a test.
+
+## The data
+
+Each entry of `projects` gets four fields. The list moves from `src/content/site.ts` to its own file,
+`src/content/projects.ts`. It stays TypeScript and not JSON, so that a missing field or a mistyped category stops the build.
+
+| Field | What | Who sets it |
+|---|---|---|
+| `category` | `"client"` or `"own"` | The thread that brings the card proposes it |
+| `featured` | `true` for a card on the opening view. At most 4 | Kyle only |
+| `rank` | 1, 2, 3 ... Each number once. May be missing | Kyle only |
+| `released` | Year and month, like `"2026-12"`: when it was first public, or for a private build when its card went live. May be missing | The thread, from a source it names |
+
+**The order,** the same in every view:
+
+1. Featured cards before the others.
+2. Lower rank first. Cards without a rank come after those with one.
+3. Newer release first. Cards without a date come last.
+4. Still equal: as in the file.
+
+This is one pure function, `inOrder(projects)`. Visitors see neither ranks nor dates.
+
+## The category buttons
+
+- **A group of buttons** with the name "Show projects". The active one has `aria-pressed="true"`, and also looks different without
+  color. Tab reaches each button, Enter and Space press it, and the focus stays on it. At least 44 pixels high.
+- **Name for a screen reader:** "Client sites, 3 projects".
+- **After a press** a line above the cards says "Showing 3 of 3 client sites". It is a polite live region, so it is also read out.
+- **The address** becomes `/portfolio/?show=client`, so a view can be shared and survives a reload. It replaces the current
+  entry of the history: one press of Back leaves the page, however often a visitor switched. An unknown value shows Featured.
+  The canonical address stays `/portfolio/`.
+- **"No results" cannot happen.** There is no text field. The buttons are made from the cards, so a category without a card has no
+  button. A test checks that every button leads to at least one card.
+- **Without JavaScript** there are no buttons, and all cards are shown.
+- **Counting:** Google Analytics can count a changed address as another page view, if that is on in the property. This was not looked at.
+
+## "Show more"
+
+- A real button below the cards: "Show 8 more", or the number that is left.
+- **The focus moves to the title of the first new card.** The same live line says "Showing 14 of 14 projects".
+- The button is gone when all cards are shown.
+- After a switch of category the view starts again at 8.
+
+## Motion
+
+New cards rise the way cards do elsewhere on the site, once. Cards do not fly to new places. With motion off (the system's setting or the
+button in the footer) they are simply there. Clips keep their rules (`docs/clip-cards.md`).
+
+## Slices
+
+Each is one issue and one pull request into `development`, with failing tests first. The page is right after every one.
+
+| Slice | Issue | Tests first |
+|---|---|---|
+| 1. The data and the order | #123 | Unit: each of the four rules of the order, missing rank, missing date. At most 4 featured, no rank twice, valid months, text lengths, popup links unchanged |
+| 2. The category buttons | #124 | Unit: every button has a card. Browser: mouse and keyboard, names and pressed state, live line, address, reload, Back, unknown value, no JavaScript, axe in every theme, 320 px with text at 200% |
+| 3. "Show more" | #125 | Browser: 4 and 8 cards at first, the focus on the first new card, the line read out, the button gone at the end, nothing fetched for a card held back, a running clip pauses when filtered away, motion off |
+
+- After slice 1 all cards are still shown, in the new order. Slice 2 brings the opening view and the buttons. With 6 cards, "Show more"
+  matters only on Featured, and there "All" does the same until slice 3.
+- Tests for more than 8 cards need cards that do not exist. They use made-up ones inside the test, never on the site.
+- Page speed is measured before and after slices 2 and 3.
+- The popups on the home page link to Bluon (2 popups), Mumbo Beatz and Juan Ruiz Sourcing (9 popups). They look a project up by name and
+  do not care about its order, category or view. If Kyle removes a card one day, those links are a choice of their own.
 
 ## What a new build delivers
 
@@ -67,35 +130,42 @@ A card is published as soon as it is pushed, because this repository is public. 
 | Safe area | The card cuts about 48 pixels off the left and right sides. The button covers the lower right corner |
 | Flashing | No more than three flashes in any second (WCAG 2.3.1). Both clips of today were checked |
 | Still | `<name>.webp`, the first picture of the clip, at most 40,000 bytes |
-| Label | "My own game", "My own project": up to 20 characters |
-| Text | One or two sentences, up to 130 characters. What it is and what it is built with. Each word true today |
-| Address | If anyone can open it, the card links to it. If not, it says "Private build, shown on request" |
+| Label (`kind`) | "My own game", "My own project": up to 20 characters |
+| Text (`blurb`) | One or two sentences, up to 130 characters. What it is and what it is built with. Each word true today |
+| Address (`href`) | If anyone can open it, the card links to it. If not, it says "Private build, shown on request" |
+| `category` | `"own"` or `"client"` |
+| `released` | Year and month, and where that date comes from |
+| `featured`, `rank` | Left out. Kyle sets them, and says which card stops being featured when there are 4 |
 
 "Shown on request" is a promise: the build has to run on the day someone asks.
 
 Tests already check file sizes, the video formats, the missing sound track and the line for private builds
-(`tests/clips.test.mjs`). To add with the first new card: text lengths, the number of cards, the size of the
-picture and its length.
+(`tests/clips.test.mjs`).
 
-## Steps
+## For Kyle to confirm
 
-1. **With the next build that is ready:** its card, the two groups, `card: false`, and the tests. Open source leaves.
-2. **With each build after it:** its card, and the next older one leaves. Each in its own pull request.
+**1. Which cards are featured at the start, in this order?**
 
-## For Kyle to decide
+- **Gatewright, Motion Lab, Mumbo Beatz, Juan Ruiz Sourcing (recommended).** Two own builds that move, then two live client sites a
+  visitor can open.
+- **Only Gatewright and Motion Lab.** All attention on the own builds, but the page opens with two cards.
+- **All own work first: Gatewright, Motion Lab, Open source.** No client site on the opening view.
 
-**1. What happens to the four older cards?**
+**2. What are the buttons called?**
 
-- **Move them below, one leaves for each new build (recommended).** The page never gets thin, and live client sites stay the longest.
-- **Keep them all in "Client work".** The page gets longer, and at 8 cards there is room for only 4 own builds.
-- **Remove all four with the next build.** Only own builds are left: three cards, and no client site to open.
+- **Featured, All, Client sites, My own work (recommended).** "My own work" fits games, sites, tools and the GitHub card.
+- **Featured, All, Client sites, My sites and games.** Closer to Kyle's words, but Motion Lab and GitHub are neither.
 
-**2. In which order do your own builds stand?**
+**3. Which category and date does each card get?**
 
-- **Your strongest first, then newest first (recommended).** Gatewright stays on top until you name another one.
-- **Always newest first.** Nothing to decide, but a small build can push the best one down.
+| Card | Category | Released | Where the date comes from |
+|---|---|---|---|
+| Gatewright | My own work | 2026-12 | Card went live on 2026-12-30 |
+| Motion Lab | My own work | 2026-12 | Card went live on 2026-12-30 |
+| Juan Ruiz Sourcing | Client sites | 2025-08 | First commit of its public code. The launch day is not known |
+| Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
+| Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
+| Open source | My own work | None | A collection, so it comes last |
 
-**3. How many of your own builds at most?**
-
-- **Six (recommended).** If an older card leaves for each new build, the page stays at six cards, about three screens on a phone. A seventh build replaces one.
-- **No limit.** Nothing has to go, but the page grows by about half a phone screen with each card, and would need a filter one day.
+- **Yes, all six (recommended).** The dates only order cards without a rank, and visitors never see them.
+- **Yes, but with other dates.** Kyle names the real launch months.
