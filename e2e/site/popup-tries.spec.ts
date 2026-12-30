@@ -410,7 +410,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance", "AI-agent workflows", "Code review"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance", "AI-agent workflows", "Code review"] as const) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
@@ -420,7 +420,7 @@ for (const scheme of ["dark", "light"] as const) {
         await page.clock.install(); // The copy keeps starting while axe looks.
         await popup(page).getByRole("button", { name: "Stop copy 2" }).click();
       }
-      await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
+      if (tools[name]!.examples) await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
       // As in accessibility.spec.ts: axe's own fetch of Calendly's stylesheet is blocked by our policy.
