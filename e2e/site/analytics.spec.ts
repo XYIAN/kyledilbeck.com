@@ -5,10 +5,18 @@ import { expect, test } from "../support/fixtures";
 const LIVE = "https://kyledilbeck.com";
 
 const COUNT = "https://www.google-analytics.com/g/collect";
-// Stand-in for Google's tag. Like the real one it only reads entries that are `arguments` objects, and sends one counting request.
+// Stand-in for Google's tag. Like the real one it only reads entries that are `arguments` objects, sets its cookies, and
+// counts the first page and every page change after it, unless its off switch is on.
 const TAG = `
 const isCall = (a) => Object.prototype.toString.call(a) === "[object Arguments]";
-if (window.dataLayer.some((a) => isCall(a) && a[0] === "config")) fetch("${COUNT}", { method: "POST", mode: "no-cors" });
+const count = () => {
+  if (window["ga-disable-G-HVHTDEQ8P9"]) return;
+  for (const name of ["_ga", "_ga_HVHTDEQ8P9"]) document.cookie = name + "=x; domain=.kyledilbeck.com; path=/";
+  fetch("${COUNT}", { method: "POST", mode: "no-cors" });
+};
+if (window.dataLayer.some((a) => isCall(a) && a[0] === "config")) count();
+const push = history.pushState;
+history.pushState = function (...a) { push.apply(this, a); count(); };
 window.__gtagLoaded = true;`;
 
 /** Serves the build at the live address, inside the test only, and lists what is asked of Google. */
@@ -44,11 +52,11 @@ test("nothing is asked of Google before a yes; then it counts once, without adve
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL(`${LIVE}/contact/`);
   // The second request only gets out if the security policy lets it.
-  await expect.poll(() => google).toEqual([SCRIPT, COUNT]);
+  await expect.poll(() => google).toEqual([SCRIPT, COUNT, COUNT]);
   const config = await page.evaluate(() => (window.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a)).filter((a) => a[0] === "config"));
   expect(config).toEqual([["config", "G-HVHTDEQ8P9", { allow_google_signals: false, allow_ad_personalization_signals: false }]]);
   await page.reload();
-  await expect.poll(() => google.length).toBe(4);
+  await expect.poll(() => google.length).toBe(5);
   await expect(banner(page)).toHaveCount(0);
 });
 
@@ -66,28 +74,107 @@ test("a no is kept, and nothing is ever asked of Google", async ({ page, calendl
   expect(google).toEqual([]);
 });
 
-test("the footer changes a yes into a no: counting stops, the cookies go, and the focus comes back", async ({ page, calendlyRequests, baseURL }) => {
+const googleCookies = async (page: Page) => (await page.context().cookies(LIVE)).filter((c) => c.name.startsWith("_ga"));
+const counting = (page: Page) => page.waitForFunction(() => (window as unknown as { __gtagLoaded?: boolean }).__gtagLoaded);
+/** Goes to another page of the site without a reload, where the tag would count. */
+const walkOn = async (page: Page) => {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
+  await expect(page).toHaveURL(`${LIVE}/contact/`);
+  await page.waitForTimeout(300);
+};
+
+test("the footer changes a yes into a no: counting stops at once, the cookies go, and the focus comes back", async ({ page, calendlyRequests, baseURL }) => {
   void calendlyRequests;
   const google = await live(page, baseURL!);
   await page.goto(`${LIVE}/`);
   await button(page, "Accept").click();
-  await page.waitForFunction(() => (window as unknown as { __gtagLoaded?: boolean }).__gtagLoaded);
-  // As Google's script sets them.
-  await page.context().addCookies(["_ga", "_ga_HVHTDEQ8P9"].map((name) => ({ name, value: "x", domain: ".kyledilbeck.com", path: "/" })));
+  await counting(page);
+  expect(await googleCookies(page)).toHaveLength(2);
   await footer(page).focus();
   await page.keyboard.press("Enter");
   await expect(banner(page)).toBeFocused();
+  await expect(banner(page)).toHaveAccessibleDescription(/May I count your visit\?.*Google Analytics/);
   await page.keyboard.press("Tab");
   await expect(button(page, "Decline")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(footer(page)).toBeFocused();
-  expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)["ga-disable-G-HVHTDEQ8P9"])).toBe(true);
-  expect((await page.context().cookies(LIVE)).filter((c) => c.name.startsWith("_ga"))).toEqual([]);
   const before = google.length;
-  await page.reload();
-  await badge(page);
-  await page.waitForTimeout(500);
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toHaveCount(0);
+  await expect(footer(page)).toBeFocused();
+  // Google's script is gone from the page, not only told to be quiet.
+  expect(await page.evaluate(() => "dataLayer" in window)).toBe(false);
+  await walkOn(page);
   expect(google.length).toBe(before);
+  expect(await googleCookies(page)).toEqual([]);
+});
+
+test("a no in one tab also stops the others, and an answer closes the question everywhere", async ({ page, context, calendlyRequests, baseURL }) => {
+  void calendlyRequests;
+  const google = await live(page, baseURL!);
+  const other = await context.newPage();
+  await other.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  google.push(...(await live(other, baseURL!)));
+  await page.goto(`${LIVE}/`);
+  await other.goto(`${LIVE}/`);
+  await expect(banner(page)).toBeVisible();
+  await expect(banner(other)).toBeVisible();
+  await button(other, "Accept").click();
+  await expect(banner(page)).toHaveCount(0);
+  await counting(page);
+  await footer(other).click();
+  await button(other, "Decline").click();
+  await expect.poll(() => page.evaluate(() => "dataLayer" in window)).toBe(false);
+  const before = google.length;
+  await walkOn(page);
+  expect(google.length).toBe(before);
+  expect(await googleCookies(page)).toEqual([]);
+});
+
+test("a page that comes back with the Back button follows the newest choice", async ({ page, calendlyRequests, baseURL }) => {
+  void calendlyRequests;
+  await live(page, baseURL!);
+  await page.goto(`${LIVE}/`);
+  await button(page, "Accept").click();
+  await counting(page);
+  // The test browser never keeps a left page, so this is what a kept one would notice.
+  await page.evaluate(() => {
+    localStorage.setItem("count-visits", "no");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await expect.poll(() => page.evaluate(() => "dataLayer" in window)).toBe(false);
+});
+
+test("cookies from before the question was asked are deleted, and a visitor who saves data is not asked", async ({ page, calendlyRequests, baseURL }) => {
+  void calendlyRequests;
+  const google = await live(page, baseURL!);
+  await page.context().addCookies(["_ga", "_ga_HVHTDEQ8P9"].map((name) => ({ name, value: "old", domain: ".kyledilbeck.com", path: "/" })));
+  await page.goto(`${LIVE}/`);
+  await expect(banner(page)).toBeVisible();
+  expect(await googleCookies(page)).toEqual([]);
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+  await page.reload();
+  await page.waitForTimeout(1000);
+  await expect(banner(page)).toHaveCount(0);
+  await expect(footer(page)).toHaveCount(0);
+  expect(google).toEqual([]);
+});
+
+test("where the browser stores nothing, a yes holds for the page, and a no is never lost", async ({ page, calendlyRequests, baseURL }) => {
+  void calendlyRequests;
+  const google = await live(page, baseURL!);
+  await page.goto(`${LIVE}/`);
+  await page.evaluate(() => localStorage.setItem("count-visits", "yes"));
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  await page.reload();
+  await counting(page);
+  await footer(page).click();
+  await button(page, "Decline").click();
+  await expect(banner(page)).toBeVisible(); // It cannot know the answer after the reload, so it asks again.
+  const before = google.length;
+  await walkOn(page);
+  expect(google.length).toBe(before);
+  await button(page, "Accept").click();
+  await expect.poll(() => google.length).toBe(before + 2);
+  await expect(banner(page)).toHaveCount(0);
 });
 
 test("a visitor who sends Global Privacy Control is not counted and not asked", async ({ page, calendlyRequests, baseURL }) => {
@@ -113,7 +200,7 @@ test("a copy at any other address is not counted and does not ask", async ({ pag
   await expect(footer(page)).toHaveCount(0);
 });
 
-for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844, 100], [768, 1024, 100], [1280, 800, 100]] as const) {
+for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844, 100], [390, 844, 200], [844, 390, 100], [768, 1024, 100], [1280, 800, 100]] as const) {
   test(`the banner at ${width} px with text at ${text}%: both buttons can be pressed, Book a Call stays free`, async ({ page, calendlyRequests, baseURL }) => {
     void calendlyRequests;
     await live(page, baseURL!);
@@ -128,6 +215,12 @@ for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844
     expect(box.x + box.width).toBeLessThanOrEqual(width);
     expect(Math.floor(box.height)).toBeLessThanOrEqual(height / 2);
     expect(await banner(page).evaluate((b) => b.scrollWidth - b.clientWidth)).toBe(0);
+    // Neither answer has to be scrolled to.
+    for (const name of ["Decline", "Accept"]) {
+      const b = (await button(page, name).boundingBox())!;
+      expect(b.y, name).toBeGreaterThanOrEqual(box.y);
+      expect(b.y + b.height, name).toBeLessThanOrEqual(box.y + box.height);
+    }
     // Playwright presses the middle and fails if something else is on top there.
     await call.click({ trial: true });
     // On a phone the whole banner is above it, on wider screens the buttons are to the left of it.
@@ -143,7 +236,12 @@ for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844
     // At the end of the page nothing of the footer is stuck behind the banner. With large text on the smallest phone
     // the header hides the footer buttons, with or without a banner (issue #111).
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-    if (text === 100) await footer(page).click({ trial: true });
+    if (text === 100) {
+      await footer(page).click({ trial: true });
+      // And no hole is left between the two.
+      const last = (await footer(page).boundingBox())!;
+      if (width >= 768) expect(box.y - last.y - last.height).toBeLessThan(150);
+    }
     await button(page, "Accept").click({ trial: true });
     await button(page, "Decline").click();
   });
