@@ -20,8 +20,8 @@ popular sites do").
   not take the focus when it appears by itself. Opened from the footer it does, and gives it back.
 - On a phone it is a card above the floating Book a Call. On wider screens it is a slim bar along the bottom that
   leaves room for it, and does not cover the buttons at the top of the home page. With very large text it scrolls
-  inside itself. The footer gets room below it, so that nothing stays hidden behind the banner. Only with text at 200% on the smallest
-  phone do the header and the banner leave too little between them; one press on either button gives the room back.
+  inside itself. The footer gets room below it, so that nothing stays hidden behind the banner. (With text at 200% on the smallest phone the
+  header hides the footer buttons, with or without a banner: issue #111.)
 - It slides in once; with motion off it is simply there.
 
 Code: `src/lib/analytics.ts`, `src/components/Consent.tsx`, `src/components/CookieButton.tsx`. Tests:
