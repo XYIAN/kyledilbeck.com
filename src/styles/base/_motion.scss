@@ -19,7 +19,7 @@
     transform: translateY(calc(var(--lift-button) * -1));
   }
 
-  .icon-btn:hover svg {
+  .icon-btn:not(.clip-button):hover svg {
     transform: rotate(20deg) scale(1.08);
   }
 
