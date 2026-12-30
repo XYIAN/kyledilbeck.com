@@ -13,17 +13,24 @@ test("every page links to the privacy page, which names who learns something and
   assert.match(read("out/privacy/index.html"), /href="https:\/\/policies\.google\.com\/technologies\/partner-sites"/);
 });
 
-test("the site keeps nothing in the browser that the privacy page leaves out", () => {
+// Only these files may store or send something. A new one means: change the page and docs/privacy-page.md too.
+const allowed = {
+  "lib/theme.ts": ["localStorage"],
+  "lib/motion.ts": ["localStorage"],
+  "lib/analytics.ts": ["localStorage", "document.cookie", "https://www.googletagmanager.com"],
+  "components/CookieButton.tsx": ["sessionStorage"], // For one reload.
+  "lib/calendly.ts": ["https://assets.calendly.com"],
+};
+
+test("no other code stores or sends something, and the page counts what stays in the browser", () => {
   const files = readdirSync(new URL("src/", root), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/samples|content/.test(f));
-  const keys = new Set();
   for (const f of files) {
-    const code = read(`src/${f}`);
-    for (const [, name] of code.matchAll(/(?:local|session)Storage\.setItem\((\w+)/g)) {
-      const value = code.match(new RegExp(`const ${name} = "([^"]+)"`))?.[1];
-      assert.ok(value, `${f}: what is stored under ${name}?`);
-      keys.add(value);
-    }
-    assert.doesNotMatch(code, /Storage\.setItem\(["'`]|Storage\[|indexedDB/, `${f} stores something this test cannot name`);
+    const code = read(`src/${f}`).replace(/^\s*(\/\/|\/?\*).*$/gm, "");
+    const used = code.match(/localStorage|sessionStorage|indexedDB|cookieStore|document\.cookie|\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|https:\/\/(assets|www\.googletagmanager)[\w.]+/g) ?? [];
+    assert.deepEqual([...new Set(used)].filter((u) => !allowed[f]?.includes(u)), [], `${f} stores or sends something new: does the privacy page say so?`);
   }
-  assert.deepEqual([...keys].sort(), ["count-visits", "focus-cookie-choice", "motion", "theme"], "change the privacy page and docs/privacy-page.md too");
+  const kept = Object.keys(allowed).filter((f) => allowed[f].includes("localStorage"));
+  assert.equal(kept.length, 3);
+  for (const f of kept) assert.equal((read(`src/${f}`).match(/STORAGE_KEY = "/g) ?? []).length, 1, `${f} keeps one thing`);
+  assert.match(read("out/privacy/index.html"), /remembers three things/);
 });

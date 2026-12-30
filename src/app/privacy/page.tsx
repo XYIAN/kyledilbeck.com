@@ -19,10 +19,10 @@ const parts: { name: string; text: ReactNode[] }[] = [
   {
     name: "Counting visits",
     text: [
-      "I use Google Analytics to see which pages people read. It runs only after you press Accept. It then sets cookies, and Google gets the pages you open, roughly where you are, and your browser and device. I keep its advertising features off.",
-      "To change your mind, press “Cookie choice” at the bottom of any page. If you decline, the counting stops and Google’s cookies are deleted. If that button is not there, you are not counted: your browser sends the privacy signal Global Privacy Control, or asks to save data.",
+      "I use Google Analytics to see which pages people read. It runs only after you press Accept. It then sets cookies. Google can see the pages you open, the page you came from, links you click, roughly where you are, and your browser and device. I keep its advertising features off.",
+      "To change your mind, press “Cookie choice” at the bottom of any page. If you decline, the counting stops and Google’s cookies are deleted. If that button is not there, you are not counted, usually because your browser sends the privacy signal Global Privacy Control or asks to save data.",
       <>
-        The cookies last up to two years. Google deletes the detailed records after 14 months at the latest, and totals stay. Google explains{" "}
+        The cookies last up to two years after your last visit. Google deletes the detailed records on a schedule, and totals stay. They do not tell me who you are. Google explains{" "}
         {out("https://policies.google.com/technologies/partner-sites", "how it uses this information")}.
       </>,
     ],
@@ -31,7 +31,7 @@ const parts: { name: string; text: ReactNode[] }[] = [
     name: "Booking a call",
     text: [
       <>
-        The Book a Call button comes from Calendly. Your browser fetches it on every page, so Calendly can see your internet address (IP address) even if you never press it. If you book, Calendly gives me what you type in, such as your name and email address. Calendly has its own cookies and its own{" "}
+        The Book a Call button comes from Calendly. Unless your browser asks to save data, it is fetched on every page, so Calendly can see your internet address (IP address) even if you never press it. On the Booking page its calendar opens by itself. If you book, Calendly gives me what you type in, such as your name and email address. Calendly can set its own cookies and has its own{" "}
         {out("https://calendly.com/legal/privacy-notice", "privacy notice")}.
       </>,
     ],
@@ -48,7 +48,7 @@ const parts: { name: string; text: ReactNode[] }[] = [
     name: "Questions",
     text: [
       <>
-        I do not sell what I learn about you. To ask what I have, or to have it deleted, email me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+        I do not sell what I learn about you. If you wrote to me or booked a call, you can ask what I have or have it deleted: email me at <a href={`mailto:${site.email}`}>{site.email}</a>.
       </>,
     ],
   },
