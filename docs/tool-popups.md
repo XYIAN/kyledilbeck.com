@@ -81,13 +81,14 @@ type Tool = {
   here?: string;  // how this website uses it; a test ties each one to the code
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
   plain: { what: string; mine: string };
+  practice?: true;  // something you do, not something you use: other headings
   tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed" | "agents" | "review";  // something to play with, a component
   examples?: readonly { say: string; sample: string; notRun?: true }[];  // files in content/samples
   did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
 };
 
-const tools: Partial<Record<ToolName, Tool>> = {
+const tools: Record<ToolName, Tool> = {
   Java: {
     jobs: { yamaha: "resume", bluon: "Feb 2025 resume", dd: "Feb 2025 resume" },
     did: { yamaha: { say: "The services behind more than 120 screens for dealers worldwide.", text: "with the Java REST services behind them.", from: "resume" } },
@@ -110,11 +111,11 @@ const tools: Partial<Record<ToolName, Tool>> = {
   A short resume leaves tools out, so its silence says nothing. When a list looks short, ask Kyle.
 - **The resume and the site.** The resume stays a two-page summary. The site may name more tools per job than
   the resume does, but it never contradicts it.
-- **Code samples are generic.** They are written for this page, at most twelve short lines, labelled "Code sample",
+- **Code samples are generic.** They are written for this page, at most twelve short lines, each behind its eye button,
   and never taken from a job's code. Each was run, or compiled against the real packages, before it went in. Those
   that need a cloud account, a cluster or Docker have `notRun`, and the popup marks them "For illustration".
-  The "Practice" group has none: mentoring is not a code sample. Its popups say "Jobs where this was part of my work",
-  because nobody "uses" mentoring.
+  The "Practice" group has none: mentoring is not a code sample. Except for Jira, its popups say "Jobs where this was part of
+  my work" and "See it for yourself" (`practice`), because nobody "uses" mentoring.
 - **New wording needs Kyle's yes,** always for CPT Group.
 
 ## Behaviour

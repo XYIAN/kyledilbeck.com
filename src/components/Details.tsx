@@ -22,7 +22,8 @@ export type ToolProject = { name: string; href: string; source?: string; blurb: 
 export type ToolEntry = {
   name: string;
   jobs: readonly ToolJob[];
-  plain?: { what: string; mine: string };
+  plain: { what: string; mine: string };
+  practice?: boolean;
   tryIt?: TryIt;
   examples?: readonly { say: string; code: string; notRun?: boolean }[];
   here?: string;
@@ -228,23 +229,20 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
 const tries: Record<TryIt, ComponentType> = { rest: TryRest, sql: TrySql, css: TryCss, tailwind: TryTailwind, react: TryReact, mongo: TryMongo, actions: TryActions, docker: TryDocker, terraform: TryTerraform, kubernetes: TryKubernetes, ga4: TryAnalytics, speed: TrySpeed, agents: TryAgents, review: TryReview };
 
 function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: number; close: () => void }) {
-  // Without code examples it is a practice, such as mentoring, and not something you "use".
   const Try = tool.tryIt && tries[tool.tryIt];
   return (
     <>
-      {tool.plain ? (
-        <div className="plain stack-4">
-          <p>{tool.plain.what}</p>
-          <p>{tool.plain.mine}</p>
-        </div>
-      ) : null}
+      <div className="plain stack-4">
+        <p>{tool.plain.what}</p>
+        <p>{tool.plain.mine}</p>
+      </div>
 
       {Try ? <Try /> : null}
       {tool.examples ? <Examples items={tool.examples} /> : null}
 
       {tool.jobs.length > 0 ? (
         <div className="stack-2">
-          <h3 className="strong">{!tool.examples ? "Jobs where this was part of my work" : tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
+          <h3 className="strong">{tool.practice ? "Jobs where this was part of my work" : tool.jobs.length > 1 ? "Jobs where I used it" : "Where I used it"}</h3>
           <ul className="popup-jobs">
             {tool.jobs.map((job) => (
               <li key={job.id}>
@@ -270,7 +268,7 @@ function ToolDetail({ tool, firstYear, close }: { tool: ToolEntry; firstYear: nu
       ) : null}
 
       <Repo repo={tool.repo} />
-      <Sites here={tool.here} projects={tool.projects} title={tool.examples ? "Sites built with it" : "See it for yourself"} />
+      <Sites here={tool.here} projects={tool.projects} title={tool.practice ? "See it for yourself" : "Sites built with it"} />
     </>
   );
 }
