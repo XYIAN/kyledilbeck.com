@@ -6,7 +6,7 @@ opens a popup with an example, the jobs where Kyle used the tool, and a small ti
 ## What a popup shows
 
 1. **Name and group:** "React", "Front end".
-2. **Example:** one sentence about real work with the tool, then a short code sample.
+2. **Plain words, things to try and examples:** the section below.
 3. **Where I used it:** each job with its title and dates, newest first. Each is a link that closes the
    popup and goes to that job in the Experience section.
 4. **Timeline:** one bar per job, under its dates, on the same line of years for every job. The bars show how long the *job* lasted, not
@@ -19,8 +19,7 @@ A part with nothing to show is left out. Every tool has at least one job (since 
 
 ## The new popup (issue #101)
 
-For a visitor who has never written code. REST APIs was the first; the tools follow group by group, and a tool without
-`plain` keeps the layout above until its turn. From top to bottom:
+For a visitor who has never written code. Every tool has it. From top to bottom:
 
 1. **In plain words** (`plain`): what the tool is, then how Kyle works with it. No technical word without a plain one.
    The second part shows a developer's judgment in one to three short sentences: what the tool is good at, what to
@@ -55,6 +54,8 @@ resume itself.
 | Kubernetes | Stops one of three copies and sees a new one take its place; with none left the site is down | `src/lib/copies.ts` |
 | GA4 | Opens a page, searches or shares, and sees what is counted | `visits` in `src/content/analytics-demo.ts`; a test runs each line against a stand-in for Google's script |
 | Web performance | Turns three switches and sees how long a page takes on a slow phone connection | `src/content/speed-demo.ts`; the page is made up, the seconds are worked out from its size |
+| AI-agent workflows | Turns on rules, tests and a reader, and sees which of an agent's three mistakes still reach customers | `mistakes` in `src/content/practice-demo.ts`; made up, and the popup says that no check catches everything |
+| Code review | Reads a change of three steps and looks for the risky one | `steps`, same file; a test breaks off the program at each step and compares what is left |
 | CSS / SCSS | Turns four switches on and off, sees a card change and the line of CSS behind each switch | `src/components/TryCss.tsx` |
 
 A job with no text to base a sentence on shows its name and dates only.
@@ -77,13 +78,11 @@ The jobs stay in `src/content/site.ts`. Each gets a short `id` that never change
 ```ts
 type Tool = {
   jobs: Partial<Record<JobId, Source>>;  // jobs in site.ts, each with where we know it from
-  example?: { job: JobId; text: string };  // word for word from that job's text in site.ts
   here?: string;  // how this website uses it; a test ties each one to the code
   projects?: readonly ProjectName[];  // portfolio sites in site.ts
-  sample?: string;  // a file in content/samples
-  plain?: { what: string; mine: string };  // turns on the new popup
-  tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed";  // something to play with, a component
-  examples?: readonly { say: string; sample: string; notRun?: true }[];  // takes the place of `sample`
+  plain: { what: string; mine: string };
+  tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed" | "agents" | "review";  // something to play with, a component
+  examples?: readonly { say: string; sample: string; notRun?: true }[];  // files in content/samples
   did?: Partial<Record<JobId, { say: string; text: string; from: Source }>>;  // one thing done at that job
   repos?: readonly { name: string; href: string }[];
 };
@@ -91,12 +90,12 @@ type Tool = {
 const tools: Partial<Record<ToolName, Tool>> = {
   Java: {
     jobs: { yamaha: "resume", bluon: "Feb 2025 resume", dd: "Feb 2025 resume" },
-    example: { job: "yamaha", text: "Built, tested and shipped more than 120 screens used by dealers worldwide, with the Java REST services behind them." },
+    did: { yamaha: { say: "The services behind more than 120 screens for dealers worldwide.", text: "with the Java REST services behind them.", from: "resume" } },
   },
 };
 ```
 
-- **Nothing is invented.** A test fails if an example is not in that job's text, if a job id is unknown,
+- **Nothing is invented.** A test fails if the text behind a sentence is not in that job's text, if a job id is unknown,
   or if a tool is not in the skills list. Dates are never typed a second time.
 - **Every job of a tool has a source,** and a test refuses one without. The sources, strongest first:
 
@@ -113,8 +112,9 @@ const tools: Partial<Record<ToolName, Tool>> = {
   the resume does, but it never contradicts it.
 - **Code samples are generic.** They are written for this page, at most twelve short lines, labelled "Code sample",
   and never taken from a job's code. Each was run, or compiled against the real packages, before it went in. Those
-  that need a cloud account, a cluster or Docker have `sampleNotRun`, and the popup marks them "For illustration".
-  The "Practice" group has none: mentoring is not a code sample.
+  that need a cloud account, a cluster or Docker have `notRun`, and the popup marks them "For illustration".
+  The "Practice" group has none: mentoring is not a code sample. Its popups say "Jobs where this was part of my work",
+  because nobody "uses" mentoring.
 - **New wording needs Kyle's yes,** always for CPT Group.
 
 ## Behaviour
@@ -204,4 +204,4 @@ Each is its own pull request with its tests.
 13. Back end and data, with the databases to try.
 14. Cloud and delivery, with GitHub Actions, Docker, Terraform and Kubernetes to try.
 15. Analytics and SEO, with GA4 and Web performance to try.
-16. Practice, the last group.
+16. Practice, the last group, with AI-agent workflows and Code review to try. The old layout goes.
