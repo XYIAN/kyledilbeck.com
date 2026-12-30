@@ -12,12 +12,13 @@ type Order = {
   /** Year and month, "2026-12": first public, or for a private build the month its card went live. */
   released?: string;
 };
-type Project = Order & { category: "client" | "own"; kind: string; blurb: string; picture: { image: string } | { art: Art } | { clip: string } };
-export type LinkedProject = Project & { name: ProjectName; href: string; source?: string };
-type PrivateProject = Project & { name: string; href?: undefined };
+type Card = Order & { category: "client" | "own"; kind: string; blurb: string; picture: { image: string } | { art: Art } | { clip: string } };
+export type LinkedProject = Card & { name: ProjectName; href: string; source?: string };
+type PrivateProject = Card & { name: string; href?: undefined };
 export type ProjectName = "Bluon" | "Mumbo Beatz" | "Juan Ruiz Sourcing" | "Open source";
 
-export const projects: readonly (LinkedProject | PrivateProject)[] = [
+export type Project = LinkedProject | PrivateProject;
+export const projects: readonly Project[] = [
   { name: "Gatewright", category: "own", featured: true, rank: 1, released: "2026-12", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine." },
   { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library." },
   { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
@@ -34,6 +35,20 @@ export const inOrder = <T extends Order>(list: readonly T[]): T[] =>
       (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) ||
       (b.released ?? "").localeCompare(a.released ?? ""),
   );
+
+/** The buttons above the cards. `id` is in the address (?show=client), so it never changes once it was live. */
+const views: readonly { id: string; name: string; has: (p: Pick<Card, "category" | "featured">) => boolean }[] = [
+  { id: "featured", name: "Featured", has: (p) => p.featured ?? false },
+  { id: "all", name: "All", has: () => true },
+  { id: "client", name: "Client sites", has: (p) => p.category === "client" },
+  { id: "own", name: "My own work", has: (p) => p.category === "own" },
+];
+
+export type View = { id: string; name: string; cards: number[] };
+
+/** Which cards of the list each button shows. A button without a card is left out. The page opens on the first one. */
+export const viewsOf = (list: readonly Pick<Card, "category" | "featured">[]): View[] =>
+  views.map(({ id, name, has }) => ({ id, name, cards: list.flatMap((p, i) => (has(p) ? i : [])) })).filter((v) => v.cards.length > 0);
 
 /** The projects anyone can open, by name: only these can be named in a popup. */
 export const linkedProjects = (names: readonly ProjectName[] = []) =>

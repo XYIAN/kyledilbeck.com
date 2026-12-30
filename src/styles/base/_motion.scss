@@ -84,6 +84,11 @@
     }
   }
 
+  // Cards that a press of a button brought in.
+  .work-came {
+    animation: rise var(--motion-slow) var(--ease-out) backwards;
+  }
+
   .portrait-frame::before {
     animation: lamp var(--motion-lamp) var(--ease-out) backwards;
   }

@@ -1,6 +1,6 @@
 # How the portfolio page grows
 
-Status: slice 1 is built. The rest is a plan.
+Status: slices 1 and 2 are built. "Show more" is a plan.
 
 ## What Kyle decided (2026-12-30)
 
@@ -77,8 +77,8 @@ This is one pure function, `inOrder(projects)`. Visitors see neither ranks nor d
 
 - **A group of buttons** with the name "Show projects". The active one has `aria-pressed="true"`, and also looks different without
   color. Tab reaches each button, Enter and Space press it, and the focus stays on it. At least 44 pixels high.
-- **Name for a screen reader:** "Client sites, 3 projects".
-- **After a press** a line above the cards says "Showing 3 of 3 client sites". It is a polite live region, so it is also read out.
+- **Name for a screen reader:** "Client sites 3 projects".
+- **After a press** a line above the cards says "Client sites: 3 of 6 projects". It is a polite live region, so it is also read out.
 - **The address** becomes `/portfolio/?show=client`, so a view can be shared and survives a reload. It replaces the current
   entry of the history: one press of Back leaves the page, however often a visitor switched. An unknown value shows Featured.
   The canonical address stays `/portfolio/`.
@@ -90,7 +90,7 @@ This is one pure function, `inOrder(projects)`. Visitors see neither ranks nor d
 ## "Show more"
 
 - A real button below the cards: "Show 8 more", or the number that is left.
-- **The focus moves to the title of the first new card.** The same live line says "Showing 14 of 14 projects".
+- **The focus moves to the title of the first new card.** The same live line says "All: 14 of 14 projects".
 - The button is gone when all cards are shown.
 - After a switch of category the view starts again at 8.
 

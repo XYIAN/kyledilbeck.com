@@ -106,6 +106,31 @@ body::before {
   }
 }
 
+// Portfolio: which cards show (WorkList.tsx)
+.work-views .btn {
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.work-views [aria-pressed="true"] .work-view {
+  text-decoration: underline; // Not by color alone.
+  text-underline-offset: 0.25em;
+}
+
+.work-number {
+  font-weight: normal;
+}
+
+.work-held {
+  display: none;
+
+  // Nobody could bring them back.
+  @media (scripting: none) {
+    display: block;
+  }
+}
+
 // Portfolio pictures
 .work-card {
   overflow: hidden;
