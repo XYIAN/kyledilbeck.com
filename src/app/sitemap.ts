@@ -10,6 +10,7 @@ const pages = [
   { path: "/contact/", priority: 0.7 },
   { path: "/booking/", priority: 0.7 },
   { path: "/built/", priority: 0.5 },
+  { path: "/privacy/", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

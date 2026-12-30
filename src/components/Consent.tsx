@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { applyChoice, canCount, choice, choose, onAsk, onChoice } from "@/lib/analytics";
 import { returnFocusLater } from "@/components/CookieButton";
@@ -53,7 +54,9 @@ export function Consent() {
     <section ref={box} className="consent" aria-label="Cookie choice" aria-describedby="consent-text" tabIndex={-1}>
       <div id="consent-text" className="consent-text">
         <p className="strong">May I count your visit?</p>{" "}
-        <p className="small">If you accept, Google Analytics uses cookies to tell me which pages you read, roughly where you are and your device. Not for ads.</p>
+        <p className="small">
+          If you accept, Google Analytics uses cookies to tell me which pages you read, roughly where you are and your device. Not for ads. <Link href="/privacy/">Privacy</Link>
+        </p>
       </div>
       <div className="consent-buttons">
         <button type="button" className="btn" onClick={() => answer(false)}>

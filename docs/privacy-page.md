@@ -3,7 +3,7 @@
 `/privacy/` says in plain words what the site learns about a visitor. Google's Analytics terms (section 7) ask every site
 that uses it for such a page (Kyle, 2026-12-29: yes, a short one).
 
-- Linked from the cookie banner ("Privacy", beside the question), from the footer, and in the site's search.
+- Linked from the cookie banner ("Privacy", after its text), from the footer, and in the site's search.
 - Each sentence is true of the code. Change the page in the same pull request as anything below.
 
 | The page says | Because |
