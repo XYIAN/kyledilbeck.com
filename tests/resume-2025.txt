@@ -14,3 +14,4 @@ xyian: Utilize tools such as lazy loading, code splitting, SSR to optimize perfo
 ikaun: Assisted customer meetings, and product releases, conducted code reviews, bug-testing, quality control, and beautification of new features(UI/UX design).
 ikaun: Updated & recorded all task progress, hours, current code, or sometimes current issues via dev ops, click up, and git.
 xyian: Utilized a few tools (github, jira, servicenow) to create, manage, test, track, discuss and document projects. (dependent on client).
+yamaha: YDS USA successfully released from ExtJs to ReactJs, led by myself and 12 other developers.

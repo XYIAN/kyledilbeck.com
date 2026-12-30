@@ -186,28 +186,35 @@ test("Web performance: every switch makes the page faster, and the parts say why
   await expect(title(page)).toHaveText("Web performance");
 });
 
-test("AI-agent workflows: each switch stops one more mistake, and the table says which", async ({ page }) => {
+test("AI-agent workflows: each switch stops its own mistake, and all three stop them all", async ({ page }) => {
   await open(page, "AI-agent workflows");
   const said = answer(page).locator("[aria-live]");
   const through = answer(page).getByRole("cell", { name: "Reaches customers" });
   await expect(said).toHaveText("3 of the agent's 3 mistakes reach customers.");
-  await expect(through).toHaveCount(3);
-  for (const left of [2, 1, 0]) {
-    await popup(page).getByRole("checkbox").nth(left).check();
-    await expect(through).toHaveCount(left);
-    await expect(said).toHaveText(left ? `${left} of the agent's 3 mistakes ${left > 1 ? "reach" : "reaches"} customers.` : "None of these mistakes reaches customers.");
+  for (const [ask, mistake] of [[/written rules/, /Colors/], [/automatically/, /total/], [/person/, /deletes orders/]] as const) {
+    const box = popup(page).getByRole("checkbox", { name: ask });
+    await box.check();
+    await expect(answer(page).getByRole("row", { name: mistake })).toContainText(/Avoided|Caught/);
+    await expect(through).toHaveCount(2);
+    await expect(said).toHaveText("2 of the agent's 3 mistakes reach customers.");
+    await box.uncheck();
   }
+  for (const box of await popup(page).getByRole("checkbox").all()) await box.check();
+  await expect(said).toHaveText("None of these mistakes reaches customers.");
   await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
 });
 
-test("a practice is not called a tool that was used", async ({ page }) => {
-  await open(page, "Mentoring");
-  await expect(popup(page)).toContainText("Jobs where this was part of my work");
-  await expect(popup(page)).not.toContainText("used it");
-  await page.keyboard.press("Escape");
-  await open(page, "Technical writing");
-  await expect(popup(page)).toContainText("This site");
-  await expect(popup(page)).not.toContainText("Sites built with it");
+test("a practice is not called a tool that was used, but Jira is one", async ({ page }) => {
+  for (const [name, says, not] of [
+    ["Mentoring", "Jobs where this was part of my work", "used it"],
+    ["Technical writing", "See it for yourself", "Sites built with it"],
+    ["Jira", "Jobs where I used it", "part of my work"],
+  ]) {
+    await open(page, name);
+    await expect(popup(page)).toContainText(says);
+    await expect(popup(page)).not.toContainText(not);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {

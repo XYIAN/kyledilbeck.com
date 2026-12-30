@@ -7,7 +7,7 @@ import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
 import { visits } from "../src/content/analytics-demo.ts";
-import { mistakes, steps } from "../src/content/practice-demo.ts";
+import { steps } from "../src/content/practice-demo.ts";
 import { changes, places, plans } from "../src/content/delivery-demo.ts";
 import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
@@ -152,7 +152,7 @@ test("the slow page takes the time its size needs, and every switch saves some",
   for (const part of parts) assert.ok(seconds([]) - seconds([part]) > 3, part.ask);
 });
 
-test("the change to review: stopped after each step, what is left is what the popup says", async () => {
+test("the change to review: broken off after each step, what is left is what the popup says", async () => {
   const left = async (order, last) => {
     const lists = new Set(["old-orders"]);
     const store = { remove: async (name) => lists.delete(name), save: async (name, list) => { assert.ok(list); lists.add(name); } };
@@ -164,17 +164,12 @@ test("the change to review: stopped after each step, what is left is what the po
   for (const step of steps) {
     const [name] = await left(steps, step);
     const says = { "old-orders": "The old list is there", "new-orders": "The new list is there" }[name] ?? "No list is there";
-    assert.equal(step.rows.find((r) => r[0] === "If it stops after this")[1], says, step.ask);
+    assert.equal(step.rows.find((r) => r[0] === "If it crashes after this")[1], says, step.ask);
   }
   // The advice holds: saved first and deleted last, there is always a list.
   const [read, remove, save] = steps;
   for (const step of [read, save, remove]) assert.ok((await left([read, save, remove], step)).size > 0, step.ask);
   assert.deepEqual(steps.filter((s) => s.found.startsWith("This is the risky step")), [remove]);
-});
-
-test("every one of the agent's mistakes is stopped by a switch of its own", () => {
-  assert.equal(mistakes.length, 3);
-  assert.equal(new Set(mistakes.map((m) => m.id)).size, 3);
 });
 
 test("a program to try works only where nothing is missing", () => {
@@ -193,8 +188,8 @@ test("what the popups say about this site is true of this repository", () => {
   const workflows = readdirSync(new URL("../.github/workflows/", import.meta.url));
   const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   const proof = {
-    // Checks on every change, and no workflow that puts anything live.
-    "AI-agent workflows": workflows.join() === "ci.yml" && ci.includes("pull_request") && !/deploy|ftp|ssh /i.test(ci),
+    // Checks on every change, no workflow that puts anything live, and a script that refuses to without a yes.
+    "AI-agent workflows": workflows.join() === "ci.yml" && ci.includes("pull_request") && !/deploy|ftp|ssh /i.test(ci) && /CUTOVER_APPROVED/.test(readFileSync(new URL("../scripts/hostgator.sh", import.meta.url), "utf8")),
     "Technical writing": readdirSync(new URL("../docs/", import.meta.url)).includes("tool-popups.md"),
     TypeScript: "typescript" in installed,
     React: "react" in installed,
