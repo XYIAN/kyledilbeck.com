@@ -235,8 +235,12 @@ for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844
     expect(looks[0]).toBe(looks[1]);
     // On a computer the first thing to press on the page is free.
     if (width === 1280) {
-      const first = (await page.locator(".hero").getByRole("link", { name: "Get in touch" }).boundingBox())!;
-      expect(first.y + first.height).toBeLessThan(box.y);
+      // Both slide into place first.
+      await expect(async () => {
+        const first = (await page.locator(".hero").getByRole("link", { name: "Get in touch" }).boundingBox())!;
+        const bar = (await banner(page).boundingBox())!;
+        expect(bar.y - first.y - first.height).toBeGreaterThan(8);
+      }).toPass({ timeout: 5000 });
     }
     // At the end of the page nothing of the footer is stuck behind the banner. With large text on the smallest phone
     // the header hides the footer buttons, with or without a banner (issue #111).
