@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { inOrder, projects } from "../src/content/projects.ts";
+import { inOrder, projects, viewsOf } from "../src/content/projects.ts";
 
 const names = (list) => inOrder(list).map((p) => p.name).join(" ");
 
@@ -46,4 +46,13 @@ test("the page shows every card, in the order Kyle confirmed on 2026-12-30", () 
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const titles = [...page.matchAll(/<h2 class="title">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
   assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon", "Open source"]);
+});
+
+test("the page opens on the featured cards, and no button can lead to an empty list", () => {
+  const cards = [{ name: "a", category: "own", featured: true }, { name: "b", category: "client" }, { name: "c", category: "own" }];
+  const seen = (list) => viewsOf(list).map((v) => `${v.name}: ${v.cards.map((i) => list[i].name).join(" ")}`);
+  assert.deepEqual(seen(cards), ["Featured: a", "All: a b c", "Client sites: b", "My own work: a c"]);
+  assert.deepEqual(seen(cards.filter((c) => c.category === "own")), ["Featured: a", "All: a c", "My own work: a c"]);
+  assert.deepEqual(seen([{ name: "b", category: "client" }]), ["All: b", "Client sites: b"]);
+  assert.deepEqual(viewsOf(inOrder(projects)).map((v) => [v.id, v.cards.length]), [["featured", 4], ["all", 6], ["client", 3], ["own", 3]]);
 });
