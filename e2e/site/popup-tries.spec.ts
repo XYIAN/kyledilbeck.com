@@ -9,7 +9,7 @@ const popup = (page: Page) => page.getByRole("dialog");
 const title = (page: Page) => popup(page).getByRole("heading", { level: 2 });
 const answer = (page: Page) => popup(page).locator(".try-answer");
 const open = (page: Page, name: string) => page.locator("#skills").getByRole("button", { name, exact: true }).click();
-const names = skills.flatMap((s) => [...s.items]).filter((n) => tools[n]?.plain);
+const names = skills.flatMap((s) => [...s.items]);
 
 test.beforeEach(async ({ page, calendlyRequests }) => {
   void calendlyRequests;
@@ -17,17 +17,17 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
   await page.goto("/");
 });
 
-test("every tool in the new form starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
+test("every tool starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 320, height: 640 });
-  expect(names.length).toBeGreaterThan(24);
+  expect(names.length).toBe(46);
   for (const name of names) {
     await open(page, name);
     await expect(title(page)).toHaveText(name);
     await expect(popup(page).locator(".plain p")).toHaveCount(2);
     await expect(popup(page).locator(".popup-code")).toHaveCount(0);
     const eyes = popup(page).getByRole("button", { name: /^(Show|Hide) code/ });
-    await expect(eyes).toHaveCount(tools[name]!.examples!.length);
+    await expect(eyes).toHaveCount(tools[name]!.examples?.length ?? 0);
     for (const eye of await eyes.all()) {
       await eye.click();
       await expect(popup(page).locator(".popup-code")).not.toBeEmpty();
@@ -156,6 +156,7 @@ for (const [name, pick, says] of [
   ["Terraform", /another region/, "deleted and made again"],
   ["Docker", /only the program/, "does not start"],
   ["GA4", /Search/, "search"],
+  ["Code review", /Delete the old/, "risky"],
 ] as const) {
   test(`${name}: another pick gives another answer, and only the short line is read out`, async ({ page }) => {
     await open(page, name);
@@ -183,6 +184,30 @@ test("Web performance: every switch makes the page faster, and the parts say why
   await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
   await page.keyboard.press("ArrowRight"); // No step: that would undo the switches.
   await expect(title(page)).toHaveText("Web performance");
+});
+
+test("AI-agent workflows: each switch stops one more mistake, and the table says which", async ({ page }) => {
+  await open(page, "AI-agent workflows");
+  const said = answer(page).locator("[aria-live]");
+  const through = answer(page).getByRole("cell", { name: "Reaches customers" });
+  await expect(said).toHaveText("3 of the agent's 3 mistakes reach customers.");
+  await expect(through).toHaveCount(3);
+  for (const left of [2, 1, 0]) {
+    await popup(page).getByRole("checkbox").nth(left).check();
+    await expect(through).toHaveCount(left);
+    await expect(said).toHaveText(left ? `${left} of the agent's 3 mistakes ${left > 1 ? "reach" : "reaches"} customers.` : "None of these mistakes reaches customers.");
+  }
+  await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
+});
+
+test("a practice is not called a tool that was used", async ({ page }) => {
+  await open(page, "Mentoring");
+  await expect(popup(page)).toContainText("Jobs where this was part of my work");
+  await expect(popup(page)).not.toContainText("used it");
+  await page.keyboard.press("Escape");
+  await open(page, "Technical writing");
+  await expect(popup(page)).toContainText("This site");
+  await expect(popup(page)).not.toContainText("Sites built with it");
 });
 
 test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {
@@ -216,7 +241,7 @@ test("Kubernetes: with every copy stopped the site is down, until new ones start
   await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
 });
 
-for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform", "GA4", "Web performance"]) {
+for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform", "GA4", "Web performance", "AI-agent workflows", "Code review"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
@@ -385,7 +410,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance", "AI-agent workflows", "Code review"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
