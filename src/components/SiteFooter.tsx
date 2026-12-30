@@ -34,6 +34,9 @@ export function SiteFooter() {
           <li>
             <Link href="/built/">How this site is built</Link>
           </li>
+          <li>
+            <Link href="/privacy/">Privacy</Link>
+          </li>
         </ul>
         <div className="row">
           <CommandPalette resumeUrl={site.resumeUrl} facts={facts} />

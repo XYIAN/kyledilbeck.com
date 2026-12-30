@@ -6,7 +6,7 @@ popular sites do").
 ## What a visitor sees
 
 - A small banner at the bottom, once the page has loaded. It says what is counted and by whom, and has two buttons of
-  the same size and look: Decline and Accept. The page stays usable, nothing is dimmed.
+  the same size and look: Decline and Accept. "Privacy" after the text leads to the privacy page. The page stays usable, nothing is dimmed.
 - Until Accept, nothing is asked of Google: no script, no cookie, no request. Cookies from the time before this
   question are deleted.
 - The choice is remembered in the browser (`localStorage`, `count-visits`), so the banner comes once.

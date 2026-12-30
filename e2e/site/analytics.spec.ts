@@ -97,6 +97,8 @@ test("the footer changes a yes into a no: counting stops at once, the cookies go
   await expect(banner(page)).toBeFocused();
   await expect(banner(page)).toHaveAccessibleDescription(/May I count your visit\?.*Google Analytics/);
   await page.keyboard.press("Tab");
+  await expect(banner(page).getByRole("link", { name: "Privacy" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(button(page, "Decline")).toBeFocused();
   const before = google.length;
   await page.keyboard.press("Enter");
@@ -272,3 +274,14 @@ for (const colorScheme of ["dark", "light"] as const) {
     cspViolations.splice(0, cspViolations.length, ...cspViolations.filter((v) => !(/widget\.css/.test(v) && /connect-src|Connecting to/.test(v))));
   });
 }
+
+test("the banner leads to the privacy page, and stays until it is answered", async ({ page, calendlyRequests, baseURL }) => {
+  void calendlyRequests;
+  const google = await live(page, baseURL!);
+  await page.goto(`${LIVE}/`);
+  await banner(page).getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(`${LIVE}/privacy/`);
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+  await expect(banner(page)).toBeVisible();
+  expect(google).toEqual([]);
+});

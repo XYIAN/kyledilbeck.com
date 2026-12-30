@@ -83,7 +83,7 @@ for (const [system, id, page0] of [["dark", "gold-dark", "rgb(11, 10, 9)"], ["li
     await button.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Switch to blue", exact: true })).toBeFocused();
-    for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/meeting-confirmation/", "/no-such-page/"]) {
+    for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/privacy/", "/meeting-confirmation/", "/no-such-page/"]) {
       await page.goto(path);
       expect(await background(page), path).toBe(page0);
       await page.waitForLoadState("networkidle");
