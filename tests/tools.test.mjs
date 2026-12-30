@@ -6,10 +6,12 @@ import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
+import { changes, places, plans } from "../src/content/delivery-demo.ts";
 import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
 import { requests } from "../src/content/rest-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
+import { copiesStep, threeCopies } from "../src/lib/copies.ts";
 
 const names = skills.flatMap((s) => s.items);
 const resume2025 = readFileSync(new URL("./resume-2025.txt", import.meta.url), "utf8");
@@ -79,8 +81,8 @@ test("the new popup has plain words, examples, and one thing done at every job",
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
 });
 
-test("every language, front-end and back-end tool has the new popup", () => {
-  const done = ["Languages", "Front end", "Back end and data"];
+test("every tool of the finished groups has the new popup", () => {
+  const done = ["Languages", "Front end", "Back end and data", "Cloud and delivery"];
   assert.deepEqual(skills.filter((s) => done.includes(s.group)).flatMap((s) => s.items).filter((n) => !tools[n].plain), []);
 });
 
@@ -108,6 +110,45 @@ test("the MongoDB to try finds exactly one record with each filter, and no two h
   }
   const fields = shelf.map((r) => Object.keys(r).sort().join());
   assert.equal(new Set(fields).size, shelf.length, "the point is that the fields differ");
+});
+
+test("the changes to try pass or fail the checks exactly as the popup says", () => {
+  const passes = ({ code }) => {
+    try {
+      const total = new Function("prices", `return ${code}`)([2, 3]);
+      return total === 5 ? ["Passed", "Passed", "Can go live"] : ["Passed", "Failed", "Stays out"];
+    } catch (error) {
+      assert.ok(error instanceof ReferenceError, String(error));
+      return ["Failed", "Not run", "Stays out"];
+    }
+  };
+  assert.equal(new Set(changes.map((c) => c.rows.map((r) => r[1]).join())).size, 3, "three different endings");
+  for (const change of changes) assert.deepEqual(change.rows.map((r) => r[1]), passes(change), change.ask);
+});
+
+test("Terraform's last line counts what the rows say", () => {
+  assert.ok(plans.length >= 3);
+  for (const { ask, rows, code } of plans) {
+    const count = (...words) => rows.filter((r) => words.includes(r[1])).length;
+    const again = count("Deleted and made again");
+    assert.equal(code, `Plan: ${count("Added") + again} to add, ${count("Changed")} to change, ${count("Deleted") + again} to destroy.`, ask);
+  }
+});
+
+test("stopped copies are always replaced, also when one starts and another stops at the same moment", () => {
+  const all = [{ stop: 1 }, { start: 4 }, { stop: 0 }, { start: 5 }].reduce(copiesStep, threeCopies);
+  assert.deepEqual(all.slots, [{ n: 5, running: true }, { n: 4, running: true }, { n: 3, running: true }]);
+  assert.match(all.said, /^Copy 5 took its place\. 3 copies are running\.$/);
+  // A second press on the same place does nothing, and so does the start of a copy that is not there.
+  const once = copiesStep(threeCopies, { stop: 1 });
+  assert.equal(copiesStep(once, { stop: 1 }), once);
+  assert.equal(copiesStep(once, { start: 9 }), once);
+  assert.match([{ stop: 0 }, { stop: 1 }, { stop: 2 }].reduce(copiesStep, threeCopies).said, /site is down/);
+});
+
+test("a program to try works only where nothing is missing", () => {
+  assert.ok(places.length >= 3);
+  for (const { ask, rows, found } of places) assert.equal(found.startsWith("It works"), !rows.some((r) => r[1] === "Missing"), ask);
 });
 
 test("the answers to try are what a real server would say", () => {

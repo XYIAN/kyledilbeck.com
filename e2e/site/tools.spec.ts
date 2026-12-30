@@ -74,7 +74,8 @@ test("the Close button and a click outside close it, a click inside does not, an
 
 test("a code sample shows as written, and a long line scrolls inside its box", async ({ page }) => {
   await tool(page, "AWS").click();
-  const sample = popup(page).getByRole("region", { name: "AWS code sample" });
+  await popup(page).getByRole("button", { name: /^Show code: Share a private file/ }).click();
+  const sample = popup(page).getByRole("region", { name: /^Code: Share a private file/ });
   await expect(sample).toContainText("getSignedUrl(s3, get, { expiresIn: 300 })");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await sample.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(0);
@@ -107,12 +108,13 @@ for (const [name, repo] of [["Express", "express-books-api"], ["AWS", "aws-priva
 }
 
 test("a sample that was only checked for syntax says so, and one that was run does not", async ({ page }) => {
-  await tool(page, "Azure").click();
-  await expect(popup(page).getByText("For illustration")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await tool(page, "PHP").click();
-  await expect(popup(page).getByText("Written for this page")).toBeVisible();
-  await expect(popup(page).getByText("For illustration")).toHaveCount(0);
+  for (const [name, notRun] of [["Azure", 1], ["PHP", 0]] as const) {
+    await tool(page, name).click();
+    await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
+    await expect(popup(page).getByText("Written for this page")).toBeVisible();
+    await expect(popup(page).getByText("For illustration")).toHaveCount(notRun);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {

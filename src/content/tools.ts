@@ -11,7 +11,7 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo";
+export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
@@ -283,33 +283,81 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
   GitHub: {
     jobs: { cpt: kyle, xyian: kyle, yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": kyle, freelance: kyle, dd: kyle },
-    example: { job: "yamaha", text: "Migrated 8 large codebases from CVS to GitHub and designed the team's Git workflow." },
+    plain: {
+      what: "GitHub keeps the code of a project and every change ever made to it. Teams use it to look at each other's work before it goes live.",
+      mine: "I keep each change small and write down the reason. A colleague can check it in minutes, and years later we still know why it was made.",
+    },
+    examples: [
+      { say: "Ask for a change, and let it in once a colleague agrees.", sample: "github.sh", notRun: true },
+      { say: "Take back a change without losing its history.", sample: "github-undo.sh" },
+    ],
+    did: {
+      cpt: { say: "More than 100 websites, each given its own clean place for its code.", text: "replacing a single legacy repository with a branch per site by 100+ clean per-site repositories created from a standard template with build, lint and release automation.", from: resume },
+      yamaha: { say: "Eight large programs moved to GitHub, and the team's way of working with it designed.", text: "Migrated 8 large codebases from CVS to GitHub and designed the team's Git workflow.", from: resume },
+    },
     here: "All of its code is public there.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
-    sample: "github.sh",
-    sampleNotRun: true,
   },
   Azure: {
     jobs: { cpt: resume, ikaun: resume2025 },
-    example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
-    sample: "azure.sh",
-    sampleNotRun: true,
+    plain: {
+      what: "Azure is Microsoft's cloud: computers, storage and databases that a company rents instead of buying its own.",
+      mine: "I give each part only the access it needs, and keep passwords out of the code. Then one mistake stays a small one.",
+    },
+    examples: [
+      { say: "Set up a place for a small service, with an identity of its own.", sample: "azure.sh", notRun: true },
+      { say: "Let a service use a password that is kept in a safe, not in the code.", sample: "azure-secret.sh", notRun: true },
+    ],
+    did: {
+      cpt: { say: "Part of the company's internal operations platform, which runs on Azure, built in a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.", from: resume },
+    },
   },
   Terraform: {
     jobs: { cpt: resume },
-    example: { job: "cpt", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure." },
-    sample: "terraform.tf",
-    sampleNotRun: true,
+    plain: {
+      what: "Terraform sets up cloud computers, storage and networks from a written description. The same text gives the same setup every time.",
+      mine: "Before anything happens I read the list of planned changes, above all what would be deleted. Whatever holds data gets a lock against deleting.",
+    },
+    tryIt: "terraform",
+    examples: [
+      { say: "Set up a place in the cloud that Terraform refuses to delete.", sample: "terraform.tf", notRun: true },
+      { say: "Accept “test” or “live”, and refuse anything else.", sample: "terraform-choice.tf", notRun: true },
+    ],
+    did: {
+      cpt: { say: "The cloud setup of the company's internal operations platform, kept as code by a team of five.", text: "Senior engineer on the five-person team that builds the internal operations platform: React/TypeScript SPA, C#/.NET Azure Functions API, EF Core on PostgreSQL, shared NuGet libraries and Terraform-managed Azure infrastructure.", from: resume },
+    },
   },
   "GitHub Actions": {
     jobs: { cpt: kyle, xyian: resume, "media-capital": resume2025 },
-    example: { job: "xyian", text: "Delivered and maintained private SaaS products for payments, analytics, real-time dashboards and productivity, with GitHub Actions pipelines for automated testing and deployment." },
+    plain: {
+      what: "GitHub Actions is a helper that starts by itself when somebody changes the code. It can test the change, and put it online.",
+      mine: "Every change gets the same checks, so people can spend their time on what a machine cannot judge. I give it only the rights it needs, because it can reach the live product.",
+    },
+    tryIt: "actions",
+    examples: [
+      { say: "Test every change before it is let in.", sample: "github-actions.yaml", notRun: true },
+      { say: "Release a new version, after a person has said yes.", sample: "github-actions-release.yaml", notRun: true },
+    ],
+    did: {
+      cpt: { say: "Automatic checks and releases for more than 100 websites.", text: "replacing a single legacy repository with a branch per site by 100+ clean per-site repositories created from a standard template with build, lint and release automation.", from: resume },
+      xyian: { say: "Automatic tests and releases for several online products.", text: "Delivered and maintained private SaaS products for payments, analytics, real-time dashboards and productivity, with GitHub Actions pipelines for automated testing and deployment.", from: resume },
+      "media-capital": { say: "New versions of a monitoring system, released automatically.", text: "Automated CI/CD deployment pipelines using GitHub Actions and Docker, ensuring smooth updates to the AI-driven monitoring system.", from: resume2025 },
+    },
     here: "Builds and tests every change before it is merged.",
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
-    sample: "github-actions.yaml",
-    sampleNotRun: true,
   },
-  Netlify: { jobs: { xyian: code }, projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"], sample: "netlify.toml" },
+  Netlify: {
+    jobs: { xyian: code },
+    plain: {
+      what: "Netlify puts websites online. It takes the code, builds the pages and serves them from places all over the world.",
+      mine: "Every change gets its own address to try before visitors see it, and going back takes one click. It suits sites whose pages are made ahead of time.",
+    },
+    examples: [
+      { say: "Build the site, and send old addresses to the new ones.", sample: "netlify.toml" },
+      { say: "Tell browsers to run only the site's own scripts.", sample: "netlify-headers.toml", notRun: true },
+    ],
+    projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
+  },
   BigQuery: { jobs: { bluon: resume }, sample: "bigquery.sql", sampleNotRun: true },
   GA4: {
     jobs: { xyian: kyle, bluon: resume, ikaun: kyle },
@@ -485,10 +533,61 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       { say: "Find the authors with the most new books.", sample: "mongodb.js" },
     ],
   },
-  GCP: { jobs: { bluon: resume2025 }, sample: "gcp.sh", sampleNotRun: true },
-  Docker: { jobs: { bluon: resume2025, "media-capital": resume2025 }, sample: "docker.dockerfile", sampleNotRun: true },
-  Kubernetes: { jobs: { bluon: resume2025 }, sample: "kubernetes.yaml", sampleNotRun: true },
-  Linux: { jobs: { "media-capital": resume2025, dd: resume2025 }, sample: "linux.sh" },
+  GCP: {
+    jobs: { bluon: resume2025 },
+    plain: {
+      what: "GCP, short for Google Cloud Platform, is Google's cloud: computers and storage for rent. Its BigQuery searches very large tables in seconds.",
+      mine: "I worked with it at Bluon. It is strong with very large tables, but you pay for what each question reads, so I asked only for the columns I needed.",
+    },
+    examples: [
+      { say: "Put a service online that rests while nobody uses it.", sample: "gcp.sh", notRun: true },
+      { say: "Count the visits to each page, but stop if that would cost too much.", sample: "gcp-bigquery.sh", notRun: true },
+    ],
+    did: {
+      bluon: { say: "Analytics data moved automatically from Google's cloud into the company's own databases.", text: "automated structuring data from big query to local production databases to serve internal teams real-time analytics", from: resume2025 },
+    },
+  },
+  Docker: {
+    jobs: { bluon: resume2025, "media-capital": resume2025 },
+    plain: {
+      what: "Docker packs a program in a box, together with everything it needs. The box then runs the same way on almost every computer.",
+      mine: "I worked with it at Bluon and Media Capital. It ends “but it works on my computer”, as long as the box stays small and holds no passwords.",
+    },
+    tryIt: "docker",
+    examples: [
+      { say: "Build a website in one box, and ship only the finished pages.", sample: "docker.dockerfile", notRun: true },
+      { say: "Pack a small service, with no more rights than it needs.", sample: "docker-service.dockerfile", notRun: true },
+    ],
+    did: {
+      "media-capital": { say: "New versions of a monitoring system, released automatically.", text: "Automated CI/CD deployment pipelines using GitHub Actions and Docker, ensuring smooth updates to the AI-driven monitoring system.", from: resume2025 },
+    },
+  },
+  Kubernetes: {
+    jobs: { bluon: resume2025 },
+    plain: {
+      what: "Kubernetes keeps programs running on a group of computers. You say how many copies you want; when one stops, it starts another.",
+      mine: "I worked with it at Bluon. It earns its place when many programs have to stay up at once. For one small website it is more work than help.",
+    },
+    tryIt: "kubernetes",
+    examples: [
+      { say: "Keep three copies of a program running.", sample: "kubernetes.yaml", notRun: true },
+      { say: "Send visitors only to copies that are ready.", sample: "kubernetes-ready.yaml", notRun: true },
+    ],
+  },
+  Linux: {
+    jobs: { "media-capital": resume2025, dd: resume2025 },
+    plain: {
+      what: "Linux is the free system that most web servers run on, as Windows or macOS runs a laptop. People often steer it by typing commands.",
+      mine: "I worked with it at Media Capital and D&D. When something broke, I first read what the server had written down, instead of guessing.",
+    },
+    examples: [
+      { say: "Find the five addresses with the most failed sign-ins.", sample: "linux.sh" },
+      { say: "Find out why a program stopped.", sample: "linux-stopped.sh", notRun: true },
+    ],
+    did: {
+      "media-capital": { say: "Programs put to work on cloud servers, and those servers made faster and safer.", text: "Deployed applications on Linux-based cloud environments, optimizing server performance and security.", from: resume2025 },
+    },
+  },
   "Google Search Console": { jobs: { xyian: kyle, bluon: resume2025 }, sample: "search-console.xml" },
   Agile: { jobs: { yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, dd: resume2025 } },
 
@@ -504,5 +603,15 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       { say: "When something breaks, tell the visitor clearly and keep the details for us.", sample: "express-error.mjs" },
     ],
   },
-  AWS: { jobs: { xyian: kyle }, sample: "aws.mjs" },
+  AWS: {
+    jobs: { xyian: kyle },
+    plain: {
+      what: "AWS is Amazon's cloud: computers and storage for rent, which many websites and apps run on. You pay for what you use.",
+      mine: "I keep files private and hand out links that stop working after a few minutes. Before I build, I check what it costs when nobody uses it and when everybody does.",
+    },
+    examples: [
+      { say: "Share a private file with a link that works for five minutes.", sample: "aws.mjs" },
+      { say: "Delete old uploads after 30 days, so nobody pays to keep them.", sample: "aws-cleanup.mjs", notRun: true },
+    ],
+  },
 };

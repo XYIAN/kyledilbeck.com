@@ -66,7 +66,7 @@ test("SQL: a year stays in one piece on a small phone, and only a short line is 
   expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
   await popup(page).getByRole("radio", { name: /2000 or later/ }).check();
   await expect(answer(page).locator("[aria-live]")).toHaveText("3 books found.");
-  await expect(answer(page).locator("[aria-live] table")).toHaveCount(0);
+  await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
 });
 
 for (const name of ["SQL", "REST APIs"]) {
@@ -151,12 +151,65 @@ test("PostgreSQL has the same questions to try as SQL", async ({ page }) => {
   await expect(answer(page).getByRole("row")).toHaveCount(4);
 });
 
-for (const name of ["SQL", "MongoDB"]) {
+for (const [name, pick, says] of [
+  ["GitHub Actions", /typing mistake/, "Stopped"],
+  ["Terraform", /another region/, "deleted and made again"],
+  ["Docker", /only the program/, "does not start"],
+] as const) {
+  test(`${name}: another pick gives another answer, and only the short line is read out`, async ({ page }) => {
+    await open(page, name);
+    const said = answer(page).locator("[aria-live]");
+    await expect(said).not.toContainText(says);
+    await popup(page).getByRole("radio", { name: pick }).check();
+    await expect(said).toContainText(says);
+    await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
+    await expect(answer(page).getByRole("rowheader")).not.toHaveCount(0);
+    await expect(title(page)).toHaveText(name);
+  });
+}
+
+test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "Kubernetes");
+  const said = popup(page).locator(".try-answer [aria-live]");
+  const stop = popup(page).getByRole("button", { name: /^Stop copy/ });
+  await expect(stop).toHaveText(["Stop copy 1", "Stop copy 2", "Stop copy 3"]);
+  await stop.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(said).toContainText("Copy 2 stopped. 2 copies still run, so the site stays up.");
+  await expect(stop).toHaveCount(2);
+  await expect(popup(page).getByRole("button", { name: "Copy 4 is starting" })).toBeFocused();
+  await page.keyboard.press("Enter"); // The place is empty for a moment: nothing to stop.
+  await page.keyboard.press("ArrowRight"); // And no step to the next tool.
+  await page.clock.runFor(3000);
+  await expect(said).toContainText("Copy 4 took its place. 3 copies are running.");
+  await expect(stop).toHaveText(["Stop copy 1", "Stop copy 4", "Stop copy 3"]);
+  await expect(stop.nth(1)).toBeFocused();
+  await expect(title(page)).toHaveText("Kubernetes");
+});
+
+test("Kubernetes: with every copy stopped the site is down, until new ones start", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "Kubernetes");
+  const said = popup(page).locator(".try-answer [aria-live]");
+  for (const n of [1, 2, 3]) await popup(page).getByRole("button", { name: `Stop copy ${n}` }).click();
+  await expect(said).toContainText("the site is down");
+  await page.clock.runFor(3000);
+  await expect(said).toContainText("3 copies are running.");
+  await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
+});
+
+for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await open(page, name);
       await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
+      // As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider.
+      await popup(page).evaluate((d) => {
+        if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
+        d.style.letterSpacing = "0.03em";
+      });
       for (const radio of await popup(page).getByRole("radio").all()) {
         await radio.check();
         const [cut, split] = await answer(page).evaluate((box) => {
@@ -177,6 +230,21 @@ for (const name of ["SQL", "MongoDB"]) {
     });
   }
 }
+
+test("with text at 200% on a small phone no tool is wider than its popup, and Close is in reach", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const text = (size: string) => page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+  const tooWide: string[] = [];
+  for (const name of names) {
+    await open(page, name);
+    await expect(title(page)).toHaveText(name);
+    await text("200%");
+    if (await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)) tooWide.push(name);
+    await page.keyboard.press("Escape");
+    await text("");
+  }
+  expect(tooWide).toEqual([]);
+});
 
 test("Tailwind CSS: every single name on the card does something", async ({ page }) => {
   await open(page, "Tailwind CSS");
@@ -300,12 +368,16 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
       await open(page, name);
       for (const box of await popup(page).getByRole("checkbox").all()) if (await box.isEnabled()) await box.check();
+      if (name === "Kubernetes") {
+        await page.clock.install(); // The copy keeps starting while axe looks.
+        await popup(page).getByRole("button", { name: "Stop copy 2" }).click();
+      }
       await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);

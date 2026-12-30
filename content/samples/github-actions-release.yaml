@@ -1,0 +1,11 @@
+on: { push: { branches: [main] } }
+permissions: { contents: read }
+concurrency: production # Never two releases at once
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # In GitHub's settings, this waits for a person's yes
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./release.sh
