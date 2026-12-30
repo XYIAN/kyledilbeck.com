@@ -11,7 +11,7 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes";
+export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
@@ -358,16 +358,53 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     ],
     projects: ["Mumbo Beatz", "Juan Ruiz Sourcing"],
   },
-  BigQuery: { jobs: { bluon: resume }, sample: "bigquery.sql", sampleNotRun: true },
+  BigQuery: {
+    jobs: { bluon: resume },
+    plain: {
+      what: "BigQuery is Google's database for very large tables, such as every visit to a website. It can go through millions of rows in seconds.",
+      mine: "I worked with it at Bluon. It should do the heavy counting one time and save the small result. A dashboard that reads only that opens fast and costs little.",
+    },
+    examples: [
+      { say: "Count the visitors of each day in a week.", sample: "bigquery.sql", notRun: true },
+      { say: "Keep a small table with the views of each page per day, for a dashboard to read.", sample: "bigquery-daily.sql", notRun: true },
+    ],
+    did: {
+      bluon: { say: "Analytics data moved automatically from Google's cloud into the company's own databases.", text: "automated structuring data from big query to local production databases to serve internal teams real-time analytics", from: resume2025 },
+    },
+  },
   GA4: {
     jobs: { xyian: kyle, bluon: resume, ikaun: kyle },
-    example: { job: "bluon", text: "Designed user analytics with GA4 in React and React Native." },
-    sample: "ga4.js",
+    plain: {
+      what: "GA4, short for Google Analytics 4, can count what visitors do on a website or in an app, such as which pages they open and which buttons they press.",
+      mine: "I first decide which question the numbers have to answer, and measure only that. Then I check them against something we already know, because a wrong number looks as good as a right one.",
+    },
+    tryIt: "ga4",
+    examples: [
+      { say: "Do not count visitors whose browser sends a privacy signal.", sample: "ga4-privacy.js" },
+      { say: "Count a search, and how many books it found.", sample: "ga4.js" },
+    ],
+    did: {
+      bluon: { say: "A way to see how people used the website and the phone apps.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
+      ikaun: { say: "The company's first use of Google Analytics, to follow the visits to its website.", text: "Introduced the company to Google analytics and tracking customer web traffic.", from: resume2025 },
+    },
+    here: "Counts visits with Google's advertising features off, and skips visitors whose browser sends the privacy signal Global Privacy Control.",
   },
   "Web performance": {
     jobs: { xyian: resume2025, bluon: resume },
-    example: { job: "bluon", text: "Redesigned pages for color-blind-safe contrast and faster loading." },
-    sample: "web-performance.html",
+    plain: {
+      what: "Web performance is how fast a page appears and answers. A slow page loses visitors, above all on a phone with a weak connection.",
+      mine: "I measure before I change anything, and on a slow phone, not on my own computer. Most of the time the cause is a picture that is too large, or code that nobody needs.",
+    },
+    tryIt: "speed",
+    examples: [
+      { say: "Send the picture in the right size, and send it first.", sample: "web-performance.html" },
+      { say: "Fetch a large map only when a visitor comes near it.", sample: "web-performance-map.js" },
+    ],
+    did: {
+      xyian: { say: "Pages that fetch only what a visitor needs at that moment.", text: "Utilize tools such as lazy loading, code splitting, SSR to optimize performance.", from: resume2025 },
+      bluon: { say: "Pages that are easier to read for color-blind people and that load faster.", text: "Redesigned pages for color-blind-safe contrast and faster loading.", from: resume },
+    },
+    here: "Every page is made ahead of time, so the server only has to send it.",
   },
   "AI-agent workflows": {
     jobs: { cpt: resume, xyian: kyle },
@@ -588,7 +625,18 @@ export const tools: Partial<Record<ToolName, Tool>> = {
       "media-capital": { say: "Programs put to work on cloud servers, and those servers made faster and safer.", text: "Deployed applications on Linux-based cloud environments, optimizing server performance and security.", from: resume2025 },
     },
   },
-  "Google Search Console": { jobs: { xyian: kyle, bluon: resume2025 }, sample: "search-console.xml" },
+  "Google Search Console": {
+    jobs: { xyian: kyle, bluon: resume2025 },
+    plain: {
+      what: "Google Search Console shows how a website does in Google's search: what people typed, how often they saw the site, and what keeps a page from being found.",
+      mine: "I look for pages that many people see in the results and few open. Often the title does not say what the page offers, and that is quick to fix.",
+    },
+    examples: [
+      { say: "Tell Google which pages there are, and when they changed.", sample: "search-console.xml" },
+      { say: "Give a page its title and summary for the search results, and name its main address.", sample: "search-console-title.html" },
+    ],
+    here: "Each build writes the list of pages that Google reads.",
+  },
   Agile: { jobs: { yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, dd: resume2025 } },
 
   // Their public example projects are in site.ts.

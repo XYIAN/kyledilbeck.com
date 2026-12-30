@@ -6,10 +6,12 @@ import { test } from "node:test";
 import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
+import { visits } from "../src/content/analytics-demo.ts";
 import { changes, places, plans } from "../src/content/delivery-demo.ts";
 import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
 import { requests } from "../src/content/rest-demo.ts";
+import { parts, seconds } from "../src/content/speed-demo.ts";
 import { sources, tools } from "../src/content/tools.ts";
 import { copiesStep, threeCopies } from "../src/lib/copies.ts";
 
@@ -82,7 +84,7 @@ test("the new popup has plain words, examples, and one thing done at every job",
 });
 
 test("every tool of the finished groups has the new popup", () => {
-  const done = ["Languages", "Front end", "Back end and data", "Cloud and delivery"];
+  const done = ["Languages", "Front end", "Back end and data", "Cloud and delivery", "Analytics and SEO"];
   assert.deepEqual(skills.filter((s) => done.includes(s.group)).flatMap((s) => s.items).filter((n) => !tools[n].plain), []);
 });
 
@@ -146,6 +148,25 @@ test("stopped copies are always replaced, also when one starts and another stops
   assert.match([{ stop: 0 }, { stop: 1 }, { stop: 2 }].reduce(copiesStep, threeCopies).said, /site is down/);
 });
 
+test("GA4's rows are what the line of code sends, with only the details Google documents and never a name", () => {
+  const details = { page_view: { page_title: "Which page" }, search: { search_term: "Which word" }, share: { method: "How", item_id: "Which book" } };
+  assert.ok(visits.length >= 3);
+  for (const { ask, code, rows } of visits) {
+    const sent = [];
+    new Function("gtag", code)((...a) => sent.push(a));
+    assert.equal(sent.length, 1, ask);
+    const [kind, event, params] = sent[0];
+    assert.equal(kind, "event");
+    assert.deepEqual(rows, [["Google's name for it", event], ...Object.entries(params).map(([k, v]) => [details[event][k], v]), ["Your name", "Not sent"]], ask);
+  }
+});
+
+test("the slow page takes the time its size needs, and every switch saves some", () => {
+  assert.equal(Math.round(seconds([])), 23);
+  assert.equal(Math.round(seconds(parts)), 2);
+  for (const part of parts) assert.ok(seconds([]) - seconds([part]) > 3, part.ask);
+});
+
 test("a program to try works only where nothing is missing", () => {
   assert.ok(places.length >= 3);
   for (const { ask, rows, found } of places) assert.equal(found.startsWith("It works"), !rows.some((r) => r[1] === "Missing"), ask);
@@ -167,6 +188,9 @@ test("what the popups say about this site is true of this repository", () => {
     "CSS / SCSS": "sass" in installed,
     HTML: readFileSync(new URL("../src/components/Details.tsx", import.meta.url), "utf8").includes("<dialog"),
     GitHub: site.codeUrl === "https://github.com/XYIAN/kyledilbeck.com",
+    GA4: /allow_google_signals: false/.test(readFileSync(new URL("../src/lib/analytics.ts", import.meta.url), "utf8")) && /globalPrivacyControl/.test(readFileSync(new URL("../src/lib/analytics.ts", import.meta.url), "utf8")),
+    "Google Search Console": readFileSync(new URL("../out/sitemap.xml", import.meta.url), "utf8").includes("<loc>https://kyledilbeck.com/portfolio/</loc>"),
+    "Web performance": /output: "export"/.test(readFileSync(new URL("../next.config.ts", import.meta.url), "utf8")),
     "GitHub Actions": readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").includes("pull_request"),
   };
   assert.deepEqual(Object.keys(tools).filter((n) => tools[n].here).sort(), Object.keys(proof).sort(), "a claim has no proof here");

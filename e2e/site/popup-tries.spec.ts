@@ -155,6 +155,7 @@ for (const [name, pick, says] of [
   ["GitHub Actions", /typing mistake/, "Stopped"],
   ["Terraform", /another region/, "deleted and made again"],
   ["Docker", /only the program/, "does not start"],
+  ["GA4", /Search/, "search"],
 ] as const) {
   test(`${name}: another pick gives another answer, and only the short line is read out`, async ({ page }) => {
     await open(page, name);
@@ -167,6 +168,22 @@ for (const [name, pick, says] of [
     await expect(title(page)).toHaveText(name);
   });
 }
+
+test("Web performance: every switch makes the page faster, and the parts say why", async ({ page }) => {
+  await open(page, "Web performance");
+  const said = answer(page).locator("[aria-live]");
+  const time = async () => Number((await said.textContent())!.match(/^Everything has arrived after about (\d+) seconds\.$/)![1]);
+  let before = await time();
+  for (const box of await popup(page).getByRole("checkbox").all()) {
+    await box.check();
+    const now = await time();
+    expect(now).toBeLessThan(before);
+    before = now;
+  }
+  await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
+  await page.keyboard.press("ArrowRight"); // No step: that would undo the switches.
+  await expect(title(page)).toHaveText("Web performance");
+});
 
 test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {
   await page.clock.install();
@@ -199,7 +216,7 @@ test("Kubernetes: with every copy stopped the site is down, until new ones start
   await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
 });
 
-for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform"]) {
+for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform", "GA4", "Web performance"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
@@ -210,8 +227,8 @@ for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", 
         if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
         d.style.letterSpacing = "0.03em";
       });
-      for (const radio of await popup(page).getByRole("radio").all()) {
-        await radio.check();
+      for (const pick of await popup(page).locator(".try input").all()) {
+        await pick.check();
         const [cut, split] = await answer(page).evaluate((box) => {
           const words = [...box.querySelectorAll("th, td")].flatMap((cell) => {
             const node = cell.firstChild as Text;
@@ -368,7 +385,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance"]) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
