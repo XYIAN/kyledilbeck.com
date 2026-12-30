@@ -152,19 +152,23 @@ test("the slow page takes the time its size needs, and every switch saves some",
   for (const part of parts) assert.ok(seconds([]) - seconds([part]) > 3, part.ask);
 });
 
-test("the change to review: broken off at each step, what is left is what the popup says", async () => {
-  const leftAfter = async (order, broken) => {
-    let saved = "old";
-    const orders = { deleteAll: async () => { saved = null; }, saveAll: async (list) => { saved = list; } };
-    const upTo = order.slice(0, order.indexOf(broken)).map((s) => s.code).join("\n");
-    await new Function("orders", "readOrders", `return (async () => { ${upTo} })()`)(orders, async () => "new");
-    return saved ? "The old list" : "No list";
+test("the change to review: stopped after each step, what is left is what the popup says", async () => {
+  const left = async (order, last) => {
+    const lists = new Set(["old-orders"]);
+    const store = { remove: async (name) => lists.delete(name), save: async (name, list) => { assert.ok(list); lists.add(name); } };
+    const code = order.slice(0, order.indexOf(last) + 1).map((s) => s.code).join("\n");
+    await new Function("store", "readOrders", `return (async () => { ${code} })()`)(store, async () => ["an order"]);
+    return lists;
   };
   assert.equal(steps.length, 3);
-  for (const step of steps) assert.equal(step.rows.find((r) => r[0] === "If it stops here")[1], await leftAfter(steps, step), step.ask);
-  // The advice holds: with the last two the other way round there is always a list.
+  for (const step of steps) {
+    const [name] = await left(steps, step);
+    const says = { "old-orders": "The old list is there", "new-orders": "The new list is there" }[name] ?? "No list is there";
+    assert.equal(step.rows.find((r) => r[0] === "If it stops after this")[1], says, step.ask);
+  }
+  // The advice holds: saved first and deleted last, there is always a list.
   const [read, remove, save] = steps;
-  for (const step of [read, save]) assert.equal(await leftAfter([read, save, remove], step), "The old list");
+  for (const step of [read, save, remove]) assert.ok((await left([read, save, remove], step)).size > 0, step.ask);
   assert.deepEqual(steps.filter((s) => s.found.startsWith("This is the risky step")), [remove]);
 });
 
