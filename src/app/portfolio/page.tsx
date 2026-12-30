@@ -3,7 +3,8 @@ import { Clip } from "@/components/Clip";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
 import { WorkArt } from "@/components/WorkArt";
-import { projects, site } from "@/content/site";
+import { inOrder, projects } from "@/content/projects";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -22,7 +23,7 @@ export default function Portfolio() {
           Most of my work lives inside company systems. These are the pieces I can show.
         </p>
         <ul className="card-grid sm:grid-cols-2">
-          {projects.map((p, i) => (
+          {inOrder(projects).map((p, i) => (
             <li key={p.name} className={p.href ? "card card-lift work-card" : "card work-card"}>
               <div className="work-picture">
                 {"clip" in p.picture ? (

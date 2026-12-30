@@ -79,7 +79,7 @@ The jobs stay in `src/content/site.ts`. Each gets a short `id` that never change
 type Tool = {
   jobs: Partial<Record<JobId, Source>>;  // jobs in site.ts, each with where we know it from
   here?: string;  // how this website uses it; a test ties each one to the code
-  projects?: readonly ProjectName[];  // portfolio sites in site.ts
+  projects?: readonly ProjectName[];  // portfolio sites in projects.ts
   plain: { what: string; mine: string };
   practice?: true;  // something you do, not something you use: other headings
   tryIt?: "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed" | "agents" | "review";  // something to play with, a component

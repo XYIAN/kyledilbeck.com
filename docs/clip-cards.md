@@ -2,7 +2,7 @@
 
 Kyle, 2026-12-29: a "short example or trailer video" as "part of the featured cards". Issue #116.
 
-A project in `src/content/site.ts` may have a `clip`: the name of three files in `public/clips/`.
+A project in `src/content/projects.ts` may have a `clip`: the name of three files in `public/clips/`.
 
 | File | What |
 |---|---|

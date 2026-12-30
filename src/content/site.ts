@@ -2,8 +2,6 @@
 // meant to agree with this file. Role text is condensed from Kyle's own published site and resume;
 // entries marked `pending` render a neutral placeholder until Kyle approves the wording.
 
-import type { Art } from "@/components/WorkArt";
-
 export const site = {
   name: "Kyle Dilbeck",
   title: "Senior Software Engineer",
@@ -202,26 +200,6 @@ export const education = {
   years: "Aug 2018 to May 2021",
   note: "Led the computer science and dance clubs.",
 } as const;
-
-// Pictures are the public home pages as captured on 2026-12-23.
-// Bluon has a drawing, because its site today may be a later redesign. `source` is the site's public code.
-// Without `href` it is a private build: the card says so. `clip` names three files in public/clips (docs/clip-cards.md).
-type Project = { kind: string; blurb: string; picture: { image: string } | { art: Art } | { clip: string } };
-export type LinkedProject = Project & { name: ProjectName; href: string; source?: string };
-type PrivateProject = Project & { name: string; href?: undefined };
-export type ProjectName = "Bluon" | "Mumbo Beatz" | "Juan Ruiz Sourcing" | "Open source";
-export const projects: readonly (LinkedProject | PrivateProject)[] = [
-  { name: "Gatewright", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine." },
-  { name: "Motion Lab", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library." },
-  { name: "Bluon", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
-  { name: "Mumbo Beatz", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
-  { name: "Juan Ruiz Sourcing", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
-  { name: "Open source", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
-];
-
-/** The projects anyone can open, by name: only these can be named in a popup. */
-export const linkedProjects = (names: readonly ProjectName[] = []) =>
-  projects.filter((p): p is LinkedProject => p.href !== undefined && names.includes(p.name));
 
 // Public example projects. Each blurb claims no more than the project's own README.
 export const examples: readonly { tool: ToolName; name: string; href: string; blurb: string }[] = [

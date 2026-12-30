@@ -23,7 +23,8 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 
 ## Layout
 
-- `src/content/site.ts`: all wording (summary, roles, skills, projects). Edit content here.
+- `src/content/site.ts`: all wording (summary, roles, skills). Edit content here.
+- `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md).
 - `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
 - `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
