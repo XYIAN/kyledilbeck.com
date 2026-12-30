@@ -154,14 +154,48 @@ body::before {
   position: absolute;
   right: var(--space-3);
   bottom: var(--space-3);
-  background: var(--surface-card);
-  cursor: pointer;
+  width: var(--touch-target);
+  height: var(--touch-target);
 
   // Inside the button: around it, the ring would lie on footage of any color.
   &:focus-visible {
     outline-offset: calc(var(--space-1) * -1);
     border-radius: var(--radius-pill);
   }
+
+  &:focus-visible .clip-word {
+    visibility: visible;
+  }
+
+  // A tap on a touch screen would leave it standing there.
+  @media (hover: hover) {
+    &:hover .clip-word {
+      visibility: visible;
+    }
+  }
+
+  .clip-quiet.clip-word {
+    visibility: hidden;
+  }
+}
+
+// What the icon means, beside the button. Its padding is the gap, so the pointer can cross over to it.
+.clip-word {
+  position: absolute;
+  right: 100%;
+  padding-right: var(--space-2);
+  visibility: hidden;
+}
+
+.clip-label {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
 }
 
 // Drawings in place of a picture. Line, fill and accent only.

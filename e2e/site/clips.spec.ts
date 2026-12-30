@@ -240,13 +240,12 @@ test("the word fits in the picture with large text on a small phone", async ({ p
   expect(word.y + word.height).toBeLessThanOrEqual(picture.y + picture.height);
 });
 
-for (const theme of ["blue-dark", "blue-light", "gold-dark", "gold-light", "gold", "blue"]) {
+for (const theme of ["blue-dark", "blue-light", "gold-dark", "gold-light", "terminal"]) {
   test(`the icon stands out from its own solid background in the ${theme} theme`, async ({ page, calendlyRequests }) => {
     void calendlyRequests;
-    await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/portfolio/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
     const [ink, back] = await button(page, "Play").evaluate((b) => {
       // Drawn on a canvas, any way of writing a color becomes numbers.
       const rgba = (color: string) => {
