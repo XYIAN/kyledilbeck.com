@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@/components/Analytics";
 import { CalendlyBadge } from "@/components/CalendlyBadge";
+import { Consent } from "@/components/Consent";
 import { EasterEgg } from "@/components/EasterEgg";
 import { PointerLight } from "@/components/PointerLight";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -42,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <Consent />
         <SiteHeader />
         <main id="main" className="page-shell flex-1">
           {children}
@@ -51,7 +52,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PointerLight />
         <EasterEgg />
         <Warp />
-        <Analytics />
       </body>
     </html>
   );

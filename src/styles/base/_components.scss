@@ -373,6 +373,86 @@
   border-color: var(--accent-text);
 }
 
+// The question whether a visit may be counted (Consent.tsx): a card above the floating Book a Call on a
+// phone, a slim bar with room for it on wider screens.
+.consent {
+  // Large text needs the width of a phone more than the space around it does.
+  --consent-edge: min(var(--space-4), 4vw);
+  position: fixed;
+  right: var(--consent-edge);
+  bottom: var(--badge-space);
+  left: var(--consent-edge);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3) var(--space-5);
+  max-height: 50dvh;
+  padding: var(--consent-edge);
+  border: var(--border-width) solid var(--accent-text);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+
+  @media (min-width: 48rem) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: var(--space-3) var(--consent-badge) var(--space-3) var(--page-gutter);
+    border-width: var(--border-width) 0 0;
+    border-radius: 0;
+  }
+}
+
+// Where large text leaves no room only the words scroll: both answers stay in view.
+.consent-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+
+  // One running text of two lines on wide screens, with room to spare: a third would cover the page's main buttons.
+  @media (min-width: 48rem) {
+    > p {
+      display: inline;
+    }
+  }
+}
+
+// Two equals: the same look and the same width. Below each other where large text needs the room.
+.consent-buttons {
+  display: grid;
+  flex: none;
+
+  @media (min-width: 48rem) {
+    width: var(--consent-buttons);
+  }
+
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: var(--gap-inline);
+
+  .btn {
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+@media print {
+  .consent {
+    display: none;
+  }
+}
+
+// Nothing stays hidden behind it: not the end of the page, and not what the keyboard reaches.
+html:has(.consent) {
+  scroll-padding-bottom: var(--consent-space);
+}
+
+body:has(.consent) .site-footer {
+  padding-bottom: var(--consent-space);
+}
+
 .portrait-frame {
   touch-action: manipulation; // Quick taps are taps, not a zoom.
 }

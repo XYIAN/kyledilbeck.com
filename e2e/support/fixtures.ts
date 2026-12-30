@@ -16,7 +16,7 @@ window.Calendly = {
     c.setAttribute("role", "button");
     c.tabIndex = 0;
     c.textContent = o.text;
-    c.style.cssText = "position:fixed;bottom:15px;right:20px;padding:12px;background:" + o.color + ";color:" + o.textColor;
+    c.style.cssText = "position:fixed;z-index:9999;bottom:15px;right:20px;padding:12px;background:" + o.color + ";color:" + o.textColor;
     c.onclick = () => window.Calendly.initPopupWidget({ url: o.url });
     c.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); c.onclick(); } };
     w.appendChild(c);

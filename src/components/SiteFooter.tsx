@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ColorToggle } from "@/components/ColorToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { CookieButton } from "@/components/CookieButton";
 import { MotionToggle } from "@/components/MotionToggle";
 import { roles, site } from "@/content/site";
 
@@ -38,6 +39,7 @@ export function SiteFooter() {
           <CommandPalette resumeUrl={site.resumeUrl} facts={facts} />
           <ColorToggle />
           <MotionToggle />
+          <CookieButton />
         </div>
       </div>
     </footer>
