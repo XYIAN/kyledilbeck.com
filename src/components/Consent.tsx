@@ -52,7 +52,7 @@ export function Consent() {
   return (
     <section ref={box} className="consent" aria-label="Cookie choice" aria-describedby="consent-text" tabIndex={-1}>
       <div id="consent-text" className="consent-text">
-        <p className="strong">May I count your visit?</p>
+        <p className="strong">May I count your visit?</p>{" "}
         <p className="small">If you accept, Google Analytics uses cookies to tell me which pages you read, roughly where you are and your device. Not for ads.</p>
       </div>
       <div className="consent-buttons">

@@ -411,6 +411,13 @@
   min-height: 0;
   max-height: 100%;
   overflow-y: auto;
+
+  // One running text of two lines on wide screens, with room to spare: a third would cover the page's main buttons.
+  @media (min-width: 48rem) {
+    > p {
+      display: inline;
+    }
+  }
 }
 
 // Two equals: the same look and the same width. Below each other where large text needs the room.
