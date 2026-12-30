@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Clip } from "@/components/Clip";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
 import { WorkArt } from "@/components/WorkArt";
@@ -8,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   path: "/portfolio/",
   title: "Portfolio",
-  description: `Selected public work by ${site.name}.`,
+  description: `Selected work by ${site.name}.`,
 });
 
 export default function Portfolio() {
@@ -16,16 +17,18 @@ export default function Portfolio() {
     <>
       <section className="page-intro stack-6 rise">
         <p className="eyebrow">Portfolio</p>
-        <h1 className="page-title stroke">Selected public work</h1>
+        <h1 className="page-title stroke">Selected work</h1>
         <p className="lead quiet measure-narrow">
-          Most of my work lives inside company systems. These are the pieces anyone can open.
+          Most of my work lives inside company systems. These are the pieces I can show.
         </p>
         <ul className="card-grid sm:grid-cols-2">
-          {projects.map((p) => (
-            <li key={p.href} className="card card-lift work-card">
+          {projects.map((p, i) => (
+            <li key={p.name} className={p.href ? "card card-lift work-card" : "card work-card"}>
               <div className="work-picture">
-                {"image" in p.picture ? (
-                  <Image src={p.picture.image} alt={`Home page of ${p.href.replace("https://", "")}`} width={960} height={600} sizes="(min-width: 40rem) 30rem, 100vw" />
+                {"clip" in p.picture ? (
+                  <Clip file={p.picture.clip} name={p.name} first={i === 0} />
+                ) : "image" in p.picture ? (
+                  <Image src={p.picture.image} alt={`Home page of ${p.name}`} width={960} height={600} sizes="(min-width: 40rem) 30rem, 100vw" />
                 ) : (
                   <WorkArt art={p.picture.art} />
                 )}
@@ -33,11 +36,16 @@ export default function Portfolio() {
               <div className="work-text stack-2">
                 <p className="eyebrow eyebrow-quiet">{p.kind}</p>
                 <h2 className="title">
-                  <a href={p.href} rel="noopener" className="card-link">
-                    {p.name}
-                  </a>
+                  {p.href ? (
+                    <a href={p.href} rel="noopener" className="card-link">
+                      {p.name}
+                    </a>
+                  ) : (
+                    p.name
+                  )}
                 </h2>
                 <p className="quiet">{p.blurb}</p>
+                {p.href ? null : <p className="small quiet">Private build, shown on request</p>}
               </div>
             </li>
           ))}

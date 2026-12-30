@@ -14,7 +14,7 @@ async function changePage(page: Page): Promise<string[]> {
     look();
   });
   await page.getByRole("navigation").getByRole("link", { name: "Portfolio" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Selected public work" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Selected work" })).toBeVisible();
   await page.waitForTimeout(700);
   return page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen].sort());
 }
@@ -31,6 +31,7 @@ test("a card leans towards the mouse and a button gives way", async ({ page, cal
   void calendlyRequests;
   await page.goto("/portfolio/");
   const card = page.locator(".card-lift").first();
+  await card.scrollIntoViewIfNeeded();
   const box = (await card.boundingBox())!;
   const transform = () => card.evaluate((c) => getComputedStyle(c).transform);
   await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
