@@ -1,0 +1,17 @@
+Lines of the Feb 2025 resume that the popups are based on (docs/tool-popups.md). Kyle approved using that resume on 2026-12-26.
+bluon: Integrating external software libraries and APIs into new and existing projects
+media-capital: Designed a scalable REST API using Flask and FastAPI, enabling seamless data retrieval for real-time monitoring dashboards.
+dd: Created custom REST API (in-house & postman)
+xyian: Created custom UI library (typescript & js w/ jsdoc) including an in-depth wiki.
+dd: Individually created flight programs in over 200 sites for automated 3D modeling, measurements, timelapse and requested pictures from stakeholders. (python)
+dd: Created in house image management app for site and RFI pictures called D-Bot (Java)
+bluon: automated structuring data from big query to local production databases to serve internal teams real-time analytics
+xyian: Create and rework theming via SCSS/SASS, tailwind and styled components. (dependent on project/client)
+media-capital: Automated CI/CD deployment pipelines using GitHub Actions and Docker, ensuring smooth updates to the AI-driven monitoring system.
+media-capital: Deployed applications on Linux-based cloud environments, optimizing server performance and security.
+ikaun: Introduced the company to Google analytics and tracking customer web traffic.
+xyian: Utilize tools such as lazy loading, code splitting, SSR to optimize performance.
+ikaun: Assisted customer meetings, and product releases, conducted code reviews, bug-testing, quality control, and beautification of new features(UI/UX design).
+ikaun: Updated & recorded all task progress, hours, current code, or sometimes current issues via dev ops, click up, and git.
+xyian: Utilized a few tools (github, jira, servicenow) to create, manage, test, track, discuss and document projects. (dependent on client).
+yamaha: YDS USA successfully released from ExtJs to ReactJs, led by myself and 12 other developers.

@@ -14,8 +14,8 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
 test("a tool opens a popup with its example and jobs, and a job link goes to that job", async ({ page }) => {
   await tool(page, "Java").click();
   await expect(page.getByRole("dialog", { name: "Java" })).toBeVisible();
-  await expect(popup(page)).toContainText("with the Java REST services behind them.");
-  await expect(popup(page).getByRole("listitem")).toHaveCount(1);
+  await expect(popup(page)).toContainText("The services behind more than 120 screens for dealers worldwide.");
+  await expect(popup(page).locator(".popup-jobs").getByRole("listitem")).toHaveCount(3);
   await popup(page).getByRole("link", { name: "Yamaha Motor Sr. Software Developer · Apr 2023 to Sep 2024" }).click();
   await expect(popup(page)).toHaveCount(0);
   await expect(page).toHaveURL(/#job-yamaha$/);
@@ -23,10 +23,15 @@ test("a tool opens a popup with its example and jobs, and a job link goes to tha
   await expect(page.locator("#job-yamaha")).toBeFocused();
 });
 
+test("REST APIs lists all eight jobs", async ({ page }) => {
+  await tool(page, "REST APIs").click();
+  await expect(popup(page).locator(".popup-jobs").getByRole("listitem")).toHaveCount(8);
+});
+
 test("every tool opens its own popup", async ({ page }) => {
-  test.slow(); // 45 popups.
+  test.slow(); // 46 popups.
   const buttons = page.locator("#skills .chip-btn");
-  await expect(buttons).toHaveCount(45);
+  await expect(buttons).toHaveCount(46);
   for (const name of await buttons.allInnerTexts()) {
     await tool(page, name).click();
     await expect(popup(page).getByRole("heading", { level: 2 })).toHaveText(name);
@@ -69,10 +74,9 @@ test("the Close button and a click outside close it, a click inside does not, an
 
 test("a code sample shows as written, and a long line scrolls inside its box", async ({ page }) => {
   await tool(page, "AWS").click();
-  const sample = popup(page).getByRole("region", { name: "AWS code sample" });
+  await popup(page).getByRole("button", { name: /^Show code: Share a private file/ }).click();
+  const sample = popup(page).getByRole("region", { name: /^Code: Share a private file/ });
   await expect(sample).toContainText("getSignedUrl(s3, get, { expiresIn: 300 })");
-  // AWS has no job yet, so no empty heading.
-  await expect(popup(page)).not.toContainText("used it");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await sample.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(0);
   expect(await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
@@ -104,12 +108,13 @@ for (const [name, repo] of [["Express", "express-books-api"], ["AWS", "aws-priva
 }
 
 test("a sample that was only checked for syntax says so, and one that was run does not", async ({ page }) => {
-  await tool(page, "Azure").click();
-  await expect(popup(page).getByText("For illustration")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await tool(page, "PHP").click();
-  await expect(popup(page).getByText("Written for this page")).toBeVisible();
-  await expect(popup(page).getByText("For illustration")).toHaveCount(0);
+  for (const [name, notRun] of [["Azure", 1], ["PHP", 0]] as const) {
+    await tool(page, name).click();
+    await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
+    await expect(popup(page).getByText("Written for this page")).toBeVisible();
+    await expect(popup(page).getByText("For illustration")).toHaveCount(notRun);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("each job has a bar on the line of years, in step with its dates", async ({ page }) => {

@@ -2,8 +2,8 @@ app = FastAPI()
 
 
 class Book(BaseModel):
-    title: str = Field(min_length=1)
-    year: int = Field(ge=1450)
+    title: str = Field(pattern=r"\S")  # more than spaces
+    year: int = Field(ge=1450, le=2100)
 
 
 @app.post("/books", status_code=201)

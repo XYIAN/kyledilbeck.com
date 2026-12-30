@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookCall } from "@/components/BookCall";
 import { ContactBand } from "@/components/ContactBand";
-import { Details, type ServiceEntry, type ToolGroup } from "@/components/Details";
+import { type CareerJob, Details, type ServiceEntry, type ToolGroup } from "@/components/Details";
 import { Experience } from "@/components/Experience";
 import { PersonJsonLd } from "@/components/PersonJsonLd";
 import { Proof } from "@/components/Proof";
@@ -12,11 +12,12 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { Tools } from "@/components/Tools";
-import { education, examples, projects, roles, services, site, skills } from "@/content/site";
+import { education, examples, linkedProjects, roles, services, site, skills } from "@/content/site";
 import { serviceDetails } from "@/content/service-details";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
 import { spans } from "@/lib/timeline";
+import { jobTools } from "@/lib/walk";
 
 export const metadata = pageMetadata({ path: "/", description: site.summary });
 
@@ -25,32 +26,37 @@ const role = (id: string) => roles.find((r) => r.id === id)!;
 const line = spans(roles, new Date());
 
 // Only what the popups show goes to the browser. Titles and dates come from the jobs themselves.
+const sample = (file: string) => readFileSync(join(process.cwd(), "content/samples", file), "utf8").trimEnd();
 const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
   group,
   items: items.map((name) => {
     const tool = tools[name];
     return {
       name,
-      jobs: (tool?.jobs ?? []).map(role).map((r) => ({ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[roles.indexOf(r)] })),
-      sample: tool?.sample && readFileSync(join(process.cwd(), "content/samples", tool.sample), "utf8").trimEnd(),
-      sampleNotRun: tool?.sampleNotRun,
-      here: tool?.here,
-      projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+      jobs: roles.flatMap((r, i) => (tool.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.say }] : [])),
+      plain: tool.plain,
+      practice: tool.practice,
+      tryIt: tool.tryIt,
+      examples: tool.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
+      here: tool.here,
+      projects: linkedProjects(tool.projects).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       repo: examples.find((e) => e.tool === name),
-      example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
     };
   }),
 }));
 
+// The career line as the popup walks it: the same labels as under each job.
+const career: CareerJob[] = roles.map((r, i) => ({ id: r.id, company: r.company, span: line.spans[i], tools: jobTools(skills, tools, r.id) }));
+
 const serviceEntries: ServiceEntry[] = services.map(({ id, name, blurb }) => {
-  const { examples: work, projects: shown = [], repo, say } = serviceDetails[id];
+  const { examples: work, projects: shown, repo, say } = serviceDetails[id];
   return {
     id,
     name,
     blurb,
     say,
     examples: work.map(({ job, text }) => ({ text, job, title: role(job).title, company: role(job).company })),
-    projects: projects.filter((p) => shown.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+    projects: linkedProjects(shown).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
     repo: examples.find((e) => e.tool === repo),
   };
 });
@@ -126,7 +132,7 @@ export default function Home() {
       <Section id="skills" eyebrow="My skills" title="Tools I use">
         <p className="quiet needs-script">Pick a tool to see where I used it.</p>
         <Tools groups={toolGroups} />
-        <Details groups={toolGroups} services={serviceEntries} firstYear={line.firstYear} />
+        <Details groups={toolGroups} services={serviceEntries} career={career} firstYear={line.firstYear} />
       </Section>
 
       <Section id="proof" eyebrow="See for yourself" title="Check my work">

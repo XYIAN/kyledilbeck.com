@@ -20,6 +20,9 @@ const types = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
+  ".jpg": "image/jpeg",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
 };
 
 async function file(path) {
@@ -41,6 +44,16 @@ createServer(async (req, res) => {
   const found = await file(join(root, safe));
   const path = found ?? join(root, "404.html");
   const extra = headersFor(rules, url.pathname);
-  res.writeHead(found ? 200 : 404, { ...extra, "content-type": types[extname(path)] ?? "application/octet-stream" });
-  res.end(await readFile(path));
+  const body = await readFile(path);
+  const headers = { ...extra, "content-type": types[extname(path)] ?? "application/octet-stream", "accept-ranges": "bytes" };
+  // Safari plays a film only from a server that answers for a part of it, as Apache does.
+  const range = found && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+  if (range && Number(range[1]) < body.length) {
+    const [from, to] = [Number(range[1]), Math.min(range[2] ? Number(range[2]) : Infinity, body.length - 1)];
+    res.writeHead(206, { ...headers, "content-range": `bytes ${from}-${to}/${body.length}` });
+    res.end(body.subarray(from, to + 1));
+    return;
+  }
+  res.writeHead(found ? 200 : 404, headers);
+  res.end(body);
 }).listen(port, "127.0.0.1");

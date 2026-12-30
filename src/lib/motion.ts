@@ -19,7 +19,14 @@ export function toggleMotion(): void {
   }
 }
 
-/** Keeps following the system for as long as the visitor has not chosen. */
+/** Calls back when motion is switched on or off, by the button or by the system. */
+export function onMotionChange(callback: () => void): () => void {
+  const page = new MutationObserver(callback);
+  page.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => page.disconnect();
+}
+
+/** Keeps following the visitor's choice, also from another tab or made while this page was kept for the Back button, and without one the system. */
 export function followSystem(): () => void {
   const system = window.matchMedia(REDUCED);
   const follow = () => {
@@ -29,8 +36,22 @@ export function followSystem(): () => void {
     } catch {
       // Storage is blocked, so there is no remembered choice.
     }
-    if (chosen === null) document.documentElement.dataset.motion = system.matches ? "off" : "on";
+    document.documentElement.dataset.motion = chosen === "on" || chosen === "off" ? chosen : system.matches ? "off" : "on";
+  };
+  const stored = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY || e.key === null) follow();
+  };
+  const shown = (e: PageTransitionEvent) => {
+    if (e.persisted) follow();
   };
   system.addEventListener("change", follow);
-  return () => system.removeEventListener("change", follow);
+  window.addEventListener("storage", stored);
+  window.addEventListener("pageshow", shown);
+  // The setting may have changed after the script in <head> ran, and before anyone listened.
+  follow();
+  return () => {
+    system.removeEventListener("change", follow);
+    window.removeEventListener("storage", stored);
+    window.removeEventListener("pageshow", shown);
+  };
 }

@@ -1,6 +1,5 @@
-// Only after the visitor has agreed
-gtag("consent", "update", { analytics_storage: "granted" });
-
+// "search" and "search_term" are Google's own names, so its
+// reports know them. "results" is ours.
 gtag("event", "search", {
   search_term: "dune",
   results: 12,

@@ -136,7 +136,18 @@
     }
   }
 
+  .consent {
+    transition:
+      transform var(--motion-popup) var(--ease-out),
+      opacity var(--motion-popup);
+  }
+
   @starting-style {
+    .consent {
+      transform: translateY(var(--space-4));
+      opacity: 0;
+    }
+
     .popup[open] {
       transform: translateY(var(--popup-from));
 
@@ -161,6 +172,22 @@
     .popup-jobs li:nth-child(#{$i}) .job-bar {
       animation-delay: calc(var(--motion-popup) + var(--motion-step) * #{$i - 1});
     }
+  }
+
+  // A step to the next tool comes from the right, a step back from the left (Details.tsx).
+  .step[data-came] {
+    --step-from: var(--space-10);
+    animation: step-in var(--motion-arrive) var(--ease-out) backwards;
+  }
+
+  .step[data-came="previous"] {
+    --step-from: calc(var(--space-10) * -1);
+  }
+
+  // The answer in "Try it" (TryRest.tsx).
+  .try-reply {
+    --step-from: var(--space-5);
+    animation: step-in var(--motion-arrive) var(--ease-out) backwards;
   }
 
   .drone {
@@ -245,6 +272,13 @@
   to {
     opacity: 0;
     transform: translateY(calc(var(--space-2) * -1));
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--step-from));
   }
 }
 
