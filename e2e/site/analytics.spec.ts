@@ -76,6 +76,8 @@ test("a no is kept, and nothing is ever asked of Google", async ({ page, calendl
 
 const googleCookies = async (page: Page) => (await page.context().cookies(LIVE)).filter((c) => c.name.startsWith("_ga"));
 const counting = (page: Page) => page.waitForFunction(() => (window as unknown as { __gtagLoaded?: boolean }).__gtagLoaded);
+/** The page has loaded again, without Google's script. */
+const stopped = (page: Page) => page.waitForFunction(() => document.readyState === "complete" && !("dataLayer" in window));
 /** Goes to another page of the site without a reload, where the tag would count. */
 const walkOn = async (page: Page) => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
@@ -122,7 +124,7 @@ test("a no in one tab also stops the others, and an answer closes the question e
   await counting(page);
   await footer(other).click();
   await button(other, "Decline").click();
-  await expect.poll(() => page.evaluate(() => "dataLayer" in window)).toBe(false);
+  await stopped(page);
   const before = google.length;
   await walkOn(page);
   expect(google.length).toBe(before);
@@ -140,7 +142,7 @@ test("a page that comes back with the Back button follows the newest choice", as
     localStorage.setItem("count-visits", "no");
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
   });
-  await expect.poll(() => page.evaluate(() => "dataLayer" in window)).toBe(false);
+  await stopped(page);
 });
 
 test("cookies from before the question was asked are deleted, and a visitor who saves data is not asked", async ({ page, calendlyRequests, baseURL }) => {

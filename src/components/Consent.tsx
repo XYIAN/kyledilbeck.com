@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { canCount, choice, choose, onAsk, startAnalytics } from "@/lib/analytics";
+import { applyChoice, canCount, choice, choose, onAsk, onChoice } from "@/lib/analytics";
+import { returnFocusLater } from "@/components/CookieButton";
 import { afterLoad } from "@/lib/idle";
 
 /** Asks once whether a visit may be counted, and starts Google Analytics after a yes. Design: docs/counting-visits.md. */
@@ -11,16 +12,18 @@ export function Consent() {
   /** The footer button, if that is what brought the banner back. */
   const opener = useRef<HTMLElement>(null);
 
-  useEffect(
-    () =>
-      afterLoad(() => {
-        if (!canCount()) return;
-        const chosen = choice();
-        if (chosen === "yes") startAnalytics();
-        if (!chosen) setAsking(true);
-      }),
-    [],
-  );
+  useEffect(() => {
+    const follow = () => {
+      applyChoice();
+      setAsking(canCount() && !choice());
+    };
+    const cancel = afterLoad(follow);
+    const stop = onChoice(follow);
+    return () => {
+      cancel();
+      stop();
+    };
+  }, []);
 
   useEffect(
     () =>
@@ -39,17 +42,18 @@ export function Consent() {
   if (!asking) return null;
 
   const answer = (yes: boolean) => {
-    choose(yes);
+    const reloads = choose(yes ? "yes" : "no");
+    if (reloads && opener.current) returnFocusLater();
     setAsking(false);
     opener.current?.focus();
     opener.current = null;
   };
 
   return (
-    <section ref={box} className="consent" aria-label="Cookie choice" tabIndex={-1}>
-      <div>
+    <section ref={box} className="consent" aria-label="Cookie choice" aria-describedby="consent-text" tabIndex={-1}>
+      <div id="consent-text" className="consent-text">
         <p className="strong">May I count your visit?</p>
-        <p className="small">If you accept, Google Analytics sets cookies to count which pages people read. Not for ads.</p>
+        <p className="small">If you accept, Google Analytics sets cookies and tells me which pages people read, roughly where they are, and what device they use. Not for ads.</p>
       </div>
       <div className="consent-buttons">
         <button type="button" className="btn" onClick={() => answer(false)}>

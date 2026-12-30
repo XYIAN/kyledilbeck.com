@@ -20,7 +20,7 @@
   "weight": {
     "html": 48,
     "css": 11,
-    "js": 160
+    "js": 161
   },
   "packages": [
     "next",

@@ -384,21 +384,17 @@
   left: var(--consent-edge);
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-3) var(--space-5);
   max-height: 50dvh;
-  overflow-y: auto;
   padding: var(--consent-edge);
   border: var(--border-width) solid var(--accent-text);
   border-radius: var(--radius-card);
   background: var(--surface-card);
 
-  > :first-child {
-    flex: 1 1 var(--consent-text);
-  }
-
   @media (min-width: 48rem) {
+    flex-direction: row;
+    align-items: center;
     right: 0;
     bottom: 0;
     left: 0;
@@ -408,13 +404,21 @@
   }
 }
 
+// Where large text leaves no room only the words scroll: both answers stay in view.
+.consent-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
 // Two equals: the same look and the same width. Below each other where large text needs the room.
 .consent-buttons {
   display: grid;
-  flex: 1 0 min(100%, var(--consent-buttons));
+  flex: none;
 
   @media (min-width: 48rem) {
-    flex-grow: 0;
+    width: var(--consent-buttons);
   }
 
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
@@ -423,6 +427,12 @@
   .btn {
     justify-content: center;
     cursor: pointer;
+  }
+}
+
+@media print {
+  .consent {
+    display: none;
   }
 }
 
