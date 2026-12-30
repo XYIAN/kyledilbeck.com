@@ -44,7 +44,7 @@ test("every card has what the page needs", () => {
 
 test("the page shows every card, in the order Kyle confirmed on 2026-12-30", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
-  const titles = [...page.matchAll(/<h2 class="title">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+  const titles = [...page.matchAll(/<h2 class="title work-title" tabindex="-1">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
   assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon", "Open source"]);
 });
 

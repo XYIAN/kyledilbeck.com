@@ -30,7 +30,7 @@ function WorkCard({ project: p, first }: { project: Project; first: boolean }) {
       </div>
       <div className="work-text stack-2">
         <p className="eyebrow eyebrow-quiet">{p.kind}</p>
-        <h2 className="title">
+        <h2 className="title work-title" tabIndex={-1}>
           {p.href ? (
             <a href={p.href} rel="noopener" className="card-link">
               {p.name}
@@ -55,7 +55,7 @@ export default function Portfolio() {
         <p className="lead quiet measure-narrow">
           Most of my work lives inside company systems. These are the pieces I can show.
         </p>
-        <WorkList views={viewsOf(list)} cards={list.map((p, i) => ({ name: p.name, className: p.href ? "card card-lift work-card" : "card work-card", content: <WorkCard project={p} first={i === 0} /> }))} />
+        <WorkList views={viewsOf(list)} step={8} cards={list.map((p, i) => ({ name: p.name, className: p.href ? "card card-lift work-card" : "card work-card", content: <WorkCard project={p} first={i === 0} /> }))} />
       </section>
       <section aria-labelledby="portfolio-testimonials" className="section stack-8">
         <h2 id="portfolio-testimonials" className="heading">

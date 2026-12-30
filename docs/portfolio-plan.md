@@ -1,6 +1,6 @@
 # How the portfolio page grows
 
-Status: slices 1 and 2 are built. "Show more" is a plan.
+Status: built, in three slices.
 
 ## What Kyle decided (2026-12-30)
 
@@ -50,7 +50,8 @@ measured. On a tall upright screen up to 10 ran at once.
 - A clip that runs while its card is filtered away pauses, for the same reason.
 
 Tried on 2026-12-30 in Chromium, with every card but the first hidden: only the first still and clip were fetched. Once shown,
-the others loaded, and a running clip paused when its card was hidden again. Slice 3 keeps this as a test.
+the others loaded, and a running clip paused when its card was hidden again. A test keeps it so. On the same day
+the tests of the cards and the clips also passed in Firefox and in WebKit, the engine of Safari, on a computer and as an iPhone.
 
 ## The data
 
@@ -78,7 +79,7 @@ This is one pure function, `inOrder(projects)`. Visitors see neither ranks nor d
 - **A group of buttons** with the name "Show projects". The active one has `aria-pressed="true"`, and also looks different without
   color. Tab reaches each button, Enter and Space press it, and the focus stays on it. At least 44 pixels high.
 - **Name for a screen reader:** "Client sites 3 projects".
-- **After a press** a line above the cards says "Client sites: 3 of 6 projects". It is a polite live region, so it is also read out.
+- **After a press** a line above the cards says "Client sites: 3 of 3 projects", or on Featured "4 of 6". The second number is what "Show more" leads to. It is a polite live region, so it is also read out.
 - **The address** becomes `/portfolio/?show=client`, so a view can be shared and survives a reload. It replaces the current
   entry of the history: one press of Back leaves the page, however often a visitor switched. An unknown value shows Featured.
   The canonical address stays `/portfolio/`.
@@ -89,7 +90,7 @@ This is one pure function, `inOrder(projects)`. Visitors see neither ranks nor d
 
 ## "Show more"
 
-- A real button below the cards: "Show 8 more", or the number that is left.
+- A real button below the cards: "Show 8 more projects", or the number that is left.
 - **The focus moves to the title of the first new card.** The same live line says "All: 14 of 14 projects".
 - The button is gone when all cards are shown.
 - After a switch of category the view starts again at 8.
@@ -111,7 +112,7 @@ Each is one issue and one pull request into `development`, with failing tests fi
 
 - After slice 1 all cards are still shown, in the new order. Slice 2 brings the opening view and the buttons. With 6 cards, "Show more"
   matters only on Featured, and there "All" does the same until slice 3.
-- Tests for more than 8 cards need cards that do not exist. They use made-up ones inside the test, never on the site.
+- There are fewer than 8 cards today. So the tests open the page with a smaller step, on the real cards.
 - Page speed is measured before and after slices 2 and 3.
 - The popups on the home page link to Bluon (2 popups), Mumbo Beatz and Juan Ruiz Sourcing (9 popups). They look a project up by name and
   do not care about its order, category or view. If Kyle removes a card one day, those links are a choice of their own.
