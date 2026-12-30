@@ -33,16 +33,18 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   expect(cspViolations).toEqual([]);
 });
 
-test("the buttons work by keyboard and keep the focus", async ({ page, calendlyRequests }) => {
+test("the buttons work by keyboard and keep the focus", async ({ page, browserName, calendlyRequests }) => {
   void calendlyRequests;
+  // As it comes, Safari on a Mac goes to buttons with Option+Tab only.
+  const option = browserName === "webkit" ? "Alt+" : "";
   await page.goto("/portfolio/");
   await button(page, "Featured").focus();
-  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 3; i++) await page.keyboard.press(`${option}Tab`);
   await expect(button(page, "My own work")).toBeFocused();
   await page.keyboard.press("Enter");
   expect(await titles(page)).toEqual(OWN);
   await expect(button(page, "My own work")).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press(`${option}Shift+Tab`);
   await page.keyboard.press("Space");
   expect(await titles(page)).toEqual(CLIENT);
 });
@@ -117,6 +119,7 @@ const more = (page: Page) => page.getByRole("button", { name: /^Show \d+ more pr
 /** The page with fewer cards at a time, so that the six real cards are enough to see "Show more" at work. */
 async function openInSteps(page: Page, step: number, address = "/portfolio/") {
   await page.route(/\/portfolio\/(\?.*)?$/, async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue(); // Next.js asks for the page ahead of time.
     const answer = await route.fetch();
     const html = await answer.text();
     const parts = html.split('\\"step\\":8');

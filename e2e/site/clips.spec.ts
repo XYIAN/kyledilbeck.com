@@ -21,7 +21,7 @@ test("a clip plays by itself, silent and in a loop, and can be paused and played
   await page.goto("/portfolio/");
   await card(page).scrollIntoViewIfNeeded();
   await expect.poll(() => runs(page)).toBe(true);
-  expect(await video(page).evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.playsInline])).toEqual([true, true, true]);
+  expect(await video(page).evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.hasAttribute("playsinline")])).toEqual([true, true, true]);
   await button(page, "Pause").focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => runs(page)).toBe(false);
@@ -186,8 +186,10 @@ test("a long name stays inside its card with large text on a small phone, and th
   expect(cut).toEqual([]);
 });
 
-test("the button is an icon with a name, and its word shows on hover and on keyboard focus", async ({ page, calendlyRequests, isMobile }) => {
+test("the button is an icon with a name, and its word shows on hover and on keyboard focus", async ({ page, browserName, calendlyRequests, isMobile }) => {
   void calendlyRequests;
+  // As it comes, Safari on a Mac goes to buttons with Option+Tab only.
+  const option = browserName === "webkit" ? "Alt+" : "";
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/portfolio/");
   await card(page).scrollIntoViewIfNeeded();
@@ -221,8 +223,8 @@ test("the button is an icon with a name, and its word shows on hover and on keyb
   await expect(word).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(word).toBeHidden();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press(`${option}Tab`);
+  await page.keyboard.press(`${option}Shift+Tab`);
   await expect(word).toBeVisible();
 });
 
