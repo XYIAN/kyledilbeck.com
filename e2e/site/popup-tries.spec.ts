@@ -9,6 +9,12 @@ const popup = (page: Page) => page.getByRole("dialog");
 const title = (page: Page) => popup(page).getByRole("heading", { level: 2 });
 const answer = (page: Page) => popup(page).locator(".try-answer");
 const open = (page: Page, name: string) => page.locator("#skills").getByRole("button", { name, exact: true }).click();
+/** As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider. */
+const asOnLinux = (page: Page) =>
+  popup(page).evaluate((d) => {
+    if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
+    d.style.letterSpacing = "0.03em";
+  });
 const names = skills.flatMap((s) => [...s.items]);
 
 test.beforeEach(async ({ page, calendlyRequests }) => {
@@ -254,11 +260,7 @@ for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", 
       await page.setViewportSize({ width: 320, height: 640 });
       await open(page, name);
       await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
-      // As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider.
-      await popup(page).evaluate((d) => {
-        if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
-        d.style.letterSpacing = "0.03em";
-      });
+      await asOnLinux(page);
       for (const pick of await popup(page).locator(".try input").all()) {
         await pick.check();
         const [cut, split] = await answer(page).evaluate((box) => {
@@ -288,6 +290,7 @@ test("with text at 200% on a small phone no tool is wider than its popup, and Cl
     await open(page, name);
     await expect(title(page)).toHaveText(name);
     await text("200%");
+    await asOnLinux(page);
     if (await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)) tooWide.push(name);
     await page.keyboard.press("Escape");
     await text("");
