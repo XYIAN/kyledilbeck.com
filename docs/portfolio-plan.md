@@ -47,7 +47,7 @@ They are more than cards: popups on the home page link to three of them.
 | Bluon | 2 service popups |
 | Open source | No popup. The home page and the contact links lead to the same GitHub address |
 
-- They move to "Client work", below the own builds. From then on, one leaves for each new build.
+- They move to "Client work", below the own builds. From then on, one leaves for each new build, so the page stays at six cards.
 - **Proposed order of leaving:** Open source first, since nothing is lost. Then Bluon, which has a drawing and not a picture of
   the work. Mumbo Beatz and Juan Ruiz Sourcing last: they are live sites for real clients that a visitor can open.
 - **A card that leaves keeps its popup links.** The list gets a mark such as `card: false`, and the page skips those.
@@ -97,5 +97,5 @@ picture and its length.
 
 **3. How many of your own builds at most?**
 
-- **Six (recommended).** About five screens on a phone with four older cards, less as those leave. A seventh build replaces one.
+- **Six (recommended).** If an older card leaves for each new build, the page stays at six cards, about three screens on a phone. A seventh build replaces one.
 - **No limit.** Nothing has to go, but the page grows by about half a phone screen with each card, and would need a filter one day.
