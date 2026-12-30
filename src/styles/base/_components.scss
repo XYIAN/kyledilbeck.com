@@ -373,6 +373,57 @@
   border-color: var(--accent-text);
 }
 
+// The question whether a visit may be counted (Consent.tsx): above the floating Book a Call, or beside it.
+.consent {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: var(--badge-space);
+  left: var(--page-gutter);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--accent-text);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+
+  > :first-child {
+    flex: 1 1 var(--consent-text);
+  }
+
+  @media (min-width: 48rem) {
+    right: auto;
+    bottom: var(--space-4);
+    max-width: var(--consent-width);
+  }
+}
+
+// Two equals: the same look and the same width. Below each other where large text needs the room.
+.consent-buttons {
+  display: grid;
+  flex: 1 0 min(100%, var(--consent-buttons));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: var(--gap-inline);
+
+  .btn {
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+// Nothing stays hidden behind it: not the end of the page, and not what the keyboard reaches.
+html:has(.consent) {
+  scroll-padding-bottom: var(--consent-space);
+}
+
+body:has(.consent) .site-footer {
+  padding-bottom: var(--consent-space);
+}
+
 .portrait-frame {
   touch-action: manipulation; // Quick taps are taps, not a zoom.
 }

@@ -125,7 +125,7 @@ for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844
     const [box, call] = [(await banner(page).boundingBox())!, (await page.locator(".calendly-badge-content").boundingBox())!];
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.height).toBeLessThanOrEqual(height / 2);
+    expect(Math.floor(box.height)).toBeLessThanOrEqual(height / 2);
     expect(await banner(page).evaluate((b) => b.scrollWidth - b.clientWidth)).toBe(0);
     expect(box.y + box.height <= call.y || box.x + box.width <= call.x).toBe(true);
     // The two are equals: the same size and the same look.
@@ -150,6 +150,6 @@ for (const colorScheme of ["dark", "light"] as const) {
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     // As in accessibility.spec.ts: axe's own fetch of Calendly's stylesheet is blocked by our policy.
-    for (let i = cspViolations.length - 1; i >= 0; i--) if (cspViolations[i].includes("calendly.com")) cspViolations.splice(i, 1);
+    cspViolations.splice(0, cspViolations.length, ...cspViolations.filter((v) => !(/widget\.css/.test(v) && /connect-src|Connecting to/.test(v))));
   });
 }

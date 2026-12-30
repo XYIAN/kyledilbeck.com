@@ -136,7 +136,18 @@
     }
   }
 
+  .consent {
+    transition:
+      transform var(--motion-popup) var(--ease-out),
+      opacity var(--motion-popup);
+  }
+
   @starting-style {
+    .consent {
+      transform: translateY(var(--space-4));
+      opacity: 0;
+    }
+
     .popup[open] {
       transform: translateY(var(--popup-from));
 

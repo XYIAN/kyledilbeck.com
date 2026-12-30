@@ -386,7 +386,7 @@ export const tools: Record<ToolName, Tool> = {
       bluon: { say: "A way to see how people used the website and the phone apps.", text: "Designed user analytics with GA4 in React and React Native.", from: resume },
       ikaun: { say: "The company's first use of Google Analytics, to follow the visits to its website.", text: "Introduced the company to Google analytics and tracking customer web traffic.", from: resume2025 },
     },
-    here: "Counts visits with Google's advertising features off, and skips visitors whose browser sends the privacy signal Global Privacy Control.",
+    here: "Counts a visit only after you accept, with Google's advertising features off. It does not even ask when your browser sends the privacy signal Global Privacy Control.",
   },
   "Web performance": {
     jobs: { xyian: resume2025, bluon: resume },
