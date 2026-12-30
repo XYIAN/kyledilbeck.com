@@ -6,7 +6,8 @@ import { expect, test } from "../support/fixtures";
 const FEATURED = ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing"];
 const CLIENT = ["Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon"];
 const OWN = ["Gatewright", "Motion Lab", "Open source"];
-const titles = (page: Page) => page.locator(".work-card h2:visible").allInnerTexts();
+const shown = (page: Page) => page.locator(".work-card h2:visible");
+const titles = (page: Page) => shown(page).allInnerTexts();
 const buttons = (page: Page) => page.getByRole("group", { name: "Show projects" }).getByRole("button");
 const button = (page: Page, name: string) => buttons(page).filter({ hasText: name });
 const line = (page: Page) => page.locator(".work-count");
@@ -57,7 +58,7 @@ test("the view is in the address: it can be shared and reloaded, and one press o
   await button(page, "Client sites").click();
   await expect(page).toHaveURL(/\/portfolio\/\?show=client$/);
   await page.reload();
-  await expect.poll(() => titles(page)).toEqual(CLIENT);
+  await expect(shown(page)).toHaveText(CLIENT);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://kyledilbeck.com/portfolio/");
   await button(page, "Featured").click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
@@ -65,11 +66,11 @@ test("the view is in the address: it can be shared and reloaded, and one press o
   await page.goBack();
   await expect(page).toHaveURL(/\/contact\/$/);
   await page.goForward();
-  await expect.poll(() => titles(page)).toEqual(CLIENT);
+  await expect(shown(page)).toHaveText(CLIENT);
   // The link to the page in the header means the page as it opens.
   await page.getByRole("banner").getByRole("link", { name: "Portfolio" }).click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
-  await expect.poll(() => titles(page)).toEqual(FEATURED);
+  await expect(shown(page)).toHaveText(FEATURED);
 });
 
 test("an unknown view in the address shows the featured cards", async ({ page, calendlyRequests }) => {
