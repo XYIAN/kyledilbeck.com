@@ -722,6 +722,7 @@ html:has(.popup[open]) {
   border: var(--border-width) solid var(--surface-border);
   border-radius: var(--radius-card);
   background: var(--surface-card);
+  overflow-wrap: anywhere; // Only where large text leaves no room for a long word.
   cursor: pointer;
 
   input {

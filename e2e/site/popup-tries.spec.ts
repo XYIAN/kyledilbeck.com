@@ -9,7 +9,13 @@ const popup = (page: Page) => page.getByRole("dialog");
 const title = (page: Page) => popup(page).getByRole("heading", { level: 2 });
 const answer = (page: Page) => popup(page).locator(".try-answer");
 const open = (page: Page, name: string) => page.locator("#skills").getByRole("button", { name, exact: true }).click();
-const names = skills.flatMap((s) => [...s.items]).filter((n) => tools[n]?.plain);
+/** As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider. */
+const asOnLinux = (page: Page) =>
+  popup(page).evaluate((d) => {
+    if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
+    d.style.letterSpacing = "0.03em";
+  });
+const names = skills.flatMap((s) => [...s.items]);
 
 test.beforeEach(async ({ page, calendlyRequests }) => {
   void calendlyRequests;
@@ -17,17 +23,17 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
   await page.goto("/");
 });
 
-test("every tool in the new form starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
+test("every tool starts without code, and all its examples open and fit on a small phone", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 320, height: 640 });
-  expect(names.length).toBeGreaterThan(24);
+  expect(names.length).toBe(46);
   for (const name of names) {
     await open(page, name);
     await expect(title(page)).toHaveText(name);
     await expect(popup(page).locator(".plain p")).toHaveCount(2);
     await expect(popup(page).locator(".popup-code")).toHaveCount(0);
     const eyes = popup(page).getByRole("button", { name: /^(Show|Hide) code/ });
-    await expect(eyes).toHaveCount(tools[name]!.examples!.length);
+    await expect(eyes).toHaveCount(tools[name]!.examples?.length ?? 0);
     for (const eye of await eyes.all()) {
       await eye.click();
       await expect(popup(page).locator(".popup-code")).not.toBeEmpty();
@@ -156,6 +162,7 @@ for (const [name, pick, says] of [
   ["Terraform", /another region/, "deleted and made again"],
   ["Docker", /only the program/, "does not start"],
   ["GA4", /Search/, "search"],
+  ["Code review", /Delete the old/, "risky"],
 ] as const) {
   test(`${name}: another pick gives another answer, and only the short line is read out`, async ({ page }) => {
     await open(page, name);
@@ -183,6 +190,37 @@ test("Web performance: every switch makes the page faster, and the parts say why
   await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
   await page.keyboard.press("ArrowRight"); // No step: that would undo the switches.
   await expect(title(page)).toHaveText("Web performance");
+});
+
+test("AI-agent workflows: each switch stops its own mistake, and all three stop them all", async ({ page }) => {
+  await open(page, "AI-agent workflows");
+  const said = answer(page).locator("[aria-live]");
+  const through = answer(page).getByRole("cell", { name: "Reaches customers" });
+  await expect(said).toHaveText("3 of the agent's 3 mistakes reach customers.");
+  for (const [ask, mistake] of [[/written rules/, /Colors/], [/automatically/, /total/], [/person/, /deletes orders/]] as const) {
+    const box = popup(page).getByRole("checkbox", { name: ask });
+    await box.check();
+    await expect(answer(page).getByRole("row", { name: mistake })).toContainText(/Avoided|Caught/);
+    await expect(through).toHaveCount(2);
+    await expect(said).toHaveText("2 of the agent's 3 mistakes reach customers.");
+    await box.uncheck();
+  }
+  for (const box of await popup(page).getByRole("checkbox").all()) await box.check();
+  await expect(said).toHaveText("None of these mistakes reaches customers.");
+  await expect(popup(page).locator("[aria-live] table")).toHaveCount(0);
+});
+
+test("a practice is not called a tool that was used, but Jira is one", async ({ page }) => {
+  for (const [name, says, not] of [
+    ["Mentoring", "Jobs where this was part of my work", "used it"],
+    ["Technical writing", "See it for yourself", "Sites built with it"],
+    ["Jira", "Jobs where I used it", "part of my work"],
+  ]) {
+    await open(page, name);
+    await expect(popup(page)).toContainText(says);
+    await expect(popup(page)).not.toContainText(not);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("Kubernetes: a new copy takes the place of a stopped one, and the focus stays", async ({ page }) => {
@@ -216,17 +254,13 @@ test("Kubernetes: with every copy stopped the site is down, until new ones start
   await expect(popup(page).getByRole("button", { name: /^Stop copy/ })).toHaveText(["Stop copy 4", "Stop copy 5", "Stop copy 6"]);
 });
 
-for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform", "GA4", "Web performance"]) {
+for (const name of ["SQL", "PostgreSQL", "MongoDB", "GitHub Actions", "Docker", "Terraform", "GA4", "Web performance", "AI-agent workflows", "Code review"]) {
   for (const [text, whole] of [[100, true], [200, false]] as const) {
     test(`${name}: on a small phone with text at ${text}% every answer fits${whole ? ", and no word is split" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await open(page, name);
       await page.evaluate((text) => { document.documentElement.style.fontSize = `${text}%`; }, text);
-      // As on Linux and Windows: a scrollbar that takes width, and letters that are drawn a little wider.
-      await popup(page).evaluate((d) => {
-        if (d.getBoundingClientRect().width - d.clientWidth < 15) d.style.borderRight = "15px solid transparent";
-        d.style.letterSpacing = "0.03em";
-      });
+      await asOnLinux(page);
       for (const pick of await popup(page).locator(".try input").all()) {
         await pick.check();
         const [cut, split] = await answer(page).evaluate((box) => {
@@ -256,6 +290,7 @@ test("with text at 200% on a small phone no tool is wider than its popup, and Cl
     await open(page, name);
     await expect(title(page)).toHaveText(name);
     await text("200%");
+    await asOnLinux(page);
     if (await popup(page).evaluate((d) => d.scrollWidth - d.clientWidth)) tooWide.push(name);
     await page.keyboard.press("Escape");
     await text("");
@@ -385,7 +420,7 @@ for (const [name, role] of [["SQL", "radio"], ["CSS / SCSS", "checkbox"], ["Reac
 }
 
 for (const scheme of ["dark", "light"] as const) {
-  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance"]) {
+  for (const name of ["SQL", "CSS / SCSS", "Tailwind CSS", "React", "MongoDB", "GitHub Actions", "Docker", "Terraform", "Kubernetes", "GA4", "Web performance", "AI-agent workflows", "Code review"] as const) {
     test(`${name}: no axe violations with everything on (${scheme})`, async ({ page, cspViolations }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.waitForLoadState("networkidle");
@@ -395,7 +430,7 @@ for (const scheme of ["dark", "light"] as const) {
         await page.clock.install(); // The copy keeps starting while axe looks.
         await popup(page).getByRole("button", { name: "Stop copy 2" }).click();
       }
-      await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
+      if (tools[name]!.examples) await popup(page).getByRole("button", { name: /^Show code/ }).first().click();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
       // As in accessibility.spec.ts: axe's own fetch of Calendly's stylesheet is blocked by our policy.

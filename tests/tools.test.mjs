@@ -7,6 +7,7 @@ import * as sass from "sass";
 import ts from "typescript";
 import { projects, roles, site, skills } from "../src/content/site.ts";
 import { visits } from "../src/content/analytics-demo.ts";
+import { steps } from "../src/content/practice-demo.ts";
 import { changes, places, plans } from "../src/content/delivery-demo.ts";
 import { finds, shelf } from "../src/content/mongo-demo.ts";
 import { books, questions } from "../src/content/sql-demo.ts";
@@ -55,20 +56,9 @@ test("REST APIs, GitHub and the web's own languages are at every job, as Kyle sa
   for (const name of ["REST APIs", "GitHub", "JavaScript", "HTML", "CSS / SCSS", "React"]) assert.deepEqual(jobIds.filter((id) => !tools[name]?.jobs[id]), [], name);
 });
 
-test("every example is word for word from a job that lists the tool", () => {
-  for (const [name, { jobs, example }] of Object.entries(tools)) {
-    if (!example) continue;
-    const role = roles.find((r) => r.id === example.job);
-    assert.ok(example.job in jobs, `${name}: the example's job is not in its list`);
-    assert.ok([role.summary, ...role.bullets].includes(example.text), `${name}: the example is not in the ${example.job} text`);
-  }
-});
-
-test("the new popup has plain words, examples, and one thing done at every job", () => {
-  assert.ok(tools["REST APIs"].plain, "REST APIs has no plain words");
+test("every popup has plain words, and says nothing about a job that its text does not", () => {
   for (const [name, { plain, examples = [], jobs, did = {} }] of Object.entries(tools)) {
-    if (!plain) continue;
-    assert.ok(plain.what && plain.mine, name);
+    assert.ok(plain?.what && plain.mine, `${name} has no plain words`);
     if (!practice.includes(name)) assert.ok(examples.length >= 2, `${name} has ${examples.length} examples`);
     assert.equal(new Set(examples.map((e) => e.say)).size, examples.length, `${name}: two examples say the same`);
     for (const [job, { say, text, from }] of Object.entries(did)) {
@@ -81,11 +71,6 @@ test("the new popup has plain words, examples, and one thing done at every job",
     }
   }
   assert.deepEqual(jobIds.filter((id) => !tools["REST APIs"].did[id]), []);
-});
-
-test("every tool of the finished groups has the new popup", () => {
-  const done = ["Languages", "Front end", "Back end and data", "Cloud and delivery", "Analytics and SEO"];
-  assert.deepEqual(skills.filter((s) => done.includes(s.group)).flatMap((s) => s.items).filter((n) => !tools[n].plain), []);
 });
 
 test("the SQL to try gives exactly the rows the popup shows", () => {
@@ -167,6 +152,26 @@ test("the slow page takes the time its size needs, and every switch saves some",
   for (const part of parts) assert.ok(seconds([]) - seconds([part]) > 3, part.ask);
 });
 
+test("the change to review: broken off after each step, what is left is what the popup says", async () => {
+  const left = async (order, last) => {
+    const lists = new Set(["old-orders"]);
+    const store = { remove: async (name) => lists.delete(name), save: async (name, list) => { assert.ok(list); lists.add(name); } };
+    const code = order.slice(0, order.indexOf(last) + 1).map((s) => s.code).join("\n");
+    await new Function("store", "readOrders", `return (async () => { ${code} })()`)(store, async () => ["an order"]);
+    return lists;
+  };
+  assert.equal(steps.length, 3);
+  for (const step of steps) {
+    const [name] = await left(steps, step);
+    const says = { "old-orders": "The old list is there", "new-orders": "The new list is there" }[name] ?? "No list is there";
+    assert.equal(step.rows.find((r) => r[0] === "If it crashes after this")[1], says, step.ask);
+  }
+  // The advice holds: saved first and deleted last, there is always a list.
+  const [read, remove, save] = steps;
+  for (const step of [read, save, remove]) assert.ok((await left([read, save, remove], step)).size > 0, step.ask);
+  assert.deepEqual(steps.filter((s) => s.found.startsWith("This is the risky step")), [remove]);
+});
+
 test("a program to try works only where nothing is missing", () => {
   assert.ok(places.length >= 3);
   for (const { ask, rows, found } of places) assert.equal(found.startsWith("It works"), !rows.some((r) => r[1] === "Missing"), ask);
@@ -180,7 +185,12 @@ test("the answers to try are what a real server would say", () => {
 test("what the popups say about this site is true of this repository", () => {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const installed = { ...pkg.dependencies, ...pkg.devDependencies };
+  const workflows = readdirSync(new URL("../.github/workflows/", import.meta.url));
+  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
   const proof = {
+    // Checks on every change, no workflow that puts anything live, and a script that refuses to without a yes.
+    "AI-agent workflows": workflows.join() === "ci.yml" && ci.includes("pull_request") && !/deploy|ftp|ssh /i.test(ci) && /CUTOVER_APPROVED/.test(readFileSync(new URL("../scripts/hostgator.sh", import.meta.url), "utf8")),
+    "Technical writing": readdirSync(new URL("../docs/", import.meta.url)).includes("tool-popups.md"),
     TypeScript: "typescript" in installed,
     React: "react" in installed,
     "Next.js": "next" in installed,
@@ -191,7 +201,7 @@ test("what the popups say about this site is true of this repository", () => {
     GA4: /allow_google_signals: false/.test(readFileSync(new URL("../src/lib/analytics.ts", import.meta.url), "utf8")) && /globalPrivacyControl/.test(readFileSync(new URL("../src/lib/analytics.ts", import.meta.url), "utf8")),
     "Google Search Console": readFileSync(new URL("../out/sitemap.xml", import.meta.url), "utf8").includes("<loc>https://kyledilbeck.com/portfolio/</loc>"),
     "Web performance": /output: "export"/.test(readFileSync(new URL("../next.config.ts", import.meta.url), "utf8")),
-    "GitHub Actions": readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").includes("pull_request"),
+    "GitHub Actions": ci.includes("pull_request"),
   };
   assert.deepEqual(Object.keys(tools).filter((n) => tools[n].here).sort(), Object.keys(proof).sort(), "a claim has no proof here");
   for (const [name, ok] of Object.entries(proof)) assert.ok(ok, `${name} is not used here`);
@@ -210,7 +220,7 @@ test("every tool has content and at least one job", () => {
 
 test("every tool outside Practice has its own short code samples, and no file is left over", () => {
   const dir = new URL("../content/samples/", import.meta.url);
-  const samples = (n) => tools[n].examples?.map((e) => e.sample) ?? tools[n].sample ?? [];
+  const samples = (n) => tools[n].examples?.map((e) => e.sample) ?? [];
   assert.deepEqual(names.filter((n) => samples(n).length === 0), practice);
   const used = names.flatMap(samples);
   assert.deepEqual(used.toSorted(), readdirSync(dir).sort());

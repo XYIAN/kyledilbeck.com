@@ -33,16 +33,14 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
     const tool = tools[name];
     return {
       name,
-      jobs: roles.flatMap((r, i) => (tool?.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.say }] : [])),
-      sample: tool?.sample && sample(tool.sample),
-      sampleNotRun: tool?.sampleNotRun,
-      plain: tool?.plain,
-      tryIt: tool?.tryIt,
-      examples: tool?.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
-      here: tool?.here,
-      projects: projects.filter((p) => tool?.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+      jobs: roles.flatMap((r, i) => (tool.jobs[r.id] ? [{ id: r.id, title: r.title, company: r.company, dates: `${r.start} to ${r.end}`, span: line.spans[i], did: tool.did?.[r.id]?.say }] : [])),
+      plain: tool.plain,
+      practice: tool.practice,
+      tryIt: tool.tryIt,
+      examples: tool.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
+      here: tool.here,
+      projects: projects.filter((p) => tool.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       repo: examples.find((e) => e.tool === name),
-      example: tool?.example && { text: tool.example.text, company: role(tool.example.job).company },
     };
   }),
 }));

@@ -1,6 +1,6 @@
 // Where each tool was used, for the popups in "Tools I use". Design and rules: docs/tool-popups.md.
-// Company, title and dates live in site.ts. An example is copied word for word from that job's text
-// there; tests/tools.test.mjs fails if it is not. Nothing here may be a guess: every job says where we know it from.
+// Company, title and dates live in site.ts. Beside each sentence about a job stands the resume text it
+// is based on; tests/tools.test.mjs fails if that is not in the resume. Nothing here may be a guess: every job says where we know it from.
 import type { JobId, ProjectName, ToolName } from "./site";
 
 // Strongest first. The meaning of each is in docs/tool-popups.md, "Content".
@@ -11,30 +11,29 @@ const kyle = "Kyle, 2026-12-27";
 export const sources = [resume, resume2025, code, kyle] as const;
 
 /** The things to play with, each a component; the list is in Details.tsx. */
-export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed";
+export type TryIt = "rest" | "sql" | "css" | "tailwind" | "react" | "mongo" | "actions" | "docker" | "terraform" | "kubernetes" | "ga4" | "speed" | "agents" | "review";
 
 export type Tool = {
   /** Where the tool was used, and the source of that. The page shows them in the order of site.ts. */
   jobs: Partial<Record<JobId, (typeof sources)[number]>>;
-  example?: { job: JobId; text: string };
   /** How this website uses the tool. Must be true of the code in this repository. */
   here?: string;
   /** Portfolio sites that use it, checked against their public code on 2026-12-23. */
   projects?: readonly ProjectName[];
-  /** A file in content/samples: generic code written for the popup, never taken from a job. */
-  sample?: string;
-  /** Needs a cloud account, a cluster or Docker, so only its syntax was checked. The popup says so. */
-  sampleNotRun?: true;
-  /** Turns on the popup in plain words; docs/tool-popups.md, "The new popup". */
-  plain?: { what: string; mine: string };
+  /** What it is, then how Kyle works with it. Rules: docs/tool-popups.md, "The new popup". */
+  plain: { what: string; mine: string };
   tryIt?: TryIt;
-  /** Takes the place of `sample`: each a plain sentence and the code behind its eye button. */
+  /** Something you do and not something you use, such as mentoring. The headings of the popup follow. */
+  practice?: true;
+  /** Each a plain sentence and the code behind its eye button: a file in content/samples, generic, never taken from
+      a job. `notRun`: it needs a cloud account, a cluster or Docker, so only its syntax was checked, and the popup says so.
+      Practice has none. */
   examples?: readonly { say: string; sample: string; notRun?: true }[];
   /** One thing done at that job, in plain words that Kyle approved. `text` is what it is based on, word for word. */
   did?: Partial<Record<JobId, { say: string; text: string; from: typeof resume | typeof resume2025 }>>;
 };
 
-export const tools: Partial<Record<ToolName, Tool>> = {
+export const tools: Record<ToolName, Tool> = {
   TypeScript: {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, bluon: resume2025, ikaun: resume2025, "media-capital": kyle, freelance: kyle },
     plain: {
@@ -408,30 +407,93 @@ export const tools: Partial<Record<ToolName, Tool>> = {
   },
   "AI-agent workflows": {
     jobs: { cpt: resume, xyian: kyle },
-    example: { job: "cpt", text: "Designed and run the team's AI-agent engineering workflow: parallel coding agents working under written standards, required CI checks, code review and staged promotion from development to production." },
+    practice: true,
+    plain: {
+      what: "An AI coding agent is a program that writes code when you describe a task. The workflow is the set of rules and checks around it, so that several can work at once and mistakes are caught.",
+      mine: "I treat an agent like a fast new colleague: a clear task, written rules, and proof that the work is right. Checks run by themselves, and a person decides what goes live.",
+    },
+    tryIt: "agents",
+    did: {
+      cpt: { say: "I designed and run the way the team works with AI agents: written rules, automatic checks and code review.", text: "Designed and run the team's AI-agent engineering workflow: parallel coding agents working under written standards, required CI checks, code review", from: resume },
+    },
+    here: "AI agents help build this site. Automatic checks test every change, and I decide what goes live.",
   },
   "Code review": {
     jobs: { cpt: resume, xyian: resume, yamaha: kyle, bluon: kyle, ikaun: resume2025 },
-    example: { job: "xyian", text: "Led teams of two to five from concept to release, owning project goals, client communication and hands-on code review." },
+    practice: true,
+    plain: {
+      what: "Code review means that another developer reads a change before it goes live, the way an editor reads an article.",
+      mine: "I look first for what could go wrong for the people using the product, and only then at style. I explain why I ask for a change, so the next one starts out better.",
+    },
+    tryIt: "review",
+    did: {
+      cpt: { say: "Code review as a fixed step before anything goes live.", text: "required CI checks, code review and staged promotion from development to production", from: resume },
+      xyian: { say: "Teams of two to five, where I reviewed the code myself.", text: "Led teams of two to five from concept to release, owning project goals, client communication and hands-on code review.", from: resume },
+      ikaun: { say: "Code reviews, and tests to find mistakes in new features.", text: "Assisted customer meetings, and product releases, conducted code reviews, bug-testing, quality control, and beautification of new features(UI/UX design).", from: resume2025 },
+    },
   },
   "Technical writing": {
     jobs: { cpt: resume, xyian: resume, yamaha: resume, dd: resume2025 },
-    example: { job: "yamaha", text: "Published a set of VS Code extensions to the Marketplace, and wrote the wiki for components, practices and workflow." },
+    practice: true,
+    plain: {
+      what: "Technical writing explains how software works and why it was built that way, for the people who use it or take it over.",
+      mine: "I write down the why, because the code already shows the how. I keep the text next to the code, so that both change together.",
+    },
+    did: {
+      cpt: { say: "The team's written rules for building software, and a description of how its systems fit together.", text: "Wrote the team's engineering standards and architecture documentation", from: resume },
+      xyian: { say: "A full guide to a set of ready-made screen parts, used again in client projects.", text: "Built a custom TypeScript UI component library with a full wiki, reused across client projects.", from: resume },
+      yamaha: { say: "A guide to the shared screen parts, and to how the team writes and delivers its code.", text: "wrote the wiki for components, practices and workflow", from: resume },
+    },
+    here: "The plan behind these popups is written down next to the code, for anyone to read.",
   },
   "Team leadership": {
     jobs: { cpt: kyle, xyian: resume, yamaha: resume, bluon: resume },
-    example: { job: "xyian", text: "Led teams of two to five from concept to release, owning project goals, client communication and hands-on code review." },
+    practice: true,
+    plain: {
+      what: "Leading a development team means that everyone knows what to build next, why it matters and who to ask.",
+      mine: "I cut the work into pieces that one person can finish, and start with the riskiest one. I still write code myself, so I know what I am asking for.",
+    },
+    did: {
+      xyian: { say: "Teams of two to five, led from the first idea to the release.", text: "Led teams of two to five from concept to release", from: resume },
+      yamaha: { say: "Led the move to a new dealer system in the USA, with twelve other developers.", text: "YDS USA successfully released from ExtJs to ReactJs, led by myself and 12 other developers.", from: resume2025 },
+      bluon: { say: "Managed a development team inside the company, and automated repetitive work for other teams.", text: "Managed an internal development team and automated repetitive work for operations, support and finance.", from: resume },
+    },
   },
   Mentoring: {
     jobs: { cpt: kyle, xyian: kyle, yamaha: resume, bluon: kyle },
-    example: { job: "yamaha", text: "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team." },
+    practice: true,
+    plain: {
+      what: "Mentoring is helping other developers get better at their work, until they can go on without you.",
+      mine: "I teach on the team's real work, not on exercises. They write the code, and I ask a question before I give an answer.",
+    },
+    did: {
+      yamaha: { say: "React, TypeScript and Git, taught to the existing team while its old system was being replaced.", text: "Led the move of Yamaha's dealer system (YDS) from ExtJS to React while teaching React, TypeScript and Git to the existing team.", from: resume },
+    },
+  },
+  Agile: {
+    jobs: { yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, dd: resume2025 },
+    practice: true,
+    plain: {
+      what: "Agile means building software in small steps. After each step you show it, listen, and decide what comes next.",
+      mine: "I make each step small, but whole enough to try out. If we misunderstood each other, we find out in days, not in months.",
+    },
+    did: {
+      bluon: { say: "Progress shown to the CEO and COO every week.", text: "presented progress and user analytics to the CEO and COO weekly", from: resume },
+      ikaun: { say: "Progress and open problems, written down for every task.", text: "Updated & recorded all task progress, hours, current code, or sometimes current issues via dev ops, click up, and git.", from: resume2025 },
+    },
   },
   Jira: {
     jobs: { cpt: resume, xyian: resume2025, bluon: resume2025 },
-    example: { job: "cpt", text: "Wrote the team's engineering standards and architecture documentation and automated Jira reporting into Slack." },
+    plain: {
+      what: "Jira is a shared to-do list for software teams. Each task has a card that shows who is working on it and how far it is.",
+      mine: "I write a card so that someone else could take it over: what is needed, and how we will know that it is done. Reports should come from the cards by themselves, not from one more meeting.",
+    },
+    did: {
+      cpt: { say: "Reports from Jira that arrive in the team's chat by themselves.", text: "automated Jira reporting into Slack", from: resume },
+      xyian: { say: "Client projects planned, tracked and written up in Jira or a similar tool, depending on the client.", text: "Utilized a few tools (github, jira, servicenow) to create, manage, test, track, discuss and document projects. (dependent on client).", from: resume2025 },
+    },
   },
 
-  // The old text behind these lists names only, so there is no example sentence.
   JavaScript: {
     jobs: { cpt: kyle, xyian: resume2025, yamaha: kyle, bluon: resume2025, ikaun: resume2025, "media-capital": resume2025, freelance: kyle, dd: resume2025 },
     plain: {
@@ -637,7 +699,6 @@ export const tools: Partial<Record<ToolName, Tool>> = {
     ],
     here: "Each build writes the list of pages that Google reads.",
   },
-  Agile: { jobs: { yamaha: kyle, bluon: kyle, ikaun: kyle, "media-capital": resume2025, dd: resume2025 } },
 
   // Their public example projects are in site.ts.
   Express: {
