@@ -12,7 +12,7 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { Section } from "@/components/Section";
 import { Testimonials } from "@/components/Testimonials";
 import { Tools } from "@/components/Tools";
-import { education, examples, projects, roles, services, site, skills } from "@/content/site";
+import { education, examples, linkedProjects, roles, services, site, skills } from "@/content/site";
 import { serviceDetails } from "@/content/service-details";
 import { tools } from "@/content/tools";
 import { pageMetadata } from "@/lib/metadata";
@@ -39,7 +39,7 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
       tryIt: tool.tryIt,
       examples: tool.examples?.map((e) => ({ say: e.say, code: sample(e.sample), notRun: e.notRun })),
       here: tool.here,
-      projects: projects.filter((p) => tool.projects?.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+      projects: linkedProjects(tool.projects).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
       repo: examples.find((e) => e.tool === name),
     };
   }),
@@ -49,14 +49,14 @@ const toolGroups: ToolGroup[] = skills.map(({ group, items }) => ({
 const career: CareerJob[] = roles.map((r, i) => ({ id: r.id, company: r.company, span: line.spans[i], tools: jobTools(skills, tools, r.id) }));
 
 const serviceEntries: ServiceEntry[] = services.map(({ id, name, blurb }) => {
-  const { examples: work, projects: shown = [], repo, say } = serviceDetails[id];
+  const { examples: work, projects: shown, repo, say } = serviceDetails[id];
   return {
     id,
     name,
     blurb,
     say,
     examples: work.map(({ job, text }) => ({ text, job, title: role(job).title, company: role(job).company })),
-    projects: projects.filter((p) => shown.includes(p.name)).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
+    projects: linkedProjects(shown).map(({ name, href, source, blurb }) => ({ name, href, source, blurb })),
     repo: examples.find((e) => e.tool === repo),
   };
 });
