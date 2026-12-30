@@ -202,7 +202,8 @@ test("a copy at any other address is not counted and does not ask", async ({ pag
   await expect(footer(page)).toHaveCount(0);
 });
 
-for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844, 100], [390, 844, 200], [844, 390, 100], [768, 1024, 100], [1280, 800, 100]] as const) {
+// 1265 is a 1280 px window whose scrollbar takes 15 px, as on Windows and Linux. A Mac hides its scrollbar.
+for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844, 100], [390, 844, 200], [844, 390, 100], [768, 1024, 100], [1265, 800, 100]] as const) {
   test(`the banner at ${width} px with text at ${text}%: both buttons can be pressed, Book a Call stays free`, async ({ page, calendlyRequests, baseURL }) => {
     void calendlyRequests;
     await live(page, baseURL!);
@@ -234,7 +235,7 @@ for (const [width, height, text] of [[320, 640, 100], [320, 640, 200], [390, 844
     expect(looks).toHaveLength(2);
     expect(looks[0]).toBe(looks[1]);
     // On a computer the first thing to press on the page is free.
-    if (width === 1280) {
+    if (width === 1265) {
       // Both slide into place first.
       await expect(async () => {
         const first = (await page.locator(".hero").getByRole("link", { name: "Get in touch" }).boundingBox())!;
