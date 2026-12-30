@@ -1,6 +1,6 @@
 # How the portfolio page grows
 
-Status: a plan. Nothing here is built. The choices at the end are Kyle's.
+Status: slice 1 is built. The rest is a plan.
 
 ## What Kyle decided (2026-12-30)
 
@@ -54,8 +54,8 @@ the others loaded, and a running clip paused when its card was hidden again. Sli
 
 ## The data
 
-Each entry of `projects` gets four fields. The list moves from `src/content/site.ts` to its own file,
-`src/content/projects.ts`. It stays TypeScript and not JSON, so that a missing field or a mistyped category stops the build.
+Each entry of `projects` has four fields for this. The list is in its own file,
+`src/content/projects.ts`. It is TypeScript and not JSON, so that a missing field or a mistyped category stops the build.
 
 | Field | What | Who sets it |
 |---|---|---|
@@ -107,7 +107,7 @@ Each is one issue and one pull request into `development`, with failing tests fi
 |---|---|---|
 | 1. The data and the order | #123 | Unit: each of the four rules of the order, missing rank, missing date. At most 4 featured, no rank twice, valid months, text lengths, popup links unchanged |
 | 2. The category buttons | #124 | Unit: every button has a card. Browser: mouse and keyboard, names and pressed state, live line, address, reload, Back, unknown value, no JavaScript, axe in every theme, 320 px with text at 200% |
-| 3. "Show more" | #125 | Browser: 4 and 8 cards at first, the focus on the first new card, the line read out, the button gone at the end, nothing fetched for a card held back, a running clip pauses when filtered away, motion off |
+| 3. "Show more" | #125 | Browser: 4 and 8 cards at first, the focus on the first new card, the line read out, the button gone at the end, nothing fetched for a card held back, a running clip pauses when filtered away, motion off. The two about clips also in Safari's engine and Firefox |
 
 - After slice 1 all cards are still shown, in the new order. Slice 2 brings the opening view and the buttons. With 6 cards, "Show more"
   matters only on Featured, and there "All" does the same until slice 3.
@@ -142,21 +142,11 @@ A card is published as soon as it is pushed, because this repository is public. 
 Tests already check file sizes, the video formats, the missing sound track and the line for private builds
 (`tests/clips.test.mjs`).
 
-## For Kyle to confirm
+## What Kyle confirmed (2026-12-30)
 
-**1. Which cards are featured at the start, in this order?**
-
-- **Gatewright, Motion Lab, Mumbo Beatz, Juan Ruiz Sourcing (recommended).** Two own builds that move, then two live client sites a
-  visitor can open.
-- **Only Gatewright and Motion Lab.** All attention on the own builds, but the page opens with two cards.
-- **All own work first: Gatewright, Motion Lab, Open source.** No client site on the opening view.
-
-**2. What are the buttons called?**
-
-- **Featured, All, Client sites, My own work (recommended).** "My own work" fits games, sites, tools and the GitHub card.
-- **Featured, All, Client sites, My sites and games.** Closer to Kyle's words, but Motion Lab and GitHub are neither.
-
-**3. Which category and date does each card get?**
+- **Featured at the start, in this order:** Gatewright, Motion Lab, Mumbo Beatz, Juan Ruiz Sourcing.
+- **The buttons:** Featured, All, Client sites, My own work.
+- **Categories and dates:** all six as below. The dates only order cards without a rank, and visitors never see them.
 
 | Card | Category | Released | Where the date comes from |
 |---|---|---|---|
@@ -166,6 +156,3 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
 | Open source | My own work | None | A collection, so it comes last |
-
-- **Yes, all six (recommended).** The dates only order cards without a rank, and visitors never see them.
-- **Yes, but with other dates.** Kyle names the real launch months.

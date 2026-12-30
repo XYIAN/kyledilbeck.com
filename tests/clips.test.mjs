@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { projects } from "../src/content/site.ts";
+import { inOrder, projects } from "../src/content/projects.ts";
 
 const clips = projects.flatMap((p) => ("clip" in p.picture ? [p.picture.clip] : []));
 const file = (name) => readFileSync(new URL(`../out/clips/${name}`, import.meta.url));
@@ -24,7 +24,7 @@ test("a build without an address says so and links nowhere", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const cards = page.split("<li ").filter((c) => c.includes("work-card"));
   assert.equal(cards.length, projects.length);
-  projects.forEach((p, i) => {
+  inOrder(projects).forEach((p, i) => {
     assert.ok(cards[i].includes(p.name));
     assert.equal(cards[i].includes("Private build, shown on request"), !p.href, p.name);
     assert.equal(/<a /.test(cards[i].split("</li>")[0]), Boolean(p.href), p.name);
