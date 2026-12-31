@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Clip } from "@/components/Clip";
 import { ContactBand } from "@/components/ContactBand";
 import { Testimonials } from "@/components/Testimonials";
@@ -35,6 +36,10 @@ function WorkCard({ project: p, first }: { project: Project; first: boolean }) {
             <a href={p.href} rel="noopener" className="card-link">
               {p.name}
             </a>
+          ) : p.page ? (
+            <Link href={`/portfolio/${p.page.slug}/`} className="card-link">
+              {p.name}
+            </Link>
           ) : (
             p.name
           )}
@@ -55,7 +60,7 @@ export default function Portfolio() {
         <p className="lead quiet measure-narrow">
           Most of my work lives inside company systems. These are the pieces I can show.
         </p>
-        <WorkList views={viewsOf(list)} step={8} cards={list.map((p, i) => ({ name: p.name, className: p.href ? "card card-lift work-card" : "card work-card", content: <WorkCard project={p} first={i === 0} /> }))} />
+        <WorkList views={viewsOf(list)} step={8} cards={list.map((p, i) => ({ name: p.name, className: p.href || p.page ? "card card-lift work-card" : "card work-card", content: <WorkCard project={p} first={i === 0} /> }))} />
       </section>
       <section aria-labelledby="portfolio-testimonials" className="section stack-8">
         <h2 id="portfolio-testimonials" className="heading">
