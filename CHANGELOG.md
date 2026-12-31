@@ -7,4 +7,4 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 
 - **Added:** a card and a page for Pharos.
 - **Added:** a page per project for Gatewright and Motion Lab.
-- **Fixed:** a link shows the top of the page it opens. Portfolio could open far down the page.
+- **Fixed:** a link shows the top of the page it opens. Portfolio could open far down the page, and its link did nothing on the page itself.
