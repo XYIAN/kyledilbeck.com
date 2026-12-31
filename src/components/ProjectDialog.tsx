@@ -21,7 +21,7 @@ const showing = () => [...document.querySelectorAll<HTMLElement>("[data-project]
 export function ProjectDialog({ projects }: { projects: readonly Project[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   /** The project on show and the list it is in. Kept after closing, so the dialog does not go blank on its way out. */
-  const [shown, setShown] = useState<{ name: string; list: readonly string[]; opened: number } | null>(null);
+  const [shown, setShown] = useState<{ name: string; pressed: string; list: readonly string[]; opened: number } | null>(null);
   const project = projects.find((p) => p.name === shown?.name);
   const index = shown ? shown.list.indexOf(shown.name) : -1;
   const near = { previous: shown?.list[index - 1], next: shown?.list[index + 1] };
@@ -41,7 +41,7 @@ export function ProjectDialog({ projects }: { projects: readonly Project[] }) {
         return;
       }
       e.preventDefault();
-      setShown((before) => ({ name, list: showing(), opened: (before?.opened ?? 0) + 1 }));
+      setShown((before) => ({ name, pressed: name, list: showing(), opened: (before?.opened ?? 0) + 1 }));
     };
     // Back closes it.
     const moved = () => {
@@ -85,7 +85,8 @@ export function ProjectDialog({ projects }: { projects: readonly Project[] }) {
       aria-labelledby="project-title"
       onClose={() => {
         if (history.state?.project) history.back();
-        if (shown) cardOf(shown.name)?.querySelector<HTMLElement>(".card-link")?.focus();
+        // To the card that was pressed, also after Next: the page is still where that card is, and must not move.
+        if (shown) cardOf(shown.pressed)?.querySelector<HTMLElement>(".card-link")?.focus({ preventScroll: true });
       }}
       // The body fills the dialog, so a click on the dialog itself is a click outside it.
       onClick={(e) => {

@@ -28,8 +28,8 @@ It opens on a click, a tap or Enter, on the stars. A phone gets the full screen,
 4. Links: its page here, the live site, its public code. A build nobody can open says so.
 5. Previous and next, through the cards that show at that moment. The same buttons as in the tool popups (`WalkButton.tsx`).
 
-- **It closes** with Close, Escape, a press outside it, and the browser's Back button. The focus returns to the card, after a
-  step to the card of the project that was open last.
+- **It closes** with Close, Escape, a press outside it, and the browser's Back button. The focus returns to the card
+  that was pressed, also after Previous or Next, and the page does not move.
 - **The address does not change.** A project's own page is the address to share.
 - **The card grows into the dialog.** With motion off it is there at once.
 - **The card stays a link** to the project's page or site. So it works without JavaScript, and Ctrl or ⌘ with a click opens

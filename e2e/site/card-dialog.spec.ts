@@ -120,19 +120,23 @@ for (const [way, act] of [
     await page.goto("/contact/");
     await page.goto("/portfolio/?show=own");
     await open(page, "Motion Lab");
+    const at = await page.evaluate(() => scrollY);
     await act(page);
     await expect(dialog(page)).toBeHidden();
     await expect(link(page, "Motion Lab")).toBeFocused();
     await expect(page).toHaveURL(/\/portfolio\/\?show=own$/);
     // No entry is left over: one press of Back leaves the page.
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => scrollY)).toBe(at);
     await page.goBack();
     await expect(page).toHaveURL(/\/contact\/$/);
   });
 
-test("previous and next go through the cards that show, and the focus returns to the last one", async ({ page }) => {
+test("previous and next go through the cards that show, and closing returns to the card that was pressed without moving the page", async ({ page }) => {
   await page.goto("/portfolio/?show=client");
+  await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "Juan Ruiz Sourcing");
+  const at = await page.evaluate(() => scrollY);
   await expect(dialog(page).getByRole("status").last()).toHaveText(/2 of 3$/);
   await dialog(page).getByRole("button", { name: /^Next/ }).click();
   await expect(title(page)).toHaveText("Bluon");
@@ -141,7 +145,9 @@ test("previous and next go through the cards that show, and the focus returns to
   await dialog(page).getByRole("button", { name: /^Previous/ }).click();
   await expect(title(page)).toHaveText("Mumbo Beatz");
   await page.keyboard.press("Escape");
-  await expect(link(page, "Mumbo Beatz")).toBeFocused();
+  await expect(link(page, "Juan Ruiz Sourcing")).toBeFocused();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => scrollY)).toBe(at);
 });
 
 test("the links lead to its page, its site and its code", async ({ page }) => {
