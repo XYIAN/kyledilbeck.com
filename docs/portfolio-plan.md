@@ -133,7 +133,7 @@ A card is published as soon as it is pushed, because this repository is public. 
 | Still | `<name>.webp`, the first picture of the clip, at most 40,000 bytes |
 | Label (`kind`) | "My own game", "My own project": up to 20 characters |
 | Text (`blurb`) | One or two sentences, up to 130 characters. What it is and what it is built with. Each word true today |
-| Address (`href`) | If anyone can open it, the card links to it. If not, it says "Private build, shown on request" |
+| Address (`href`) | If anyone can open it, the card and its dialog link to it. If not, it says "Private build, shown on request" |
 | Page (`page`) | Its own page on this site, in plain words: [project-pages.md](project-pages.md) |
 | `category` | `"own"` or `"client"` |
 | `released` | Year and month, and where that date comes from |

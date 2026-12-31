@@ -27,7 +27,7 @@ A project in `src/content/projects.ts` may have a `clip`: the name of three file
 ## A build without an address
 
 `href` may be missing. The card then says "Private build, shown on request". With a `page` it leads to the project's own page
-on this site ([project-pages.md](project-pages.md)). Without one it is not a link, and does not lift under the mouse. Such a project cannot be named in a tool popup, which offers links. Everything on a card is public, also when the
+on this site ([project-pages.md](project-pages.md)). Without one it has no link, and only its dialog opens ([card-dialog.md](card-dialog.md)). Such a project cannot be named in a tool popup, which offers links. Everything on a card is public, also when the
 code is not: this repository can be read by anyone, so a clip is published as soon as it is pushed.
 
 Code: `src/components/Clip.tsx`, `src/lib/motion.ts`. Tests: `tests/clips.test.mjs`, `e2e/site/clips.spec.ts`.

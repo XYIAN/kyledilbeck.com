@@ -74,6 +74,15 @@
     transform: scale(1.04);
   }
 
+  // A project card turns to its back, and its icon moves once when it is first seen (CardTurn.tsx).
+  .work-turn {
+    transition: transform var(--motion-turn) var(--ease-out);
+  }
+
+  .work-card[data-seen] .work-hint svg {
+    animation: beckon var(--motion-slow) var(--ease-out);
+  }
+
   // Page opening: the words rise in turn, the lamp comes on. Words never start invisible, so a slow
   // phone still shows them at once.
   .rise > * {
@@ -277,6 +286,12 @@
         animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
       }
     }
+  }
+}
+
+@keyframes beckon {
+  40% {
+    transform: scale(1.35);
   }
 }
 

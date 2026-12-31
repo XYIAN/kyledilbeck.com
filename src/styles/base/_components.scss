@@ -658,6 +658,33 @@ body:has(.consent) .site-footer {
   }
 }
 
+// A project (ProjectDialog.tsx): the whole screen on a phone, a wide box from there up.
+.popup.project {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  touch-action: auto; // A sideways finger moves the pictures.
+
+  &[open] {
+    display: flex;
+  }
+
+  .popup-body {
+    flex: 1 0 auto;
+  }
+
+  @include screens.from("tablet") {
+    width: min(var(--popup-wide), 100% - var(--space-10));
+    height: var(--popup-steady);
+    border: var(--border-width) solid var(--surface-border);
+    border-radius: var(--radius-panel);
+  }
+}
+
 .walk-place {
   margin-block: var(--space-2);
   text-align: center;

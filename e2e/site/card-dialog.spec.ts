@@ -98,9 +98,13 @@ test("the keyboard turns the card too, and a finger never does", async ({ page, 
   await expect(page.getByRole("group", { name: "Show projects" })).toBeVisible();
   await expect(async () => {
     await page.getByRole("button", { name: /^My own work/ }).focus();
+    // The clip's button comes first, and the card stays on its front for it.
+    await page.keyboard.press("Tab");
+    await expect(card(page, "Gatewright").getByRole("button")).toBeFocused({ timeout: 500 });
+    expect(await turned(page, "Gatewright")).toBe(false);
     await page.keyboard.press("Tab");
     expect(await turned(page, "Gatewright")).toBe(true);
-  }).toPass({ timeout: 5000 });
+  }).toPass({ timeout: 10_000 });
   await page.keyboard.press("Tab");
   expect(await turned(page, "Gatewright")).toBe(false);
 });

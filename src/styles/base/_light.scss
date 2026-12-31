@@ -142,9 +142,67 @@ body::before {
 }
 
 // Portfolio pictures
+// A card has two faces (CardTurn.tsx, docs/card-dialog.md). The list item itself never moves, so the mouse does not lose it
+// while the faces turn.
 .work-card {
+  perspective: var(--lean-depth);
+}
+
+.work-turn {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.work-front,
+.work-back {
+  backface-visibility: hidden;
+}
+
+.work-front {
   overflow: hidden;
+  height: 100%;
   padding: 0;
+}
+
+.work-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border-color: var(--accent-text);
+  transform: rotateY(180deg);
+  cursor: pointer;
+}
+
+.work-card[data-turned] .work-turn {
+  transform: rotateY(180deg);
+}
+
+// The link with the focus is on the other side.
+.work-card:has(.card-link:focus-visible) .work-back {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.work-open,
+.work-hint {
+  color: var(--accent-text);
+}
+
+.work-hint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
 }
 
 .work-text {
@@ -179,6 +237,44 @@ body::before {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+}
+
+// The pictures of a project in its dialog (Carousel.tsx).
+.slides {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; // The count and the buttons say where you are.
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-accent);
+}
+
+.slide {
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 9;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.slides-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+
+  [aria-disabled] {
+    opacity: 0.4;
+    cursor: default;
   }
 }
 
