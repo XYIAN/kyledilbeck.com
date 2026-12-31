@@ -17,17 +17,17 @@ const HELLO = `
 
 /** For the curious: the Konami code, or five quick taps on the portrait, shows the hidden theme and sends a drone across. */
 export function EasterEgg() {
-  const [found, setFound] = useState<{ flight: number; tapped: number; leave: () => void }>();
+  const [found, setFound] = useState<{ flight: number; leave: () => void }>();
 
   useEffect(() => {
     console.log(HELLO);
     let step = 0;
     let taps = 0;
     let last = 0;
-    /** `tapped`: when the last tap was, or 0 when it was not a tap. */
-    const open = (tapped = 0) => {
+    let done = -TAP_PAUSE;
+    const open = () => {
       const leave = showHiddenTheme();
-      setFound((f) => ({ flight: (f?.flight ?? 0) + 1, tapped, leave: f?.leave ?? leave }));
+      setFound((f) => ({ flight: (f?.flight ?? 0) + 1, leave: f?.leave ?? leave }));
     };
     const key = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;
@@ -41,20 +41,27 @@ export function EasterEgg() {
       }
     };
     const tap = (e: MouseEvent) => {
+      // The hidden theme has wider letters, so a link may slide under a finger that taps on. Those taps do nothing.
+      if (e.timeStamp - done < TAP_PAUSE) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (!(e.target instanceof Element && e.target.closest(".portrait-frame"))) return;
       taps = e.timeStamp - last < TAP_PAUSE ? taps + 1 : 1;
       last = e.timeStamp;
       if (taps === TAPS) {
         taps = 0;
-        open(last);
+        done = last;
+        open();
       }
     };
     document.addEventListener("keydown", key);
-    document.addEventListener("click", tap);
-    const stop = onEgg(() => open());
+    document.addEventListener("click", tap, { capture: true });
+    const stop = onEgg(open);
     return () => {
       document.removeEventListener("keydown", key);
-      document.removeEventListener("click", tap);
+      document.removeEventListener("click", tap, { capture: true });
       stop();
     };
   }, []);
@@ -69,8 +76,7 @@ export function EasterEgg() {
             <button
               type="button"
               className="chip chip-btn color-btn"
-              onClick={(e) => {
-                if (e.timeStamp - found.tapped < TAP_PAUSE) return; // The quick taps on the portrait may go on over this button.
+              onClick={() => {
                 found.leave();
                 setFound(undefined);
               }}
