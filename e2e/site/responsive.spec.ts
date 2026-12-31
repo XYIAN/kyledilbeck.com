@@ -71,7 +71,7 @@ for (const width of widths) {
       // The longest tool name, so the least room beside it.
       await page.locator("#skills").getByRole("button", { name: "Google Search Console", exact: true }).click();
       const close = await box(page.getByRole("dialog").getByRole("button", { name: "Close" }));
-      expect([close.width, close.height]).toEqual([40, 40]);
+      expect([close.width, close.height]).toEqual([44, 44]);
     });
   });
 }

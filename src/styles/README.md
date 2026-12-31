@@ -8,6 +8,7 @@ components own layout.** No colour is ever written in a component.
 | To change | Edit |
 |---|---|
 | Text sizes, spacing, rounding, control sizes, page width, speed of motion | `base/_tokens.scss` |
+| The names of the breakpoints | `_screens.scss`, explained in [docs/screen-sizes.md](../../docs/screen-sizes.md) |
 | The look of buttons, cards, chips, header, timeline | `base/_components.scss` |
 | Glow, frames, portfolio pictures | `base/_light.scss` |
 | Anything that moves | `base/_motion.scss`; the stars behind dialogs are in [`src/warp`](../warp/README.md) |
