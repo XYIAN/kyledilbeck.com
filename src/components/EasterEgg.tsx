@@ -68,7 +68,8 @@ export function EasterEgg() {
             <button
               type="button"
               className="chip chip-btn color-btn"
-              onClick={() => {
+              onClick={(e) => {
+                if (e.detail > 1) return; // The quick taps on the portrait may go on over this button.
                 found.leave();
                 setFound(undefined);
               }}
