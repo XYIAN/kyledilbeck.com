@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 /** Names of the page animations that ran during a page change. */
 async function changePage(page: Page): Promise<string[]> {
@@ -13,7 +14,7 @@ async function changePage(page: Page): Promise<string[]> {
     };
     look();
   });
-  await page.getByRole("navigation").getByRole("link", { name: "Portfolio" }).click();
+  await (await topLink(page, "Portfolio")).click();
   await expect(page.getByRole("heading", { level: 1, name: "Selected work" })).toBeVisible();
   await page.waitForTimeout(700);
   return page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen].sort());

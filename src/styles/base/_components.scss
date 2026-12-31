@@ -109,7 +109,7 @@
 }
 
 // The menu on a phone. It covers the top bar, with the name and the X where the name and the button are.
-.menu-btn {
+.icon-btn.menu-btn {
   @include screens.from("tablet") {
     display: none;
   }
