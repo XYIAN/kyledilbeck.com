@@ -45,7 +45,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
       await expect(page.locator("canvas.warp")).toBeVisible();
       const box = (await dialog(page).boundingBox())!;
       // This browser has no scrollbar, yet keeps its room free while a popup is open.
-      if (width === 390) expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, await page.evaluate(() => document.documentElement.clientWidth), 844]);
+      if (width === 390) expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, await page.evaluate(() => document.body.getBoundingClientRect().width), 844]);
       else {
         expect(box.width).toBeLessThanOrEqual(960);
         expect(box.x).toBeGreaterThan(0);
