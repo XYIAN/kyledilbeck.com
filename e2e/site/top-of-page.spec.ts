@@ -52,12 +52,13 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
         await expectTop(page, "Selected work");
       });
 
-      test("on Portfolio its own link goes to the top", async ({ page }) => {
-        await page.goto("/portfolio/");
-        await scrollTo(page, 300);
-        await toPortfolio(page);
-        await expectTop(page, "Selected work");
-      });
+      for (const y of [30, 300])
+        test(`on Portfolio its own link goes to the top, scrolled ${y}`, async ({ page }) => {
+          await page.goto("/portfolio/");
+          await scrollTo(page, y);
+          await toPortfolio(page);
+          await expectTop(page, "Selected work");
+        });
     });
 
 test("Back returns to where the visitor was, and Forward too", async ({ page }) => {

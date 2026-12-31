@@ -20,4 +20,10 @@ Kyle, 2026-12-31: "also make sure the portfolio link and page always goes to the
 
 It was not the browser's memory of the position, a `#` in the address, the focus, or the buttons that pick the projects.
 
+## How it is mended
+
+- `data-scroll-behavior="smooth"` on `<html>` (`src/app/layout.tsx`).
+- `src/components/TopOfPage.tsx` sends a page that changed through a link to 0. It leaves Back, Forward and addresses with a `#`
+  alone.
+
 Tests: `e2e/site/top-of-page.spec.ts`.
