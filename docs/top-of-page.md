@@ -12,18 +12,20 @@ Kyle, 2026-12-31: "also make sure the portfolio link and page always goes to the
 
 ## Why it went wrong
 
-The site scrolls smoothly (`scroll-behavior: smooth`). Until version 16 Next.js switched that off while a page changed. Now it
-does so only with `data-scroll-behavior="smooth"` on `<html>`. Without it, Next.js asks for the top, sees at once that the page is
-not there yet, and then asks the parts of the new page to come into view, the last one first. Those smooth movements get in each
-other's way. In the tests Portfolio ended 2311 pixels down on a phone and 1521 on a desktop, after a press from 30 pixels down.
-With motion off the same press ended at the top.
+Two faults, measured at all four sizes:
+
+1. **From the very top of Home, Portfolio slid far down:** 2282 pixels on a phone, 1374 on a tablet, 1521 on wider screens, and
+   only with motion on. The site scrolls smoothly (`scroll-behavior: smooth`). Until version 16 Next.js switched that off while
+   a page changed. Now it does so only with `data-scroll-behavior="smooth"` on `<html>`. Without it, Next.js asks the parts of
+   the new page to come into view, the last one first, and as smooth movements these requests get in each other's way.
+2. **On Portfolio its own link did nothing,** with motion on or off. The address does not change, so Next.js does not scroll.
 
 It was not the browser's memory of the position, a `#` in the address, the focus, or the buttons that pick the projects.
 
 ## How it is mended
 
-`data-scroll-behavior="smooth"` on `<html>` (`src/app/layout.tsx`). A link inside a page still scrolls smoothly.
+1. `data-scroll-behavior="smooth"` on `<html>` (`src/app/layout.tsx`). A link inside a page still scrolls smoothly.
+2. `src/components/TopOfPage.tsx`: a press on a link to the page you are on goes to the top.
 
-Known and left as it is: Back can stop short of a place far down a long page. Before this change, 1200 on Home came back as 834.
-
-Tests: `e2e/site/top-of-page.spec.ts`.
+Tests: `e2e/site/top-of-page.spec.ts`. They press at a place on the screen, because Playwright's own `click()` scrolls the page
+before it presses a link in the top bar.

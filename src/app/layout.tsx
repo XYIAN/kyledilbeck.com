@@ -6,6 +6,7 @@ import { EasterEgg } from "@/components/EasterEgg";
 import { PointerLight } from "@/components/PointerLight";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { TopOfPage } from "@/components/TopOfPage";
 import { Warp } from "@/components/Warp";
 import { motionScript } from "@/lib/motion";
 import { themeScript } from "@/lib/theme";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PointerLight />
         <EasterEgg />
         <Warp />
+        <TopOfPage />
       </body>
     </html>
   );
