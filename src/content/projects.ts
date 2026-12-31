@@ -56,20 +56,6 @@ export const projects: readonly Project[] = [
   },
   { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
   { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
-  { name: "Pharos", category: "own", released: "2026-12", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.",
-    page: {
-      slug: "pharos",
-      about: [
-        "It makes one page with your name and your links as buttons, in four short steps: three colors, a background, your name and links, and what lies behind the page.",
-        "A small preview follows each choice. The finished page stands alone in the colors you picked. The clip shows it with a made-up name.",
-      ],
-      shows: [
-        { name: "Words you can read", text: "Pick any background, and the builder decides whether the words on it are light or dark, and says so." },
-        { name: "Moving light, with a way out", text: "Lights, an aurora, a tide or stars can move behind the page. One choice stands still, and a button stops all motion." },
-        { name: "A form in small steps", text: "Each step asks for one thing. Links can be added, moved up or down, and removed." },
-      ],
-    },
-  },
   { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
   { name: "Open source", category: "own", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
 ];

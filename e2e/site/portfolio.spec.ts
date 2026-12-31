@@ -6,7 +6,7 @@ import { topLink } from "../support/menu";
 // Design: docs/portfolio-plan.md.
 const FEATURED = ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing"];
 const CLIENT = ["Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon"];
-const OWN = ["Gatewright", "Motion Lab", "Pharos", "Open source"];
+const OWN = ["Gatewright", "Motion Lab", "Open source"];
 const shown = (page: Page) => page.locator(".work-card h2:visible");
 const titles = (page: Page) => shown(page).allInnerTexts();
 const buttons = (page: Page) => page.getByRole("group", { name: "Show projects" }).getByRole("button");
@@ -17,8 +17,8 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   void calendlyRequests;
   await page.goto("/portfolio/");
   expect(await titles(page)).toEqual(FEATURED);
-  await expect(line(page)).toHaveText("Featured: 4 of 7 projects");
-  const names = ["Featured 4 projects", "All 7 projects", "Client sites 3 projects", "My own work 4 projects"];
+  await expect(line(page)).toHaveText("Featured: 4 of 6 projects");
+  const names = ["Featured 4 projects", "All 6 projects", "Client sites 3 projects", "My own work 3 projects"];
   await expect(buttons(page)).toHaveCount(names.length);
   for (const [i, name] of names.entries()) {
     await expect(buttons(page).nth(i)).toHaveAccessibleName(name);
@@ -31,7 +31,7 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   await expect(button(page, "Client sites")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Featured")).toHaveAttribute("aria-pressed", "false");
   await button(page, "All").click();
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Bluon", "Open source"]);
+  expect(await titles(page)).toEqual([...FEATURED, "Bluon", "Open source"]);
   expect(cspViolations).toEqual([]);
 });
 
@@ -85,7 +85,7 @@ test("without JavaScript all cards show, and no buttons that do nothing", async 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto("/portfolio/");
-  await expect(page.locator(".work-card:visible")).toHaveCount(7);
+  await expect(page.locator(".work-card:visible")).toHaveCount(6);
   await expect(buttons(page)).toHaveCount(0);
   await expect(line(page)).toBeHidden();
   await context.close();
@@ -118,7 +118,7 @@ test("a card that is not shown fetches nothing, and a running clip pauses when i
 
 const more = (page: Page) => page.getByRole("button", { name: /^Show \d+ more projects?$/ });
 
-/** The page with fewer cards at a time, so that the seven real cards are enough to see "Show more" at work. */
+/** The page with fewer cards at a time, so that the six real cards are enough to see "Show more" at work. */
 async function openInSteps(page: Page, step: number, address = "/portfolio/") {
   await page.route(/\/portfolio\/(\?.*)?$/, async (route) => {
     if (route.request().resourceType() !== "document") return route.continue(); // Next.js asks for the page ahead of time.
@@ -135,13 +135,13 @@ async function openInSteps(page: Page, step: number, address = "/portfolio/") {
 test("Show more on the opening view brings the other cards below, and the focus goes to the first of them", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
   await page.goto("/portfolio/");
-  await expect(more(page)).toHaveAccessibleName("Show 3 more projects");
+  await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
   await more(page).focus();
   await page.keyboard.press("Enter");
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Bluon", "Open source"]);
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeInViewport();
-  await expect(line(page)).toHaveText("All: 7 of 7 projects");
+  expect(await titles(page)).toEqual([...FEATURED, "Bluon", "Open source"]);
+  await expect(page.getByRole("heading", { name: "Bluon" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Bluon" })).toBeInViewport();
+  await expect(line(page)).toHaveText("All: 6 of 6 projects");
   await expect(button(page, "All")).toHaveAttribute("aria-pressed", "true");
   await expect(more(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\?show=all$/);
@@ -153,19 +153,19 @@ test("Show more on the opening view brings the other cards below, and the focus 
 test("Show more adds a few at a time until all are there, and a switch starts again", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
   await openInSteps(page, 2, "/portfolio/?show=all");
-  await expect(line(page)).toHaveText("All: 2 of 7 projects");
+  await expect(line(page)).toHaveText("All: 2 of 6 projects");
   await more(page).click();
   expect(await titles(page)).toEqual(FEATURED);
-  await expect(line(page)).toHaveText("All: 4 of 7 projects");
+  await expect(line(page)).toHaveText("All: 4 of 6 projects");
   await expect(page.getByRole("heading", { name: "Mumbo Beatz" })).toBeFocused();
   await button(page, "My own work").click();
-  await expect(line(page)).toHaveText("My own work: 2 of 4 projects");
-  await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
+  await expect(line(page)).toHaveText("My own work: 2 of 3 projects");
+  await expect(more(page)).toHaveAccessibleName("Show 1 more project");
   await more(page).click();
   expect(await titles(page)).toEqual(OWN);
   await expect(more(page)).toHaveCount(0);
   await button(page, "All").click();
-  await expect(line(page)).toHaveText("All: 2 of 7 projects");
+  await expect(line(page)).toHaveText("All: 2 of 6 projects");
 });
 
 test("a card held back fetches nothing until Show more brings it", async ({ page, calendlyRequests }) => {
@@ -175,15 +175,15 @@ test("a card held back fetches nothing until Show more brings it", async ({ page
   const client = () => asked.filter((a) => /work-(mumbo|juan)/.test(a)).length;
   await page.setViewportSize({ width: 1280, height: 3000 });
   await openInSteps(page, 1, "/portfolio/?show=own");
-  await expect(line(page)).toHaveText("My own work: 1 of 4 projects");
+  await expect(line(page)).toHaveText("My own work: 1 of 3 projects");
   await page.waitForTimeout(1500);
   // The page opened on Featured for a moment, so count from here.
   asked.length = 0;
   await page.waitForTimeout(500);
   expect(client()).toBe(0);
-  expect(await page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, false, false]);
+  expect(await page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, false]);
   await more(page).click();
-  await expect.poll(() => page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, true, false]);
+  await expect.poll(() => page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, true]);
 });
 
 test("without JavaScript there is no Show more", async ({ browser, baseURL }) => {
@@ -201,7 +201,7 @@ test("new cards rise once, those that stay do not move, and with motion off noth
   const moving = () => page.locator(".work-card:visible").evaluateAll((all) => all.map((c) => getComputedStyle(c).animationName !== "none"));
   expect(await moving()).toEqual([false, false, false, false]);
   await button(page, "All").click();
-  expect(await moving()).toEqual([false, false, false, false, true, true, true]);
+  expect(await moving()).toEqual([false, false, false, false, true, true]);
   await page.getByRole("contentinfo").getByRole("button", { name: "Stop animations" }).evaluate((b: HTMLElement) => b.click());
   await button(page, "Client sites").click();
   expect(await moving()).toEqual([false, false, false]);
