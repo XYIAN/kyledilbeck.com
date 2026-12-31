@@ -58,7 +58,7 @@ test("stopped by hand, nothing moves on this page, the next one, or the next vis
     look();
   });
   await (await topLink(page, "Portfolio")).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Selected work" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Featured Work" })).toBeVisible();
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => [...new Set((window as unknown as { moved: string[] }).moved)])).toEqual([]);
   // The next visit. The hidden theme still comes, its drone does not.

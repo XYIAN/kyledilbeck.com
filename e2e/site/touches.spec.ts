@@ -15,7 +15,7 @@ async function changePage(page: Page): Promise<string[]> {
     look();
   });
   await (await topLink(page, "Portfolio")).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Selected work" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Featured Work" })).toBeVisible();
   await page.waitForTimeout(700);
   return page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen].sort());
 }

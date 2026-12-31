@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   path: "/portfolio/",
   title: "Portfolio",
-  description: `Selected work by ${site.name}.`,
+  description: `Featured work by ${site.name}.`,
 });
 
 const list = inOrder(projects);
@@ -68,7 +68,7 @@ export default function Portfolio() {
     <>
       <section className="page-intro stack-6 rise">
         <p className="eyebrow">Portfolio</p>
-        <h1 className="page-title stroke">Selected work</h1>
+        <h1 className="page-title stroke">Featured Work</h1>
         <p className="lead quiet measure-narrow">
           Most of my work lives inside company systems. These are the pieces I can show.
         </p>
