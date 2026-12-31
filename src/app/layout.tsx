@@ -48,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <div className="booking-bar" />
         <CalendlyBadge />
         <PointerLight />
         <EasterEgg />

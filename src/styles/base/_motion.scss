@@ -1,3 +1,5 @@
+@use "../screens";
+
 // Every moving part, in one place. Only transform and opacity move, each runs once, and nothing here
 // applies while motion is off (src/lib/motion.ts): those visitors get the finished, still page. `:where` adds no
 // weight, so these rules win or lose against others as if they stood alone.
@@ -116,7 +118,7 @@
     --popup-from: 100%;
     transform: translateY(var(--popup-from));
 
-    @media (min-width: 48rem) {
+    @include screens.from("tablet") {
       transform: translateY(var(--space-4)) scale(0.96);
       opacity: 0;
     }
@@ -156,7 +158,7 @@
     .popup[open] {
       transform: translateY(var(--popup-from));
 
-      @media (min-width: 48rem) {
+      @include screens.from("tablet") {
         transform: translateY(var(--space-4)) scale(0.96);
         opacity: 0;
       }
@@ -254,7 +256,7 @@
       animation-name: grow;
       transform-origin: left;
 
-      @media (min-width: 56rem) {
+      @include screens.from("split") {
         transform-origin: right;
       }
     }
