@@ -23,7 +23,8 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 
 ## Layout
 
-- `src/content/site.ts`: all wording (summary, roles, skills, projects). Edit content here.
+- `src/content/site.ts`: all wording (summary, roles, skills). Edit content here.
+- `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md).
 - `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
 - `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
@@ -33,8 +34,8 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `tests/`: checks on the built files: routes, privacy (no age or phone number), wording, headers, theme contrast.
 - `e2e/`: Playwright tests: accessibility in both themes, booking, theme switching, motion, security headers.
 - `scripts/csp.mjs`: runs after the build and writes each page's Content Security Policy.
-- `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy.
-- `scripts/site-facts.mjs`: takes the test counts from CI, runs Lighthouse, and writes every figure on `/built/`. Run it before a deploy.
+- `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy, after `site-facts.mjs`.
+- `scripts/site-facts.mjs`: takes the test counts from CI, runs Lighthouse, and writes every figure on `/built/`. Run it before a deploy, against a copy that is already online (see Deploy).
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
 - `scripts/hostgator.sh`: deploy and rollback. [docs/cutover-plan.md](docs/cutover-plan.md): how the switch was done, and how to go back to WordPress.
 - `docs/cutover-hostgator.htaccess`: the live site's redirects and headers.
@@ -48,7 +49,25 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 
 ## Deploy
 
-Only after Kyle's yes, from a clean checkout of `production`:
+Only after Kyle's yes.
+
+**1. Rehearse and refresh the figures,** from a clean checkout of `development` whose newest check on GitHub has passed
+(otherwise `/built/` would say "Failed"):
+
+```bash
+npm ci && npm run build
+scripts/hostgator.sh rehearsal upload
+scripts/hostgator.sh rehearsal switch                              # new.kyledilbeck.com, not the live site
+PREVIEW=1 BASE=https://new.kyledilbeck.com scripts/smoke.sh        # no failures
+node scripts/site-facts.mjs https://new.kyledilbeck.com            # first: it refuses uncommitted changes
+node scripts/github-facts.mjs
+```
+
+Look at the rehearsal copy: a live upload lands where no browser can open it. The question about counting visits shows
+only on the live address. Bring both changed JSON files into `development` by pull request, then open the pull request
+from `development` into `production`.
+
+**2. Go live,** from a clean checkout of `production`:
 
 ```bash
 scripts/hostgator.sh live upload                        # builds and uploads; visitors see no change

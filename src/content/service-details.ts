@@ -1,6 +1,7 @@
 // What a "What I do" card shows when it opens. Every example is copied word for word from that job's text in site.ts;
 // tests/services.test.mjs fails if it is not. Nothing here may be a guess.
-import type { JobId, ProjectName, ServiceId, ToolName } from "./site";
+import type { ProjectName } from "./projects";
+import type { JobId, ServiceId, ToolName } from "./site";
 
 export type ServiceDetail = {
   examples: readonly { job: JobId; text: string }[];

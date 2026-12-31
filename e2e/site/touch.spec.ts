@@ -19,7 +19,7 @@ for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/p
         const name = (look.textContent ?? "").trim().slice(0, 40);
         if (box.height < 44) found.push(`${name}: ${box.height} px high`);
         const points = [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5]];
-        if (!points.every(([x, y]) => document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)?.closest("a, button"))) found.push(`${name}: nothing to press`);
+        if (!points.every(([x, y]) => document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)?.closest("a, button, [role=button]"))) found.push(`${name}: nothing to press`);
       }
       return found;
     });

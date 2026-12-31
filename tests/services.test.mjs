@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { serviceDetails } from "../src/content/service-details.ts";
-import { examples, projects, roles, services } from "../src/content/site.ts";
+import { projects } from "../src/content/projects.ts";
+import { examples, roles, services } from "../src/content/site.ts";
 
 test("every What I do card opens on one or two real examples, word for word from the job's own text", () => {
   assert.deepEqual(Object.keys(serviceDetails), services.map((s) => s.id));

@@ -1,7 +1,8 @@
 // Where each tool was used, for the popups in "Tools I use". Design and rules: docs/tool-popups.md.
 // Company, title and dates live in site.ts. Beside each sentence about a job stands the resume text it
 // is based on; tests/tools.test.mjs fails if that is not in the resume. Nothing here may be a guess: every job says where we know it from.
-import type { JobId, ProjectName, ToolName } from "./site";
+import type { ProjectName } from "./projects";
+import type { JobId, ToolName } from "./site";
 
 // Strongest first. The meaning of each is in docs/tool-popups.md, "Content".
 const resume = "resume";

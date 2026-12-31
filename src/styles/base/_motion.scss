@@ -19,7 +19,7 @@
     transform: translateY(calc(var(--lift-button) * -1));
   }
 
-  .icon-btn:hover svg {
+  .icon-btn:not(.clip-button):hover svg {
     transform: rotate(20deg) scale(1.08);
   }
 
@@ -82,6 +82,11 @@
     .rise > :nth-child(#{$i}) {
       animation-delay: calc(var(--motion-step) * #{$i - 1});
     }
+  }
+
+  // Cards that a press of a button brought in.
+  .work-came {
+    animation: rise var(--motion-slow) var(--ease-out) backwards;
   }
 
   .portrait-frame::before {

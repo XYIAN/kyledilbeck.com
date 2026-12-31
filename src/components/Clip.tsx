@@ -16,6 +16,16 @@ export function Clip({ file, name, first }: { file: string; name: string; first:
   const [playing, setPlaying] = useState(false);
   /** Until the clip has a picture of its own to show, and with motion off, the still is what one sees. */
   const [shown, setShown] = useState(false);
+  /** Escape puts the button's word away until the next time it is pointed at or focused. */
+  const [quiet, setQuiet] = useState(false);
+
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQuiet(true);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, []);
 
   // preload="none" on the element: its files are fetched by play(), not before.
   const play = () => {
@@ -68,6 +78,8 @@ export function Clip({ file, name, first }: { file: string; name: string; first:
     else play();
   };
 
+  const word = playing ? "Pause" : "Play";
+
   return (
     <div ref={box} className="clip">
       <Image className="clip-still" src={`/clips/${file}.webp`} alt={`Still from ${name}`} width={960} height={540} sizes="(min-width: 40rem) 30rem, 100vw" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
@@ -89,9 +101,14 @@ export function Clip({ file, name, first }: { file: string; name: string; first:
         <source src={`/clips/${file}.webm`} type="video/webm" onError={() => video.current?.pause()} />
       </video>
       {ready ? (
-        <button type="button" className="btn clip-button" onClick={press}>
-          {playing ? "Pause" : "Play"}
-          <span className="sr-only"> the clip of {name}</span>
+        <button type="button" className="icon-btn clip-button" aria-label={`${word} the clip of ${name}`} onClick={press} onPointerEnter={() => setQuiet(false)} onFocus={() => setQuiet(false)}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4v16l13-8z"} />
+          </svg>
+          {/* The name already says it, so this is for the eye only. */}
+          <span className={quiet ? "clip-word clip-quiet" : "clip-word"} aria-hidden="true">
+            <span className="clip-label">{word}</span>
+          </span>
         </button>
       ) : null}
     </div>

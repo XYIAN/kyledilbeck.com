@@ -21,7 +21,7 @@ test("a clip plays by itself, silent and in a loop, and can be paused and played
   await page.goto("/portfolio/");
   await card(page).scrollIntoViewIfNeeded();
   await expect.poll(() => runs(page)).toBe(true);
-  expect(await video(page).evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.playsInline])).toEqual([true, true, true]);
+  expect(await video(page).evaluate((v: HTMLVideoElement) => [v.muted, v.loop, v.hasAttribute("playsinline")])).toEqual([true, true, true]);
   await button(page, "Pause").focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => runs(page)).toBe(false);
@@ -185,3 +185,85 @@ test("a long name stays inside its card with large text on a small phone, and th
   );
   expect(cut).toEqual([]);
 });
+
+test("the button is an icon with a name, and its word shows on hover and on keyboard focus", async ({ page, browserName, calendlyRequests, isMobile }) => {
+  void calendlyRequests;
+  // As it comes, Safari on a Mac goes to buttons with Option+Tab only.
+  const option = browserName === "webkit" ? "Alt+" : "";
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/portfolio/");
+  await card(page).scrollIntoViewIfNeeded();
+  const play = button(page, "Play");
+  const word = card(page).locator(".clip-word");
+  await expect(play).toHaveAccessibleName("Play the clip of Gatewright");
+  await expect(play.locator("svg")).toBeVisible();
+  await expect(word).toBeHidden();
+  const size = (await play.boundingBox())!;
+  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
+
+  if (!isMobile) {
+    await play.hover();
+    await expect(word).toBeVisible();
+    await expect(word).toHaveText("Play");
+    // The pointer can move onto the word without losing it, and Escape puts it away.
+    const box = (await word.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+    await expect(word).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(word).toBeHidden();
+    await page.mouse.move(0, 0);
+  }
+
+  // Focus set by a script counts as the keyboard's here, as nothing was clicked before.
+  await play.focus();
+  await expect(word).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Pause")).toHaveAccessibleName("Pause the clip of Gatewright");
+  await expect(word).toHaveText("Pause");
+  await expect(word).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(word).toBeHidden();
+  await page.keyboard.press(`${option}Tab`);
+  await page.keyboard.press(`${option}Shift+Tab`);
+  await expect(word).toBeVisible();
+});
+
+test("the word fits in the picture with large text on a small phone", async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/portfolio/");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  await button(page, "Play").focus();
+  const word = (await card(page).locator(".clip-word").boundingBox())!;
+  const picture = (await card(page).locator(".clip").boundingBox())!;
+  expect(word.x).toBeGreaterThanOrEqual(picture.x);
+  expect(word.y).toBeGreaterThanOrEqual(picture.y);
+  expect(word.y + word.height).toBeLessThanOrEqual(picture.y + picture.height);
+});
+
+for (const theme of ["blue-dark", "blue-light", "gold-dark", "gold-light", "terminal"]) {
+  test(`the icon stands out from its own solid background in the ${theme} theme`, async ({ page, calendlyRequests }) => {
+    void calendlyRequests;
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/portfolio/");
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    const [ink, back] = await button(page, "Play").evaluate((b) => {
+      // Drawn on a canvas, any way of writing a color becomes numbers.
+      const rgba = (color: string) => {
+        const pen = document.createElement("canvas").getContext("2d")!;
+        pen.fillStyle = color;
+        pen.fillRect(0, 0, 1, 1);
+        return [...pen.getImageData(0, 0, 1, 1).data];
+      };
+      return [rgba(getComputedStyle(b.querySelector("svg")!).color), rgba(getComputedStyle(b).backgroundColor)];
+    });
+    expect(back[3]).toBe(255);
+    const light = (c: number[]) => {
+      const [r, g, b] = c.slice(0, 3).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [high, low] = [light(ink), light(back)].sort((a, b) => b - a);
+    expect((high + 0.05) / (low + 0.05)).toBeGreaterThanOrEqual(3);
+  });
+}

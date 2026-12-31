@@ -2,7 +2,7 @@
 
 Kyle, 2026-12-29: a "short example or trailer video" as "part of the featured cards". Issue #116.
 
-A project in `src/content/site.ts` may have a `clip`: the name of three files in `public/clips/`.
+A project in `src/content/projects.ts` may have a `clip`: the name of three files in `public/clips/`.
 
 | File | What |
 |---|---|
@@ -19,6 +19,9 @@ A project in `src/content/site.ts` may have a `clip`: the name of three files in
 - **Motion off means still** (the system's setting or the button in the footer): nothing loads, the still stays. The same for
   visitors who save data. "Play" starts the clip for those who want it.
 - **A running clip can be paused,** and it pauses by itself off the screen.
+- **The button is an icon** (Kyle, 2026-12-30) on a solid background, 44 x 44 pixels. Its name for a screen reader is
+  "Pause the clip of Gatewright". The word "Pause" or "Play" shows beside it when a mouse points at it or the keyboard
+  reaches it, and Escape puts it away. A touch screen shows the icon only.
 - **No JavaScript, a refused start or a missing file:** the still stays.
 
 ## A build without an address
