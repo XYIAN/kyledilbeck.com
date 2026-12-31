@@ -26,6 +26,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `src/content/site.ts`: all wording (summary, roles, skills). Edit content here.
 - `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md).
 - `src/app/portfolio/[slug]/`: a page per project. Design: [docs/project-pages.md](docs/project-pages.md).
+- A link shows the top of the page it opens; Back returns to where you were. Design: [docs/top-of-page.md](docs/top-of-page.md).
 - `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
 - `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
@@ -40,6 +41,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy, after `site-facts.mjs`.
 - `scripts/site-facts.mjs`: takes the test counts from CI, runs Lighthouse, and writes every figure on `/built/`. Run it before a deploy, against a copy that is already online (see Deploy).
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
+- `CHANGELOG.md`: what a visitor sees change. Each pull request adds its line under "Unreleased".
 - `scripts/hostgator.sh`: deploy and rollback. [docs/cutover-plan.md](docs/cutover-plan.md): how the switch was done, and how to go back to WordPress.
 - `docs/cutover-hostgator.htaccess`: the live site's redirects and headers.
 - `netlify.toml` and `public/_headers`: only for a build on Netlify, which is not used today. It asks search engines to stay away.
