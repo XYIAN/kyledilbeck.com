@@ -38,3 +38,25 @@ test("each card with a page leads there", () => {
   const list = read("portfolio/index.html");
   for (const p of withPage) assert.match(list, new RegExp(`<a [^>]*href="/portfolio/${p.page.slug}/"`), p.name);
 });
+
+test("a link to a project page shows that project's own picture", () => {
+  const seen = new Map();
+  for (const p of withPage) {
+    const { slug } = p.page;
+    const html = read(`portfolio/${slug}/index.html`);
+    const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+    const url = meta("og:image");
+    assert.equal(url, `https://kyledilbeck.com/portfolio/${slug}/share.png`, p.name);
+    assert.equal(meta("twitter:image"), url, p.name);
+    assert.equal(meta("twitter:card"), "summary_large_image", p.name);
+    assert.deepEqual([meta("og:image:width"), meta("og:image:height"), meta("og:image:type")], ["1200", "630", "image/png"], p.name);
+    for (const key of ["og:image:alt", "twitter:image:alt"]) assert.ok(meta(key)?.includes(p.name), `${p.name}: ${key}`);
+
+    const png = readFileSync(new URL(`../out/portfolio/${slug}/share.png`, import.meta.url));
+    assert.equal(png.toString("latin1", 1, 4), "PNG", p.name);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], p.name);
+    const same = png.toString("base64");
+    assert.equal(seen.get(same), undefined, `${p.name} has the picture of ${seen.get(same)}`);
+    seen.set(same, p.name);
+  }
+});
