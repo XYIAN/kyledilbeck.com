@@ -13,7 +13,9 @@ test("a card leads to the project's page, and its clip button still works on the
   await expect(card.getByRole("button", { name: "Pause the clip of Gatewright" })).toBeVisible();
   await expect(page).toHaveURL(/\/portfolio\/$/);
   // The link covers the card, so press at the place of the text, as a visitor does.
-  const text = (await card.getByText("A space game for the browser").boundingBox())!;
+  const blurb = card.getByText("A space game for the browser");
+  await blurb.scrollIntoViewIfNeeded();
+  const text = (await blurb.boundingBox())!;
   await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
   await expect(page).toHaveURL(/\/portfolio\/gatewright\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gatewright");
