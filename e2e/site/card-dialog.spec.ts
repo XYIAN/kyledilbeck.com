@@ -197,6 +197,17 @@ test("the pictures: buttons, arrow keys, a count, and nothing fetched before it 
   await expect(dialog(page).getByRole("button", { name: "Next picture" })).toHaveCount(0);
 });
 
+test("an arrow keeps pointing its way under the mouse", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/portfolio/");
+  await open(page, "Gatewright");
+  const next = dialog(page).getByRole("button", { name: "Next picture" });
+  await next.hover();
+  await page.waitForTimeout(500);
+  // The second number of the matrix is the turn: 0 for an arrow that is level.
+  expect(await next.locator("svg").evaluate((s) => new DOMMatrix(getComputedStyle(s).transform).b)).toBe(0);
+});
+
 test("without JavaScript a card is still a link", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
