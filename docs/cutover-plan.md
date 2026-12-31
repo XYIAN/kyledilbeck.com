@@ -115,6 +115,12 @@ This puts back the `.htaccess` from before the switch. If the script cannot be u
 - While it is switched off it cannot update itself. Update core, plugins and theme once a month with WP-CLI over SSH, after a backup.
 - **After any WP-CLI command, run `scripts/hostgator.sh live status`, and `live repair` if it says `CHANGED`.** WordPress, LiteSpeed Cache
   and HostGator's plugin write their rules into the same `.htaccess`. Rehearsed: the pages stay up, but missing pages answer 500.
+- **`CHANGED` can also appear when nobody touched WordPress.** It did on 31 December 2026. The edited file was replaced by the
+  next switch before anyone compared it, so the cause is not proven. WordPress had left no trace of running since 24 December.
+  Most likely it was HostGator's cPanel, which writes a block marked `cPanel-generated handler` for a site with its own PHP
+  version; the server's PHP configuration had been rewritten the night before. That block should do no harm here, because no page goes
+  through PHP. If it is cPanel, it will come back after some server updates. Compare first (the command is in the README), then
+  `live repair`, or the next switch, puts our file back.
 - The staging copy in `public_html/staging/` has its own `.htaccess`, so it stays reachable: checked after the switch, home page and login.
 - Changes to the text (jobs, contact details) go to WordPress too, for as long as it is the fallback.
 
