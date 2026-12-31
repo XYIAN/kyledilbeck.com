@@ -49,7 +49,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
           await page.goto("/");
           await scrollTo(page, y);
           await toPortfolio(page);
-          await expectTop(page, "Selected work");
+          await expectTop(page, "Featured Work");
         });
 
       test("Portfolio opens at the top from a project's page, and that page from a card", async ({ page }) => {
@@ -59,7 +59,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
         await expectTop(page, "Motion Lab");
         await scrollTo(page, 100);
         await toPortfolio(page);
-        await expectTop(page, "Selected work");
+        await expectTop(page, "Featured Work");
       });
 
       for (const y of [30, 300])
@@ -67,7 +67,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
           await page.goto("/portfolio/");
           await scrollTo(page, y);
           await toPortfolio(page);
-          await expectTop(page, "Selected work");
+          await expectTop(page, "Featured Work");
         });
     });
 
@@ -75,13 +75,13 @@ test("Back returns to where the visitor was, and Forward too", async ({ page }) 
   await page.goto("/");
   await scrollTo(page, 1200);
   await toPortfolio(page);
-  await expectTop(page, "Selected work");
+  await expectTop(page, "Featured Work");
   await scrollTo(page, 300);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect.poll(() => at(page)).toBe(1200);
   await page.goForward();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Selected work");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Featured Work");
   await expect.poll(() => at(page)).toBe(300);
 });
 
