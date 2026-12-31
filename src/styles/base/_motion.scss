@@ -25,6 +25,11 @@
     transform: rotate(20deg) scale(1.08);
   }
 
+  // An arrow only grows: turned, it would point the wrong way.
+  .slides-row .icon-btn:not(.clip-button):hover svg {
+    transform: scale(1.08);
+  }
+
   // Down fast, back up at the normal pace.
   .btn:active,
   .chip-btn:active,
