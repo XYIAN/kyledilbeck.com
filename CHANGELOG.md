@@ -5,6 +5,7 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 
 ## Unreleased
 
+- **Changed:** on a phone the links of the top bar are behind a menu button.
 - **Changed:** Book a Call stands on a solid bar on phones and tablets, so it covers no words.
 - **Added:** a card and a page for Pharos.
 - **Added:** a page per project for Gatewright and Motion Lab.
