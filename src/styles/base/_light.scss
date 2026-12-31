@@ -166,6 +166,22 @@ body::before {
   }
 }
 
+// The clip on a project's own page: the whole picture, nothing cut off.
+.project-clip {
+  overflow: hidden;
+  max-width: var(--measure-clip);
+  aspect-ratio: 16 / 9;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-accent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 // A still with a clip over it (Clip.tsx). The button stays readable on any picture.
 .clip {
   position: relative;
@@ -187,6 +203,7 @@ body::before {
 
 .clip-button {
   position: absolute;
+  z-index: 1; // Above the link that covers a card.
   right: var(--space-3);
   bottom: var(--space-3);
   width: var(--touch-target);
