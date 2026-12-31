@@ -692,7 +692,8 @@ body:has(.consent) .site-footer {
   }
 
   @include screens.from("tablet") {
-    width: min(var(--popup-wide), 100% - var(--space-10));
+    // Narrower in a lower window: the picture is 16 by 9, and its buttons and the first words must show under it.
+    width: min(var(--popup-wide), 100% - var(--space-10), max(36rem, (100dvh - 30rem) * 16 / 9));
     height: var(--popup-steady);
     border: var(--border-width) solid var(--surface-border);
     border-radius: var(--radius-panel);

@@ -38,6 +38,7 @@ It opens on a click, a tap or Enter, on the stars. A phone gets the full screen,
 
 ## The pictures (`src/components/Carousel.tsx`)
 
+- The picture leaves room for its buttons and the first words, so the dialog is narrower in a lower window.
 - A row that a finger swipes. With a mouse: two arrow buttons. With the keyboard: the arrow keys, while the focus is on it.
 - "Picture 2 of 3" stands under it and is said to a screen reader. With one picture there are no buttons and no count.
 - Each picture is 16:9 in a box that is there before the picture is, so nothing jumps. A picture is fetched when it comes near.
