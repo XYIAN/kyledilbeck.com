@@ -47,8 +47,12 @@ test("five quick taps on the portrait send the drone, and the page never gets wi
     await page.waitForTimeout(900); // Too slow: the count starts again.
     await portrait.click();
     expect(await theme(page)).not.toBe("terminal");
-    await portrait.click({ clickCount: 5 });
-    expect(await theme(page)).toBe("terminal");
+    await portrait.click({ clickCount: 5 }); // The sixth quick tap, where the message may be by now.
+    const over = await portrait.evaluate((p) => {
+      const box = p.getBoundingClientRect();
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.outerHTML.slice(0, 120);
+    });
+    expect(await theme(page), `${width}px, over the portrait: ${over}`).toBe("terminal");
     await expect(page.locator(".drone")).toBeVisible();
     for (let i = 0; i < 4; i++) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBe(0);

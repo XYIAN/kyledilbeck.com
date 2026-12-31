@@ -17,16 +17,17 @@ const HELLO = `
 
 /** For the curious: the Konami code, or five quick taps on the portrait, shows the hidden theme and sends a drone across. */
 export function EasterEgg() {
-  const [found, setFound] = useState<{ flight: number; leave: () => void }>();
+  const [found, setFound] = useState<{ flight: number; tapped: number; leave: () => void }>();
 
   useEffect(() => {
     console.log(HELLO);
     let step = 0;
     let taps = 0;
     let last = 0;
-    const open = () => {
+    /** `tapped`: when the last tap was, or 0 when it was not a tap. */
+    const open = (tapped = 0) => {
       const leave = showHiddenTheme();
-      setFound((f) => ({ flight: (f?.flight ?? 0) + 1, leave: f?.leave ?? leave }));
+      setFound((f) => ({ flight: (f?.flight ?? 0) + 1, tapped, leave: f?.leave ?? leave }));
     };
     const key = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;
@@ -45,12 +46,12 @@ export function EasterEgg() {
       last = e.timeStamp;
       if (taps === TAPS) {
         taps = 0;
-        open();
+        open(last);
       }
     };
     document.addEventListener("keydown", key);
     document.addEventListener("click", tap);
-    const stop = onEgg(open);
+    const stop = onEgg(() => open());
     return () => {
       document.removeEventListener("keydown", key);
       document.removeEventListener("click", tap);
@@ -69,7 +70,7 @@ export function EasterEgg() {
               type="button"
               className="chip chip-btn color-btn"
               onClick={(e) => {
-                if (e.detail > 1) return; // The quick taps on the portrait may go on over this button.
+                if (e.timeStamp - found.tapped < TAP_PAUSE) return; // The quick taps on the portrait may go on over this button.
                 found.leave();
                 setFound(undefined);
               }}
