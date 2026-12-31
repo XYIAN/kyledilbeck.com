@@ -30,6 +30,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
 - `src/components/`: header, theme button, sections, experience list, Calendly badge and scheduler.
 - `src/styles/`: base (sizes) and themes (colours). **[How themes work and how to add one](src/styles/README.md).**
+- `src/components/SiteMenu.tsx`: the menu on a phone. Design: [docs/menu-button.md](docs/menu-button.md).
 - `docs/screen-sizes.md`: the breakpoints, and what is tested on a phone, a tablet, a desktop and an ultrawide screen.
 - `src/lib/`: page metadata, Calendly loading, theme switching.
 - `tests/`: checks on the built files: routes, privacy (no age or phone number), wording, headers, theme contrast.

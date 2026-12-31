@@ -57,7 +57,7 @@
   // Controls.
   --control-padding-y: 0.6rem;
   --control-padding-x: 1.15rem;
-  --header-space: 7rem; // Kept free above a section you jump to: two rows on phones.
+  --header-space: 5rem; // Kept free above a section you jump to.
   --badge-space: 5rem; // Kept free under the footer for the floating Book a Call.
   --icon-button: 2.75rem;
   --booking-bar: 68px; // Calendly fixes its button in pixels: 45 high, 15 from the edge.
@@ -133,10 +133,15 @@
   --motion-arrive: 320ms;
 }
 
-// From 48rem the top bar is one row.
 @include screens.from("tablet") {
   :root {
-    --header-space: 5rem;
     --consent-space: 7rem; // The bar has Book a Call inside it.
+  }
+}
+
+// Without JavaScript the links of a phone stand on a second row of the top bar.
+@media (scripting: none) and (max-width: 47.99rem) {
+  :root {
+    --header-space: 7rem;
   }
 }

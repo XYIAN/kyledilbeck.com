@@ -1,13 +1,8 @@
 import Link from "next/link";
+import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { nav } from "@/content/nav";
 import { site } from "@/content/site";
-
-const nav = [
-  { href: "/#experience", label: "Experience" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/portfolio/", label: "Portfolio" },
-  { href: "/contact/", label: "Contact" },
-];
 
 export function SiteHeader() {
   return (
@@ -26,6 +21,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <ThemeToggle />
+        <SiteMenu />
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 // Design: docs/portfolio-plan.md.
 const FEATURED = ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing"];
@@ -68,7 +69,7 @@ test("the view is in the address: it can be shared and reloaded, and one press o
   await page.goForward();
   await expect(shown(page)).toHaveText(CLIENT);
   // The link to the page in the header means the page as it opens.
-  await page.getByRole("banner").getByRole("link", { name: "Portfolio" }).click();
+  await (await topLink(page, "Portfolio")).click();
   await expect(page).toHaveURL(/\/portfolio\/$/);
   await expect(shown(page)).toHaveText(FEATURED);
 });
