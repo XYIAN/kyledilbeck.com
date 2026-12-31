@@ -6,7 +6,7 @@ test.beforeEach(async ({ page, calendlyRequests }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-for (const path of ["/", "/portfolio/", "/contact/", "/booking/", "/built/", "/privacy/"]) {
+for (const path of ["/", "/portfolio/", "/portfolio/gatewright/", "/contact/", "/booking/", "/built/", "/privacy/"]) {
   test(`${path} on a phone: whatever looks like a button is one, all over, and big enough`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);

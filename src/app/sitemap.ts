@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 
 export const dynamic = "force-static";
@@ -7,6 +8,7 @@ export const dynamic = "force-static";
 const pages = [
   { path: "/", priority: 1 },
   { path: "/portfolio/", priority: 0.7 },
+  ...projects.flatMap((p) => (p.page ? { path: `/portfolio/${p.page.slug}/`, priority: 0.5 } : [])),
   { path: "/contact/", priority: 0.7 },
   { path: "/booking/", priority: 0.7 },
   { path: "/built/", priority: 0.5 },

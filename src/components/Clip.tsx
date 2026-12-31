@@ -6,8 +6,8 @@ import { saveData } from "@/lib/calendly";
 import { afterLoad } from "@/lib/idle";
 import { motionOn, onMotionChange } from "@/lib/motion";
 
-/** A still that turns into a short silent clip while it is on the screen. Design: docs/clip-cards.md. */
-export function Clip({ file, name, first }: { file: string; name: string; first: boolean }) {
+/** A still that turns into a short silent clip while it is on the screen. `wide`: on a project's own page, not on a card. Design: docs/clip-cards.md. */
+export function Clip({ file, name, first, wide = false }: { file: string; name: string; first: boolean; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   /** What the visitor last asked for with the button. Null: nothing yet, so the page decides. */
@@ -82,7 +82,7 @@ export function Clip({ file, name, first }: { file: string; name: string; first:
 
   return (
     <div ref={box} className="clip">
-      <Image className="clip-still" src={`/clips/${file}.webp`} alt={`Still from ${name}`} width={960} height={540} sizes="(min-width: 40rem) 30rem, 100vw" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
+      <Image className="clip-still" src={`/clips/${file}.webp`} alt={`Still from ${name}`} width={960} height={540} sizes={wide ? "(min-width: 60rem) 60rem, 100vw" : "(min-width: 40rem) 30rem, 100vw"} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
       <video
         ref={video}
         className={shown ? "clip-film clip-shown" : "clip-film"}
