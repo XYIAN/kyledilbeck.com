@@ -154,6 +154,7 @@ Tests already check file sizes, the video formats, the missing sound track and t
 |---|---|---|---|
 | Gatewright | My own work | 2026-12 | Card went live on 2026-12-30 |
 | Motion Lab | My own work | 2026-12 | Card went live on 2026-12-30 |
+| Pharos | My own work | 2026-12 | Added after that day. The month its card is made: set it to the month the card goes live. **Its clip is a stand-in:** the builder in it still spells "colours" the British way, and its shades changed a little since. Film it again before the card goes live |
 | Juan Ruiz Sourcing | Client sites | 2025-08 | First commit of its public code. The launch day is not known |
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
