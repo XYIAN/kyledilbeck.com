@@ -165,6 +165,15 @@ body::before {
   padding: 0;
 }
 
+// Above the link that covers the card, so the card can tell a mouse on the clip from one on the words. A press on it still
+// opens the project (ProjectDialog.tsx). Without JavaScript the link stays on top.
+@media (scripting: enabled) {
+  .work-front .clip {
+    z-index: 1;
+    cursor: pointer;
+  }
+}
+
 .work-back {
   position: absolute;
   inset: 0;
