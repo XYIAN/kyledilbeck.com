@@ -24,7 +24,7 @@ A media query's rem follows the browser's text size, not the text size of the pa
 | | Phone, 390 x 844 | Tablet, 768 x 1024 | Desktop, 1440 x 900 | Ultrawide, 2560 x 1080 |
 |---|---|---|---|---|
 | Sideways scroll | None | None | None | None |
-| Links in the top bar | On a row of their own | On the row of the name | The same | The same |
+| Links in the top bar | Behind a menu button ([menu-button.md](menu-button.md)) | On the row of the name | The same | The same |
 | Portfolio cards side by side | 1 | 2 | 2 | 2 |
 | "What I do" side by side | 1 | 2 | 3 | 3 |
 | Things to press | 44 px or more each way | 44 px or more each way | | |
