@@ -20,13 +20,15 @@ test("every clip is small, silent, and can start before it is all there", () => 
   }
 });
 
-test("a build without an address says so and links nowhere", () => {
+test("a build without an address says so and leads to no other site", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const cards = page.split("<li ").filter((c) => c.includes("work-card"));
   assert.equal(cards.length, projects.length);
   inOrder(projects).forEach((p, i) => {
     assert.ok(cards[i].includes(p.name));
     assert.equal(cards[i].includes("Private build, shown on request"), !p.href, p.name);
-    assert.equal(/<a /.test(cards[i].split("</li>")[0]), Boolean(p.href), p.name);
+    const [link, ...others] = [...cards[i].split("</li>")[0].matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(link, p.page ? `/portfolio/${p.page.slug}/` : p.href, p.name);
+    assert.deepEqual(others, [], p.name);
   });
 });
