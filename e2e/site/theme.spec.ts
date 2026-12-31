@@ -24,7 +24,7 @@ test("the button works by keyboard, swaps its icon and name, and passes axe in t
   void calendlyRequests;
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
-  const moonOrSun = () => page.locator(".site-header .icon-btn svg:visible").innerHTML();
+  const moonOrSun = () => page.locator(".site-header .icon-btn:not(.menu-btn) svg:visible").innerHTML();
   const before = await moonOrSun();
   for (let i = 0; i < 12 && !(await toLight(page).evaluate((b) => b === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(toLight(page)).toBeFocused();

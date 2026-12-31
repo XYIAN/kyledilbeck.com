@@ -1,4 +1,5 @@
 import { calendlyCalls, expect, STUB, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 // The colours of the blue themes (src/styles/themes/palettes); the browser's default scheme is light.
 const LIGHT = "https://calendly.com/xyian?background_color=ffffff&text_color=0b1b36&primary_color=1d5fd1";
@@ -43,7 +44,7 @@ test("client-side navigation keeps exactly one badge", async ({ page, calendlyRe
   void calendlyRequests;
   await page.goto("/");
   await expect(page.locator(".calendly-badge-widget")).toHaveCount(1);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
+  await (await topLink(page, "Contact")).click();
   await expect(page).toHaveURL(/\/contact\/$/);
   await expect(page.locator(".calendly-badge-widget")).toHaveCount(1);
 });

@@ -1,3 +1,5 @@
+@use "../screens";
+
 // Shared classes. Sizes come from base/_tokens, colours from the theme; TSX adds layout only.
 
 // Hidden until it has keyboard focus, then it sits above the header.
@@ -64,23 +66,95 @@
     padding-block: var(--space-2);
   }
 
-  // Phones: name and theme button on the first row, links on the second.
-  nav {
-    order: 1;
-    flex-basis: 100%;
+  // Phones: the links are in the menu (SiteMenu.tsx). Without JavaScript they stand on a row of their own.
+  .page-shell > .site-name {
+    margin-right: auto;
   }
 
-  @media (min-width: 48rem) {
+  .page-shell > nav {
+    display: none;
+
+    @media (scripting: none) {
+      display: block;
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+
+  // All four on one row, also at 320 px.
+  .site-nav {
+    column-gap: var(--space-3);
+  }
+
+  // A phone on its side: the bar goes with the page, or it would take most of the screen.
+  @media (max-height: 30rem) {
+    position: static;
+  }
+
+  @include screens.from("tablet") {
+    .site-nav {
+      column-gap: var(--space-5);
+    }
+
     .page-shell {
       padding-block: var(--space-3);
     }
 
-    nav {
+    .page-shell > nav {
+      display: block;
       order: 0;
       flex-basis: auto;
-      margin-left: auto;
     }
   }
+}
+
+// The menu on a phone. It covers the top bar, with the name and the X where the name and the button are.
+.icon-btn.menu-btn {
+  @include screens.from("tablet") {
+    display: none;
+  }
+}
+
+.menu-body {
+  padding: var(--space-2) var(--page-gutter) var(--space-6);
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--touch-target) + var(--space-2));
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+}
+
+.menu-links li + li {
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
+.menu-x {
+  .menu-top {
+    transform: translateY(6px) rotate(45deg);
+    transform-origin: 12px 6px;
+  }
+
+  .menu-middle {
+    opacity: 0;
+  }
+
+  .menu-bottom {
+    transform: translateY(-6px) rotate(-45deg);
+    transform-origin: 12px 18px;
+  }
+}
+
+html:has(.menu[open]) {
+  overflow: hidden;
 }
 
 .site-name {
@@ -132,7 +206,7 @@
   align-items: center;
   justify-items: start;
 
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     grid-template-columns: 1fr var(--portrait-width);
   }
 }
@@ -256,6 +330,7 @@
   a {
     display: inline-flex;
     align-items: center;
+    min-width: var(--touch-target);
     min-height: var(--touch-target);
   }
 }
@@ -326,13 +401,19 @@
   }
 }
 
-// On phones every tool is a full-size touch target.
-@media (max-width: 47.99rem) {
-  .skill-grid .chip,
-  .job-stack .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target);
+// Every tool is a full-size touch target, up to the screens that are used with a mouse.
+.skill-grid .chip,
+.job-stack .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+
+  @include screens.from("desktop") {
+    display: inline-block;
+    min-width: 0;
+    min-height: 0;
   }
 }
 
@@ -373,6 +454,25 @@
   border-color: var(--accent-text);
 }
 
+// Ground for the floating Book a Call: the page ends here, so nothing shows half covered. Gone where there is room for
+// the button beside the page. Design: docs/screen-sizes.md.
+.booking-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 15;
+  height: var(--booking-bar);
+  border-top: var(--border-width) solid var(--surface-border);
+  background: var(--header-bg);
+
+  @include screens.from("beside") {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
 // The question whether a visit may be counted (Consent.tsx): a card above the floating Book a Call on a
 // phone, a slim bar with room for it on wider screens.
 .consent {
@@ -392,7 +492,7 @@
   border-radius: var(--radius-card);
   background: var(--surface-card);
 
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     flex-direction: row;
     align-items: center;
     gap: var(--space-3);
@@ -413,7 +513,7 @@
   overflow-y: auto;
 
   // One running text of two lines on wide screens, with room to spare: a third would cover the page's main buttons.
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     > p {
       display: inline;
     }
@@ -425,7 +525,7 @@
   display: grid;
   flex: none;
 
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     width: var(--consent-buttons);
   }
 
@@ -496,7 +596,7 @@ body:has(.consent) .site-footer {
     opacity: var(--popup-scrim);
   }
 
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     width: var(--popup-width);
     margin: auto;
     border-width: var(--border-width);
@@ -557,7 +657,7 @@ body:has(.consent) .site-footer {
 
   // One height for every tool, so the buttons stay in place. The body fills what is left: a click on the popup itself
   // counts as a click outside it.
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     height: var(--popup-steady);
     // Not under [open]: while the popup fades out it is no longer open, but still a flex box.
     flex-direction: column;
@@ -667,7 +767,7 @@ html:has(.popup[open]) {
   border-width: 0 0 var(--border-width);
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 
-  @media (min-width: 48rem) {
+  @include screens.from("tablet") {
     margin: var(--palette-top) auto auto;
     border-width: var(--border-width);
     border-radius: var(--radius-panel);
@@ -1194,7 +1294,7 @@ html:has(.popup[open]) {
     clip-path: polygon(42% 0, 58% 0, 58% 55%, 90% 55%, 50% 100%, 10% 55%, 42% 55%);
   }
 
-  @media (min-width: 56rem) {
+  @include screens.from("split") {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 
     > li + li::before {
@@ -1216,14 +1316,14 @@ html:has(.popup[open]) {
   display: grid;
   gap: var(--space-4);
 
-  @media (min-width: 56rem) {
+  @include screens.from("split") {
     grid-template-columns: minmax(0, var(--measure-job)) 1fr;
     column-gap: var(--gap-columns);
   }
 }
 
 .job-figure {
-  @media (min-width: 56rem) {
+  @include screens.from("split") {
     grid-area: 1 / 2 / span 2;
     text-align: right;
   }

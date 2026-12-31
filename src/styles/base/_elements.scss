@@ -1,6 +1,17 @@
+@use "../screens";
+
 // Bare elements.
 html {
-  scroll-padding-top: var(--header-space);
+  scroll-padding-block: var(--header-space) var(--badge-space); // Above the bar with Book a Call.
+
+  @include screens.from("beside") {
+    scroll-padding-bottom: 0;
+  }
+
+  // The top bar does not stay there (.site-header).
+  @media (max-height: 30rem) {
+    scroll-padding-top: var(--space-4);
+  }
 }
 
 :root[data-motion="on"] {

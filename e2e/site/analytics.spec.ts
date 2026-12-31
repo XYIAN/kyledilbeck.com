@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 const LIVE = "https://kyledilbeck.com";
 
@@ -49,7 +50,7 @@ test("nothing is asked of Google before a yes; then it counts once, without adve
   await button(page, "Accept").click();
   await expect(banner(page)).toHaveCount(0);
   await page.waitForFunction(() => (window as unknown as { __gtagLoaded?: boolean }).__gtagLoaded);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
+  await (await topLink(page, "Contact")).click();
   await expect(page).toHaveURL(`${LIVE}/contact/`);
   // The second request only gets out if the security policy lets it.
   await expect.poll(() => google).toEqual([SCRIPT, COUNT, COUNT]);
@@ -80,7 +81,7 @@ const counting = (page: Page) => page.waitForFunction(() => (window as unknown a
 const stopped = (page: Page) => page.waitForFunction(() => document.readyState === "complete" && !("dataLayer" in window));
 /** Goes to another page of the site without a reload, where the tag would count. */
 const walkOn = async (page: Page) => {
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact" }).click();
+  await (await topLink(page, "Contact")).click();
   await expect(page).toHaveURL(`${LIVE}/contact/`);
   await page.waitForTimeout(300);
 };

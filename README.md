@@ -26,11 +26,14 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `src/content/site.ts`: all wording (summary, roles, skills). Edit content here.
 - `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md).
 - `src/app/portfolio/[slug]/`: a page per project. Design: [docs/project-pages.md](docs/project-pages.md).
+- A link shows the top of the page it opens; Back returns to where you were. Design: [docs/top-of-page.md](docs/top-of-page.md).
 - `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).
 - `src/app/`: routes `/`, `/contact/`, `/portfolio/` and the 404 page.
 - `content/samples/`: the code samples in the tool popups, one real file each. Not part of the site's own code.
 - `src/components/`: header, theme button, sections, experience list, Calendly badge and scheduler.
 - `src/styles/`: base (sizes) and themes (colours). **[How themes work and how to add one](src/styles/README.md).**
+- `src/components/SiteMenu.tsx`: the menu on a phone. Design: [docs/menu-button.md](docs/menu-button.md).
+- `docs/screen-sizes.md`: the breakpoints, and what is tested on a phone, a tablet, a desktop and an ultrawide screen.
 - `src/lib/`: page metadata, Calendly loading, theme switching.
 - `tests/`: checks on the built files: routes, privacy (no age or phone number), wording, headers, theme contrast.
 - `e2e/`: Playwright tests: accessibility in both themes, booking, theme switching, motion, security headers.
@@ -38,6 +41,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 - `scripts/github-facts.mjs`: refreshes the public GitHub figures in "Check my work". Run it before a deploy, after `site-facts.mjs`.
 - `scripts/site-facts.mjs`: takes the test counts from CI, runs Lighthouse, and writes every figure on `/built/`. Run it before a deploy, against a copy that is already online (see Deploy).
 - `scripts/smoke.sh`: read-only HTTP checks against a deployed site.
+- `CHANGELOG.md`: what a visitor sees change. Each pull request adds its line under "Unreleased".
 - `scripts/hostgator.sh`: deploy and rollback. [docs/cutover-plan.md](docs/cutover-plan.md): how the switch was done, and how to go back to WordPress.
 - `docs/cutover-hostgator.htaccess`: the live site's redirects and headers.
 - `netlify.toml` and `public/_headers`: only for a build on Netlify, which is not used today. It asks search engines to stay away.
@@ -68,13 +72,30 @@ Look at the rehearsal copy: a live upload lands where no browser can open it. Th
 only on the live address. Bring both changed JSON files into `development` by pull request, then open the pull request
 from `development` into `production`.
 
+To hold something back, start a release branch at the last commit of `development` that may go out, and open the pull request
+into `production` from there. Give that branch at least one commit of its own. GitHub cancels the check of a commit on
+`development` when the next one is merged soon after, and that cancelled `build` blocks the release even when a newer `build`
+on the same commit has passed (pull request 139, 31 December 2026).
+
 **2. Go live,** from a clean checkout of `production`:
 
 ```bash
 scripts/hostgator.sh live upload                        # builds and uploads; visitors see no change
+scripts/hostgator.sh live status                        # what is served, what is waiting, and whether .htaccess was edited
 CUTOVER_APPROVED=yes scripts/hostgator.sh live switch   # serves it
 scripts/smoke.sh                                        # no failures
 ```
+
+The upload and the switch can be hours apart: the upload waits on the server. Each upload replaces the one before it, so two
+releases on one day are two full rounds: upload, status, switch, smoke test.
+
+If `status` says `CHANGED`, look at the difference before the switch, because the switch overwrites it:
+
+```bash
+ssh kd-hostgator 'diff ~/kd-builds/live/htaccess ~/public_html/.htaccess'
+```
+
+What may have edited it is in [docs/cutover-plan.md](docs/cutover-plan.md#rollback).
 
 `scripts/hostgator.sh live rollback` goes back to **WordPress**, not to the previous build. To undo one deploy, revert it on
 `production` and deploy again.
