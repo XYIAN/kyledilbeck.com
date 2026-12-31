@@ -34,7 +34,7 @@ export function Proof() {
               {`${r.language}, ${r.commits} commits`}
             </p>
             <p className="small">
-              <a href={r.ci.href} className="above-link">Checks passed on {day(r.ci.passedOn)}</a>
+              <a href={r.ci.href} className="above-link link-tall">Checks passed on {day(r.ci.passedOn)}</a>
             </p>
           </li>
         ))}
