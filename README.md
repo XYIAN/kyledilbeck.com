@@ -68,13 +68,30 @@ Look at the rehearsal copy: a live upload lands where no browser can open it. Th
 only on the live address. Bring both changed JSON files into `development` by pull request, then open the pull request
 from `development` into `production`.
 
+To hold something back, start a release branch at the last commit of `development` that may go out, and open the pull request
+into `production` from there. Give that branch at least one commit of its own. GitHub cancels the check of a commit on
+`development` when the next one is merged soon after, and that cancelled `build` blocks the release even when a newer `build`
+on the same commit has passed (pull request 139, 31 December 2026).
+
 **2. Go live,** from a clean checkout of `production`:
 
 ```bash
 scripts/hostgator.sh live upload                        # builds and uploads; visitors see no change
+scripts/hostgator.sh live status                        # what is served, what is waiting, and whether .htaccess was edited
 CUTOVER_APPROVED=yes scripts/hostgator.sh live switch   # serves it
 scripts/smoke.sh                                        # no failures
 ```
+
+The upload and the switch can be hours apart: the upload waits on the server. Each upload replaces the one before it, so two
+releases on one day are two full rounds: upload, status, switch, smoke test.
+
+If `status` says `CHANGED`, look at the difference before the switch, because the switch overwrites it:
+
+```bash
+ssh kd-hostgator 'diff ~/kd-builds/live/htaccess ~/public_html/.htaccess'
+```
+
+What may have edited it is in [docs/cutover-plan.md](docs/cutover-plan.md#rollback).
 
 `scripts/hostgator.sh live rollback` goes back to **WordPress**, not to the previous build. To undo one deploy, revert it on
 `production` and deploy again.
