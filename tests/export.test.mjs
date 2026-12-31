@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8"
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
 
 test("every route is exported as its own HTML file", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html", "404.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html", "404.html"]) {
     assert.ok(existsSync(new URL(`../out/${p}`, import.meta.url)), `${p} is missing`);
   }
 });
@@ -21,7 +21,7 @@ test("home page is prerendered with the main sections", () => {
 
 // Guards the privacy problems found on the old WordPress page.
 test("no age, no phone number, one contact address", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"]) {
     const t = text(read(p));
     assert.doesNotMatch(t, /\bAge\s*:/i, `${p} shows an age`);
     assert.doesNotMatch(t, /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/, `${p} shows a phone number`);
@@ -99,17 +99,19 @@ test("Booking embeds the scheduler lazily and Meeting confirmation is not indexe
   assert.match(text(done), /Thank you for scheduling a meeting/);
 });
 
-const pages = ["index.html", "portfolio/index.html", "contact/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"];
+const pages = ["index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "contact/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"];
 
 test("robots, sitemap and canonical links agree with the exported pages", () => {
   assert.match(read("robots.txt"), /Sitemap: https:\/\/kyledilbeck\.com\/sitemap\.xml/);
   const locs = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/built/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/", "https://kyledilbeck.com/privacy/"]);
+  assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/built/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/", "https://kyledilbeck.com/portfolio/gatewright/", "https://kyledilbeck.com/portfolio/motion-lab/", "https://kyledilbeck.com/privacy/"]);
   // Each page's own link-preview data: og:url, og:title and Twitter title name that page, not the
   // home page; indexable pages have a canonical link, noindex pages and the 404 page have none.
   const expected = {
     "index.html": { url: "https://kyledilbeck.com/", title: "Kyle Dilbeck | Senior Software Engineer", canonical: true },
     "portfolio/index.html": { url: "https://kyledilbeck.com/portfolio/", title: "Portfolio | Kyle Dilbeck", canonical: true },
+    "portfolio/gatewright/index.html": { url: "https://kyledilbeck.com/portfolio/gatewright/", title: "Gatewright | Kyle Dilbeck", canonical: true },
+    "portfolio/motion-lab/index.html": { url: "https://kyledilbeck.com/portfolio/motion-lab/", title: "Motion Lab | Kyle Dilbeck", canonical: true },
     "contact/index.html": { url: "https://kyledilbeck.com/contact/", title: "Contact | Kyle Dilbeck", canonical: true },
     "booking/index.html": { url: "https://kyledilbeck.com/booking/", title: "Booking | Kyle Dilbeck", canonical: true },
     "built/index.html": { url: "https://kyledilbeck.com/built/", title: "How this site is built | Kyle Dilbeck", canonical: true },
