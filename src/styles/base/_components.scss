@@ -72,7 +72,21 @@
     flex-basis: 100%;
   }
 
+  // All four on one row, also at 320 px.
+  .site-nav {
+    column-gap: var(--space-3);
+  }
+
+  // A phone on its side: the bar goes with the page, or it would take most of the screen.
+  @media (max-height: 30rem) {
+    position: static;
+  }
+
   @include screens.from("tablet") {
+    .site-nav {
+      column-gap: var(--space-5);
+    }
+
     .page-shell {
       padding-block: var(--space-3);
     }

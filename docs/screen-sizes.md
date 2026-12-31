@@ -30,6 +30,7 @@ A media query's rem follows the browser's text size, not the text size of the pa
 | Things to press | 44 px or more each way | 44 px or more each way | | |
 | Book a Call, floating | On a solid bar | On a solid bar | Beside the page | Beside the page |
 
+- **A low window,** up to 30rem high, such as a phone on its side: the top bar scrolls away with the page.
 - **Ultrawide:** the page stays 64rem wide, in the middle, and a line of text at most 48rem. The background and the top bar
   run across the whole screen.
 - **Things to press:** a link inside a sentence is excepted, as in WCAG 2.5.8. For a card that is one link, the card counts.
