@@ -12,15 +12,48 @@ type Order = {
   /** Year and month, "2026-12": first public, or for a private build the month its card went live. */
   released?: string;
 };
+/** A project's own page, /portfolio/<slug>/. It needs a clip. Design: docs/project-pages.md. */
+export type ProjectPage = {
+  /** Never changes once it was live. */
+  slug: string;
+  about: readonly string[];
+  shows: readonly { name: string; text: string }[];
+};
 type Card = Order & { category: "client" | "own"; kind: string; blurb: string; picture: { image: string } | { art: Art } | { clip: string } };
-export type LinkedProject = Card & { name: ProjectName; href: string; source?: string };
-type PrivateProject = Card & { name: string; href?: undefined };
+export type LinkedProject = Card & { name: ProjectName; href: string; source?: string; page?: undefined };
+type PrivateProject = Card & { name: string; href?: undefined; page?: ProjectPage };
 export type ProjectName = "Bluon" | "Mumbo Beatz" | "Juan Ruiz Sourcing" | "Open source";
 
 export type Project = LinkedProject | PrivateProject;
 export const projects: readonly Project[] = [
-  { name: "Gatewright", category: "own", featured: true, rank: 1, released: "2026-12", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine." },
-  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library." },
+  { name: "Gatewright", category: "own", featured: true, rank: 1, released: "2026-12", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine.",
+    page: {
+      slug: "gatewright",
+      about: [
+        "You fly a small ship, fight off raiders and dock at your base, the Roost. There you sell your cargo and spend the credits on the ship or on the base.",
+        "A star map shows the worlds and the routes between them. A jump takes you from one world to the next.",
+      ],
+      shows: [
+        { name: "Drawing in code", text: "The planets, the ships and the jump are drawn by the game's own code, many times a second." },
+        { name: "Screens that explain themselves", text: "The base has tabs for ship, base, quests and map, and each upgrade says what you have now and what comes next." },
+        { name: "Svelte and TypeScript", text: "The flight and the menus are one app in the browser. There is nothing to install." },
+      ],
+    },
+  },
+  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.",
+    page: {
+      slug: "motion-lab",
+      about: [
+        "Each piece runs on the page, explains itself and shows its code.",
+        "The clip shows stars that rush past while a button is held, a picture that grows into its own page, a list you sort by dragging, a chart that follows the pointer, and cards you can throw.",
+      ],
+      shows: [
+        { name: "Motion with a reason", text: "A picture that grows into its page shows where you went, and shrinks back to show where you came from." },
+        { name: "More than a mouse", text: "The list can be sorted by drag, touch or keyboard, and the chart answers to the arrow keys." },
+        { name: "Springs by hand", text: "A thrown card lands where its momentum takes it. The movement is written for the piece, not taken from a library." },
+      ],
+    },
+  },
   { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
   { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
   { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
