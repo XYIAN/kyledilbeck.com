@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 const stop = (page: Page) => page.getByRole("button", { name: "Stop animations" });
 const play = (page: Page) => page.getByRole("button", { name: "Play animations" });
@@ -56,7 +57,7 @@ test("stopped by hand, nothing moves on this page, the next one, or the next vis
     };
     look();
   });
-  await page.getByRole("navigation").getByRole("link", { name: "Portfolio" }).click();
+  await (await topLink(page, "Portfolio")).click();
   await expect(page.getByRole("heading", { level: 1, name: "Featured Work" })).toBeVisible();
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => [...new Set((window as unknown as { moved: string[] }).moved)])).toEqual([]);

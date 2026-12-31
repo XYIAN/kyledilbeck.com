@@ -66,10 +66,19 @@
     padding-block: var(--space-2);
   }
 
-  // Phones: name and theme button on the first row, links on the second.
-  nav {
-    order: 1;
-    flex-basis: 100%;
+  // Phones: the links are in the menu (SiteMenu.tsx). Without JavaScript they stand on a row of their own.
+  .page-shell > .site-name {
+    margin-right: auto;
+  }
+
+  .page-shell > nav {
+    display: none;
+
+    @media (scripting: none) {
+      display: block;
+      order: 1;
+      flex-basis: 100%;
+    }
   }
 
   // All four on one row, also at 320 px.
@@ -91,12 +100,61 @@
       padding-block: var(--space-3);
     }
 
-    nav {
+    .page-shell > nav {
+      display: block;
       order: 0;
       flex-basis: auto;
-      margin-left: auto;
     }
   }
+}
+
+// The menu on a phone. It covers the top bar, with the name and the X where the name and the button are.
+.icon-btn.menu-btn {
+  @include screens.from("tablet") {
+    display: none;
+  }
+}
+
+.menu-body {
+  padding: var(--space-2) var(--page-gutter) var(--space-6);
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--touch-target) + var(--space-2));
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+}
+
+.menu-links li + li {
+  border-top: var(--border-width) solid var(--surface-border);
+}
+
+.menu-x {
+  .menu-top {
+    transform: translateY(6px) rotate(45deg);
+    transform-origin: 12px 6px;
+  }
+
+  .menu-middle {
+    opacity: 0;
+  }
+
+  .menu-bottom {
+    transform: translateY(-6px) rotate(-45deg);
+    transform-origin: 12px 18px;
+  }
+}
+
+html:has(.menu[open]) {
+  overflow: hidden;
 }
 
 .site-name {

@@ -128,6 +128,11 @@
     --popup-from: -100%;
   }
 
+  // The three lines turn into the X.
+  .menu-x path {
+    animation: menu-line var(--motion-popup) var(--ease-out) backwards;
+  }
+
   .popup::backdrop {
     opacity: 0;
   }
@@ -272,6 +277,13 @@
         animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
       }
     }
+  }
+}
+
+@keyframes menu-line {
+  from {
+    transform: none;
+    opacity: 1;
   }
 }
 
