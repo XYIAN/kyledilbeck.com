@@ -258,6 +258,7 @@
   a {
     display: inline-flex;
     align-items: center;
+    min-width: var(--touch-target);
     min-height: var(--touch-target);
   }
 }
@@ -333,10 +334,13 @@
 .job-stack .chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
   min-height: var(--touch-target);
 
   @include screens.from("desktop") {
     display: inline-block;
+    min-width: 0;
     min-height: 0;
   }
 }
