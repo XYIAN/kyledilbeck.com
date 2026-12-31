@@ -1,0 +1,21 @@
+// The names of the breakpoints, in one place. The phone has none: write its style first, then add to it
+// from a size up. What changes at each, and what is tested: docs/screen-sizes.md.
+@use "sass:map";
+
+$screens: (
+  "pair": 40rem,
+  "tablet": 48rem,
+  "split": 56rem,
+  "desktop": 64rem,
+  "beside": 84rem,
+);
+
+@mixin from($name) {
+  @if not map.has-key($screens, $name) {
+    @error "No screen size called #{$name}. See src/styles/_screens.scss.";
+  }
+
+  @media (min-width: map.get($screens, $name)) {
+    @content;
+  }
+}
