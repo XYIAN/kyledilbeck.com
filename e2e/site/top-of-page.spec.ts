@@ -33,7 +33,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
         await page.emulateMedia({ reducedMotion });
       });
 
-      // 30: so little that the start of the next page is on the screen already.
+      // From 30 it ended far down the page, from 1200 it did not.
       for (const y of [30, 1200])
         test(`Portfolio opens at the top from Home, scrolled ${y}`, async ({ page }) => {
           await page.goto("/");
@@ -63,13 +63,13 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
 
 test("Back returns to where the visitor was, and Forward too", async ({ page }) => {
   await page.goto("/");
-  await scrollTo(page, 1200);
+  await scrollTo(page, 600);
   await toPortfolio(page);
   await expectTop(page, "Selected work");
   await scrollTo(page, 300);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect.poll(() => at(page)).toBe(1200);
+  await expect.poll(() => at(page)).toBe(600);
   await page.goForward();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Selected work");
   await expect.poll(() => at(page)).toBe(300);

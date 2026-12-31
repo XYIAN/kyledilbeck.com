@@ -12,18 +12,18 @@ Kyle, 2026-12-31: "also make sure the portfolio link and page always goes to the
 
 ## Why it went wrong
 
-- The site scrolls smoothly (`scroll-behavior: smooth`). Until version 16 Next.js switched that off while a page changed. Now it
-  does so only with `data-scroll-behavior="smooth"` on `<html>`. Without it, Next.js asks for the top, sees at once that the page
-  is not there yet, and scrolls to the start of the content instead, which is not the top.
-- When the start of the new page is already on the screen, Next.js does not scroll at all. A page that was scrolled a little
-  stays scrolled a little.
+The site scrolls smoothly (`scroll-behavior: smooth`). Until version 16 Next.js switched that off while a page changed. Now it
+does so only with `data-scroll-behavior="smooth"` on `<html>`. Without it, Next.js asks for the top, sees at once that the page is
+not there yet, and then asks the parts of the new page to come into view, the last one first. Those smooth movements get in each
+other's way. In the tests Portfolio ended 2311 pixels down on a phone and 1521 on a desktop, after a press from 30 pixels down.
+With motion off the same press ended at the top.
 
 It was not the browser's memory of the position, a `#` in the address, the focus, or the buttons that pick the projects.
 
 ## How it is mended
 
-- `data-scroll-behavior="smooth"` on `<html>` (`src/app/layout.tsx`).
-- `src/components/TopOfPage.tsx` sends a page that changed through a link to 0. It leaves Back, Forward and addresses with a `#`
-  alone.
+`data-scroll-behavior="smooth"` on `<html>` (`src/app/layout.tsx`). A link inside a page still scrolls smoothly.
+
+Known and left as it is: Back can stop short of a place far down a long page. Before this change, 1200 on Home came back as 834.
 
 Tests: `e2e/site/top-of-page.spec.ts`.
