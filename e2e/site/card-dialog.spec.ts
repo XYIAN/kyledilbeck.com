@@ -1,0 +1,225 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures";
+
+// Design: docs/card-dialog.md.
+const card = (page: Page, name: string) => page.locator(".work-card", { has: page.getByRole("heading", { name, exact: true, includeHidden: true }) });
+const link = (page: Page, name: string) => card(page, name).locator(".card-link");
+const dialog = (page: Page) => page.locator("dialog.project");
+const title = (page: Page) => dialog(page).getByRole("heading", { level: 2 });
+const turned = (page: Page, name: string) => card(page, name).evaluate((c) => c.hasAttribute("data-turned"));
+const words = (page: Page, name: string) => card(page, name).locator(".work-text .quiet").first();
+
+test.beforeEach(async ({ page, calendlyRequests }) => {
+  void calendlyRequests;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+/** Opens a card once the script listens. */
+async function open(page: Page, name: string) {
+  await expect(page.getByRole("group", { name: "Show projects" })).toBeVisible();
+  await expect(async () => {
+    await link(page, name).press("Enter");
+    await expect(title(page)).toHaveText(name, { timeout: 1000 });
+  }).toPass();
+}
+
+for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024], ["desktop", 1440, 900], ["ultrawide", 2560, 1080]] as const)
+  test.describe(size, () => {
+    test.beforeEach(({ page }) => page.setViewportSize({ width, height }));
+
+    test("every card says at rest that it opens", async ({ page }) => {
+      await page.goto("/portfolio/?show=all");
+      const hints = page.locator(".work-hint");
+      await expect(hints).toHaveCount(await page.locator(".work-card").count());
+      for (const hint of await hints.all()) {
+        await expect(hint).toBeVisible();
+        await expect(hint).toHaveText("Details");
+        await expect(hint.locator("svg")).toBeVisible();
+      }
+    });
+
+    test("a press on a card opens its project, and nothing runs off the screen", async ({ page }) => {
+      await page.goto("/portfolio/");
+      await open(page, "Motion Lab");
+      await expect(page.locator("canvas.warp")).toBeVisible();
+      const box = (await dialog(page).boundingBox())!;
+      if (width === 390) expect([box.x, box.y, box.width, box.height]).toEqual([0, 0, 390, 844]);
+      else {
+        expect(box.width).toBeLessThanOrEqual(960);
+        expect(box.x).toBeGreaterThan(0);
+        expect(box.y).toBeGreaterThan(0);
+      }
+      expect(await dialog(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+      const small = await dialog(page).locator("a, button").evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => ({ r: e.getBoundingClientRect(), t: e.textContent })).filter(({ r }) => Math.min(r.width, r.height) < 43.9).map(({ t }) => t));
+      expect(small).toEqual([]);
+    });
+  });
+
+test("a mouse turns the card and the way out turns it back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no mouse");
+  await page.goto("/portfolio/");
+  await words(page, "Mumbo Beatz").hover({ force: true });
+  await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(true);
+  await expect(card(page, "Mumbo Beatz").locator(".work-back")).toContainText("Click for details");
+  await page.keyboard.press("Escape");
+  expect(await turned(page, "Mumbo Beatz")).toBe(false);
+  await page.getByRole("heading", { level: 1 }).hover();
+  await words(page, "Mumbo Beatz").hover({ force: true });
+  await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(true);
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(false);
+});
+
+test("a mouse on a clip leaves the card alone, so its button can be pressed", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no mouse");
+  await page.goto("/portfolio/");
+  await card(page, "Gatewright").locator(".clip").hover();
+  await page.waitForTimeout(200);
+  expect(await turned(page, "Gatewright")).toBe(false);
+  await card(page, "Gatewright").getByRole("button", { name: "Play the clip of Gatewright" }).click();
+  await expect(card(page, "Gatewright").getByRole("button", { name: "Pause the clip of Gatewright" })).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  // Anywhere else on the clip opens the project.
+  await card(page, "Gatewright").locator(".clip").click({ position: { x: 40, y: 40 } });
+  await expect(title(page)).toHaveText("Gatewright");
+});
+
+test("the keyboard turns the card too, and a finger never does", async ({ page, isMobile }) => {
+  await page.goto("/portfolio/");
+  if (isMobile) {
+    await words(page, "Mumbo Beatz").scrollIntoViewIfNeeded();
+    const at = (await words(page, "Mumbo Beatz").boundingBox())!;
+    await page.touchscreen.tap(at.x + 20, at.y + at.height / 2);
+    await expect(title(page)).toHaveText("Mumbo Beatz");
+    expect(await turned(page, "Mumbo Beatz")).toBe(false);
+    return;
+  }
+  await expect(page.getByRole("group", { name: "Show projects" })).toBeVisible();
+  await expect(async () => {
+    await page.getByRole("button", { name: /^My own work/ }).focus();
+    await page.keyboard.press("Tab");
+    expect(await turned(page, "Gatewright")).toBe(true);
+  }).toPass({ timeout: 5000 });
+  await page.keyboard.press("Tab");
+  expect(await turned(page, "Gatewright")).toBe(false);
+});
+
+for (const [way, act] of [
+  ["Close", (page: Page) => dialog(page).getByRole("button", { name: "Close" }).click()],
+  ["Escape", (page: Page) => page.keyboard.press("Escape")],
+  ["a press outside", (page: Page) => page.mouse.click(5, 5)],
+  ["the Back button", (page: Page) => page.evaluate(() => history.back())],
+] as const)
+  test(`${way} closes the project, the focus returns to its card, and the page stays`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto("/contact/");
+    await page.goto("/portfolio/?show=own");
+    await open(page, "Motion Lab");
+    await act(page);
+    await expect(dialog(page)).toBeHidden();
+    await expect(link(page, "Motion Lab")).toBeFocused();
+    await expect(page).toHaveURL(/\/portfolio\/\?show=own$/);
+    // No entry is left over: one press of Back leaves the page.
+    await page.waitForTimeout(300);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/contact\/$/);
+  });
+
+test("previous and next go through the cards that show, and the focus returns to the last one", async ({ page }) => {
+  await page.goto("/portfolio/?show=client");
+  await open(page, "Juan Ruiz Sourcing");
+  await expect(dialog(page).getByRole("status").last()).toHaveText(/2 of 3$/);
+  await dialog(page).getByRole("button", { name: /^Next/ }).click();
+  await expect(title(page)).toHaveText("Bluon");
+  await expect(dialog(page).getByRole("button", { name: /^Next/ })).toHaveAttribute("aria-disabled", "true");
+  await dialog(page).getByRole("button", { name: /^Previous/ }).click();
+  await dialog(page).getByRole("button", { name: /^Previous/ }).click();
+  await expect(title(page)).toHaveText("Mumbo Beatz");
+  await page.keyboard.press("Escape");
+  await expect(link(page, "Mumbo Beatz")).toBeFocused();
+});
+
+test("the links lead to its page, its site and its code", async ({ page }) => {
+  await page.goto("/portfolio/");
+  await open(page, "Mumbo Beatz");
+  await expect(dialog(page).getByRole("link", { name: "Open the site" })).toHaveAttribute("href", "https://mumbobeatz.com");
+  await expect(dialog(page).getByRole("link", { name: "Code on GitHub" })).toHaveAttribute("href", "https://github.com/XYIANSoftware/mumbo-web");
+  await page.keyboard.press("Escape");
+  await open(page, "Gatewright");
+  await expect(dialog(page)).toContainText("Private build");
+  await dialog(page).getByRole("link", { name: "Its own page" }).click();
+  await expect(page).toHaveURL(/\/portfolio\/gatewright\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gatewright");
+});
+
+test("the pictures: buttons, arrow keys, a count, and nothing fetched before it is near", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await page.goto("/portfolio/");
+  const extra = () => asked.filter((a) => a.startsWith("/images/projects/"));
+  await page.waitForTimeout(500);
+  expect(extra()).toEqual([]);
+  await open(page, "Gatewright");
+  const pictures = dialog(page).getByRole("region", { name: "Pictures of Gatewright" });
+  const count = pictures.getByRole("status");
+  await expect(count).toHaveText("Picture 1 of 3");
+  const before = (await dialog(page).locator(".slides").boundingBox())!.height;
+  await expect(pictures.getByRole("button", { name: "Previous picture" })).toHaveAttribute("aria-disabled", "true");
+  await pictures.getByRole("button", { name: "Next picture" }).click();
+  await expect(count).toHaveText("Picture 2 of 3");
+  await pictures.locator(".slides").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(count).toHaveText("Picture 3 of 3");
+  await expect(title(page)).toHaveText("Gatewright");
+  await page.keyboard.press("ArrowLeft");
+  await expect(count).toHaveText("Picture 2 of 3");
+  expect((await dialog(page).locator(".slides").boundingBox())!.height).toBe(before);
+  // A swipe ends as a scroll of the row.
+  await pictures.locator(".slides").evaluate((s) => s.scrollTo({ left: 0, behavior: "instant" }));
+  await expect(count).toHaveText("Picture 1 of 3");
+  await page.keyboard.press("Escape");
+  await open(page, "Juan Ruiz Sourcing");
+  await expect(dialog(page).getByRole("button", { name: "Next picture" })).toHaveCount(0);
+});
+
+test("without JavaScript a card is still a link", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/portfolio/");
+  await expect(link(page, "Gatewright")).toHaveAttribute("href", "/portfolio/gatewright/");
+  await expect(link(page, "Bluon")).toHaveAttribute("href", "https://bluon.com");
+  await expect(page.locator(".work-hint").first()).toBeVisible();
+  await context.close();
+});
+
+for (const colorScheme of ["dark", "light"] as const)
+  test(`no axe violations: the turned card and the open project (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/portfolio/");
+    const violations = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze()).violations;
+    await card(page, "Mumbo Beatz").evaluate((c) => c.setAttribute("data-turned", ""));
+    expect(await violations()).toEqual([]);
+    await open(page, "Gatewright");
+    expect(await violations()).toEqual([]);
+  });
+
+test("with motion the card turns and grows, moving only transform and opacity", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the turn needs a mouse");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/portfolio/");
+  await words(page, "Mumbo Beatz").hover({ force: true });
+  await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(true);
+  await expect.poll(() => card(page, "Mumbo Beatz").locator(".work-turn").evaluate((t) => new DOMMatrix(getComputedStyle(t).transform).m11)).toBeCloseTo(-1, 1);
+  const moved = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    document.querySelector<HTMLElement>(".work-card .card-link")!.click();
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const a of document.querySelector("dialog.project")!.getAnimations()) for (const k of (a.effect as KeyframeEffect).getKeyframes()) for (const p of Object.keys(k)) seen.add(p);
+    }
+    return [...seen].filter((p) => !["offset", "computedOffset", "easing", "composite", "display", "overlay"].includes(p)).sort();
+  });
+  expect(moved).toContain("transform");
+  expect(moved.filter((p) => !["transform", "opacity"].includes(p))).toEqual([]);
+});
