@@ -42,7 +42,7 @@ test("every card has what the page needs", () => {
   assert.ok(featured >= 1 && featured <= 4, `${featured} cards are featured`);
 });
 
-test("the page shows every card, in the order Kyle confirmed on 2026-12-30", () => {
+test("the page shows every card, Kyle's four featured ones first, then the newest", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const titles = [...page.matchAll(/<h2 class="title work-title" tabindex="-1">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
   assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Pharos", "Bluon", "Open source"]);
