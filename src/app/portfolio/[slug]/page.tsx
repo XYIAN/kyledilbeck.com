@@ -21,7 +21,9 @@ async function projectOf({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { name, blurb, page } = await projectOf(props);
-  return pageMetadata({ path: `/portfolio/${page.slug}/`, title: name, description: blurb });
+  const path = `/portfolio/${page.slug}/`;
+  const picture = { url: `${path}share.jpg`, type: "image/jpeg", alt: `The first picture of the clip of ${name}, with its name and kyledilbeck.com` };
+  return pageMetadata({ path, title: name, description: blurb, picture });
 }
 
 export default async function ProjectPage(props: Props) {

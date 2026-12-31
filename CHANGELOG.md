@@ -6,6 +6,7 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 ## Unreleased
 
 - **Changed:** on a phone the links of the top bar are behind a menu button.
+- **Added:** a link to a project page shows that project's own picture on LinkedIn and in chats.
 - **Changed:** Book a Call stands on a solid bar on phones and tablets, so it covers no words.
 - **Changed:** the heading of Portfolio is "Featured Work".
 - **Added:** a card and a page for Pharos.
