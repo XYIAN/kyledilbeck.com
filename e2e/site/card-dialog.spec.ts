@@ -52,6 +52,9 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
         expect(box.y).toBeGreaterThan(0);
       }
       expect(await dialog(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
+      // The buttons of the pictures show at once, above the row at the bottom: they say that there is more.
+      const buttons = (await dialog(page).getByRole("button", { name: "Next picture" }).boundingBox())!;
+      expect(buttons.y + buttons.height).toBeLessThanOrEqual((await dialog(page).locator(".walk").boundingBox())!.y);
       const small = await dialog(page).locator("a, button").evaluateAll((all) => all.filter((e) => e.checkVisibility()).map((e) => ({ r: e.getBoundingClientRect(), t: e.textContent })).filter(({ r }) => Math.min(r.width, r.height) < 43.9).map(({ t }) => t));
       expect(small).toEqual([]);
     });
