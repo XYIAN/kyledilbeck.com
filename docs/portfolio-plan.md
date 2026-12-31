@@ -159,3 +159,8 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
 | Open source | My own work | None | A collection, so it comes last |
+
+**The release that brings Pharos.** The release of 2026-12-31 (pull request 143) left Pharos out with a revert that is only on
+`production`. A plain merge of `development` into `production` therefore keeps leaving it out, without a conflict or a warning. On
+the release branch: merge `production` in, then `git revert` the commit "revert: hold the Pharos card and page back from this
+release" (`a09108b`), and check that `/portfolio/pharos/` is in the build. Put this step in the text of that pull request.
