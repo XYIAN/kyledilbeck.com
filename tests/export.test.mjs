@@ -129,7 +129,7 @@ test("robots, sitemap and canonical links agree with the exported pages", () => 
     assert.equal(tag(html, /<title>([^<]+)<\/title>/), want.title, `${p} <title>`);
     assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), want.canonical ? want.url : undefined, `${p} canonical`);
     // A project page has its own picture: tests/project-pages.test.mjs.
-    const picture = p.startsWith("portfolio/") && p !== "portfolio/index.html" ? `${want.url}share.png` : "https://kyledilbeck.com/opengraph-image.png";
+    const picture = p.startsWith("portfolio/") && p !== "portfolio/index.html" ? `${want.url}share.jpg` : "https://kyledilbeck.com/opengraph-image.png";
     assert.equal(tag(html, /<meta property="og:image" content="([^"]+)"/), picture, `${p} og:image`);
     assert.equal((html.match(/<meta property="og:image"/g) ?? []).length, 1, `${p} has one og:image`);
     assert.equal(tag(html, /<meta name="twitter:image" content="([^"]+)"/), picture, `${p} twitter:image`);
