@@ -53,7 +53,7 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.", back: "Each piece runs on the page, explains itself and shows its code.",
+  { name: "Motion Lab", category: "own", released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.", back: "Each piece runs on the page, explains itself and shows its code.",
     pictures: [
       { file: "motion-lab-gallery.webp", alt: "A gallery of drawn posters, each of which grows into its own page" },
       { file: "motion-lab-chart.webp", alt: "A line chart with a small box that shows the values under the pointer" },
@@ -71,9 +71,9 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
-  { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
-  { name: "Pharos", category: "own", released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
+  { name: "Mumbo Beatz", category: "client", released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
+  { name: "Juan Ruiz Sourcing", category: "client", released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
+  { name: "Pharos", category: "own", featured: true, rank: 3, released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
     pictures: [
       { file: "pharos-page.webp", alt: "A finished page: a made-up name, two buttons with links, and streaks of light behind them" },
     ],
@@ -90,7 +90,7 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Beak Mode", category: "own", released: "2027-01", picture: { clip: "beak-mode" }, kind: "My own game", blurb: "A small bird eats to fly and races a sparrow through three hoops. A browser game built with Svelte and TypeScript.", back: "Eat to fill the flight meter, then beat a sparrow through three hoops to win a feather.",
+  { name: "Beak Mode", category: "own", featured: true, rank: 2, released: "2027-01", picture: { clip: "beak-mode" }, kind: "My own game", blurb: "A small bird eats to fly and races a sparrow through three hoops. A browser game built with Svelte and TypeScript.", back: "Eat to fill the flight meter, then beat a sparrow through three hoops to win a feather.",
     page: {
       slug: "beak-mode",
       about: [
@@ -104,7 +104,7 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "XY Color Lab", category: "own", released: "2027-01", picture: { clip: "xy-color-lab" }, kind: "My own project", blurb: "Choose a picture and get its main colors, each with its codes. Made with Next.js, and the picture never leaves your device.", back: "Choose a picture, press a color, and read it as HEX, RGB, HSL or OKLCH.",
+  { name: "XY Color Lab", category: "own", featured: true, rank: 4, released: "2027-01", picture: { clip: "xy-color-lab" }, kind: "My own project", blurb: "Choose a picture and get its main colors, each with its codes. Made with Next.js, and the picture never leaves your device.", back: "Choose a picture, press a color, and read it as HEX, RGB, HSL or OKLCH.",
     page: {
       slug: "xy-color-lab",
       about: [
