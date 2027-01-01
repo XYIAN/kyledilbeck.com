@@ -109,6 +109,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
         // At once: the page glides, and then the places measured here are old.
         await card(page, name).evaluate((c) => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: "instant" }));
         await expect(button).toHaveAccessibleName(reducedMotion === "reduce" ? /^Play/ : /^Pause/);
+        // The page opens with cards that rise one after another. A place measured before the last one rests is old.
+        const rising = () => button.evaluate((b) => document.getAnimations().filter((a) => a.timeline === document.timeline && a.playState === "running" && ((a.effect as KeyframeEffect).target as Element).contains(b)).length);
+        await expect.poll(rising).toBe(0);
         const box = (await card(page, name).boundingBox())!;
         const at = (await button.boundingBox())!;
         const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
