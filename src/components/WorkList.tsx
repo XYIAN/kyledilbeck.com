@@ -79,7 +79,7 @@ export function WorkList({ views, step, cards }: { views: readonly View[]; step:
       <p role="status" className="small quiet needs-script work-count">
         {view.name}: {shown.length} of {whole.cards.length} projects
       </p>
-      <ul ref={list} className="card-grid sm:grid-cols-2">
+      <ul ref={list} className="card-grid work-list sm:grid-cols-2">
         {cards.map((card, i) => (
           <li key={card.name} data-project={card.name} className={`${card.className}${shown.includes(i) ? (came.includes(i) ? " work-came" : "") : " work-held"}`}>
             {card.content}

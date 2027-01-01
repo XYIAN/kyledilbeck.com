@@ -16,6 +16,7 @@ The phone has no breakpoint: a style without one is the phone's, and a larger sc
 | `split` | 56rem, 896 px | The timeline puts the tools beside each job | none |
 | `desktop` | 64rem, 1024 px | Short cards stand in threes | `lg:` |
 | `beside` | 84rem, 1344 px | There is room for Book a Call beside the page | none |
+| `ultrawide` | 144rem, 2304 px | Portfolio cards stand in fours | none |
 
 A media query's rem follows the browser's text size, not the text size of the page.
 
@@ -25,7 +26,7 @@ A media query's rem follows the browser's text size, not the text size of the pa
 |---|---|---|---|---|
 | Sideways scroll | None | None | None | None |
 | Links in the top bar | Behind a menu button ([menu-button.md](menu-button.md)) | On the row of the name | The same | The same |
-| Portfolio cards side by side | 1 | 2 | 2 | 2 |
+| Portfolio cards side by side | 1 | 2 | 2 | 4 |
 | "What I do" side by side | 1 | 2 | 3 | 3 |
 | Things to press | 44 px or more each way | 44 px or more each way | | |
 | Book a Call, floating | On a solid bar | On a solid bar | Beside the page | Beside the page |
@@ -33,6 +34,10 @@ A media query's rem follows the browser's text size, not the text size of the pa
 - **A low window,** up to 30rem high, such as a phone on its side: the top bar scrolls away with the page.
 - **Ultrawide:** the page stays 64rem wide, in the middle, and a line of text at most 48rem. The background and the top bar
   run across the whole screen.
+- **The portfolio cards are the one thing wider than the page.** From `ultrawide` up they stand in fours: the two in the middle
+  stay exactly where two stood, in line with the heading and the top bar, and one more stands on each side. So a card is as
+  large as on a desktop, the opening view is one row, and eight cards are two. Three in a row would leave the fourth featured
+  card alone. The breakpoint is where the four fit and Book a Call still has its room beside them.
 - **Things to press:** a link inside a sentence is excepted, as in WCAG 2.5.8. For a card that is one link, the card counts.
 - **Book a Call** floats over a page that scrolls, so it covers whatever comes by. Where there is room beside the page it
   stands there. Where there is none it stands on a solid bar across the bottom, like the top bar at the top: the page ends at
