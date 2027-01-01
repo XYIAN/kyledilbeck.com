@@ -146,7 +146,9 @@ Tests already check file sizes, the video formats, the missing sound track and t
 
 ## What Kyle confirmed (2026-12-30)
 
-- **Featured at the start, in this order:** Gatewright, Motion Lab, Mumbo Beatz, Juan Ruiz Sourcing.
+- **Featured at the start, in this order:** Gatewright, Beak Mode, Pharos, XY Color Lab. Kyle, 2027-01-01: "Gatewright, Beak Mode,
+  Pharos, XY Color Lab (Recommended)". Motion Lab, Mumbo Beatz and Juan Ruiz Sourcing were featured until then. They stand under
+  All and in their category, by date.
 - **The buttons:** Featured, All, Client sites, My own work.
 - **Categories and dates:** all six as below. The dates only order cards without a rank, and visitors never see them.
 
@@ -155,18 +157,12 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Gatewright | My own work | 2026-12 | Card went live on 2026-12-30 |
 | Motion Lab | My own work | 2026-12 | Card went live on 2026-12-30 |
 | Pharos | My own work | 2027-01 | Card goes live with the release of 2027-01-01. Its clip was filmed on 2026-12-31 from the builder in American English |
+| Beak Mode | My own work | 2027-01 | The month its card is made: set it to the month the card goes live. Its clip was filmed on 2027-01-01, with the dark blue night Kyle chose in it |
+| XY Color Lab | My own work | 2027-01 | The month its card is made: set it to the month the card goes live. Its clip was filmed on 2027-01-01 from its first slice, with two pictures made in code |
 | Juan Ruiz Sourcing | Client sites | 2025-08 | First commit of its public code. The launch day is not known |
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
 | Open source | My own work | None | A collection, so it comes last |
 
-**The next release, with Pharos or without.** The release of 2026-12-31 (pull request 143) left Pharos out with a revert that is
-only on `production` (`a09108b`). A plain merge of `development` into `production` would now stop at conflicts, or leave parts of
-Pharos out without a word. So:
-
-1. Start the release branch at `development` and run `git merge -s ours origin/production`. It keeps the files of `development` as
-   they are and marks the revert as dealt with. First check that `git log --no-merges origin/development..origin/production` shows
-   only commits of a release, because a fix made on `production` alone would be lost.
-2. With Pharos: check that `/portfolio/pharos/` is in the build. Without: take out its card, page, clips, pictures, tests and
-   changelog line in a commit on the release branch, and check that the build does not name it.
-3. Put these steps in the text of that pull request.
+**A release is a plain merge again.** The release of 2026-12-31 left Pharos out with a revert that is only on `production`
+(`a09108b`). The release of 2027-01-01 dealt with it, so `development` merges into `production` without special steps.

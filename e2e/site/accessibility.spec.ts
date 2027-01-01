@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../support/fixtures";
 
-const pages = ["/", "/portfolio/", "/portfolio/gatewright/", "/portfolio/motion-lab/", "/portfolio/pharos/", "/contact/", "/booking/", "/built/", "/privacy/", "/meeting-confirmation/", "/no-such-page/"];
+const pages = ["/", "/portfolio/", "/portfolio/gatewright/", "/portfolio/motion-lab/", "/portfolio/pharos/", "/portfolio/beak-mode/", "/portfolio/xy-color-lab/", "/contact/", "/booking/", "/built/", "/privacy/", "/meeting-confirmation/", "/no-such-page/"];
 
 // WCAG 2.2 AA per xy-standards/user-interface/accessibility.md, in both colour schemes.
 for (const scheme of ["light", "dark"] as const) {

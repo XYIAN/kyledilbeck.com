@@ -56,7 +56,7 @@ test("every card has a back, and its extra pictures are there, small, and descri
 test("the page shows every card, Kyle's four featured ones first, then the newest", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const titles = [...page.matchAll(/<h2 class="title work-title" tabindex="-1">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
-  assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Pharos", "Bluon", "Open source"]);
+  assert.deepEqual(titles, ["Gatewright", "Beak Mode", "Pharos", "XY Color Lab", "Motion Lab", "Juan Ruiz Sourcing", "Mumbo Beatz", "Bluon", "Open source"]);
 });
 
 test("the page opens on the featured cards, and no button can lead to an empty list", () => {
@@ -65,5 +65,5 @@ test("the page opens on the featured cards, and no button can lead to an empty l
   assert.deepEqual(seen(cards), ["Featured: a", "All: a b c", "Client sites: b", "My own work: a c"]);
   assert.deepEqual(seen(cards.filter((c) => c.category === "own")), ["Featured: a", "All: a c", "My own work: a c"]);
   assert.deepEqual(seen([{ name: "b", category: "client" }]), ["All: b", "Client sites: b"]);
-  assert.deepEqual(viewsOf(inOrder(projects)).map((v) => [v.id, v.cards.length]), [["featured", 4], ["all", 7], ["client", 3], ["own", 4]]);
+  assert.deepEqual(viewsOf(inOrder(projects)).map((v) => [v.id, v.cards.length]), [["featured", 4], ["all", 9], ["client", 3], ["own", 6]]);
 });

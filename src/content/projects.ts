@@ -53,7 +53,7 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.", back: "Each piece runs on the page, explains itself and shows its code.",
+  { name: "Motion Lab", category: "own", released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.", back: "Each piece runs on the page, explains itself and shows its code.",
     pictures: [
       { file: "motion-lab-gallery.webp", alt: "A gallery of drawn posters, each of which grows into its own page" },
       { file: "motion-lab-chart.webp", alt: "A line chart with a small box that shows the values under the pointer" },
@@ -71,9 +71,9 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
-  { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
-  { name: "Pharos", category: "own", released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
+  { name: "Mumbo Beatz", category: "client", released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
+  { name: "Juan Ruiz Sourcing", category: "client", released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
+  { name: "Pharos", category: "own", featured: true, rank: 3, released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
     pictures: [
       { file: "pharos-page.webp", alt: "A finished page: a made-up name, two buttons with links, and streaks of light behind them" },
     ],
@@ -87,6 +87,34 @@ export const projects: readonly Project[] = [
         { name: "Words you can read", text: "Pick any background, and the builder decides whether the words on it are light or dark, and says so." },
         { name: "Moving light, with a way out", text: "Lights, an aurora, a tide or stars can move behind the page. One choice stands still, and a button stops all motion." },
         { name: "A form in small steps", text: "Each step asks for one thing. Links can be added, moved up or down, and removed." },
+      ],
+    },
+  },
+  { name: "Beak Mode", category: "own", featured: true, rank: 2, released: "2027-01", picture: { clip: "beak-mode" }, kind: "My own game", blurb: "A small bird eats to fly and races a sparrow through three hoops. A browser game built with Svelte and TypeScript.", back: "Eat to fill the flight meter, then beat a sparrow through three hoops to win a feather.",
+    page: {
+      slug: "beak-mode",
+      about: [
+        "You are Pip, a small hungry bird. Food fills the flight meter, and flying uses it up.",
+        "At the birdbath a sparrow waits for a race through three hoops. Be first through the last one and Pip wins a feather.",
+      ],
+      shows: [
+        { name: "One rule you can see", text: "The feathers of the meter show how much flight is left, and a mark shows how much a takeoff needs." },
+        { name: "A rival in the air", text: "The sparrow flies the same three hoops at the same time, so you always see who is ahead." },
+        { name: "Hints where you need them", text: "The keys stand along the bottom of the screen, and one short line says what to try next." },
+      ],
+    },
+  },
+  { name: "XY Color Lab", category: "own", featured: true, rank: 4, released: "2027-01", picture: { clip: "xy-color-lab" }, kind: "My own project", blurb: "Choose a picture and get its main colors, each with its codes. Made with Next.js, and the picture never leaves your device.", back: "Choose a picture, press a color, and read it as HEX, RGB, HSL or OKLCH.",
+    page: {
+      slug: "xy-color-lab",
+      about: [
+        "It finds up to five main colors in a picture, the one that fills the most of it first. Press a color to see its codes.",
+        "The palette is there again when you come back, and one button forgets it. The clip shows it with two pictures drawn for the film.",
+      ],
+      shows: [
+        { name: "Nothing is sent", text: "The browser reads the picture itself. The picture is not kept, and the colors stay on your device." },
+        { name: "The math by hand", text: "Finding the main colors and writing each one four ways is the lab's own code, not a library's." },
+        { name: "More than color", text: "The open color also has a thicker edge and the word Open under it, and the keyboard reaches every color." },
       ],
     },
   },
