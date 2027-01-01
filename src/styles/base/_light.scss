@@ -256,6 +256,28 @@ body::before {
   }
 }
 
+// A live app on its project's page (LiveProject.tsx). On a phone there is only the link: a frame would catch the finger that scrolls.
+.live-try {
+  &.btn {
+    display: none;
+
+    @include screens.from("tablet") {
+      @media (scripting: enabled) {
+        display: inline-flex;
+      }
+    }
+  }
+}
+
+.live-frame {
+  display: block;
+  width: 100%;
+  max-height: 85svh;
+  border: var(--border-width) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
 // The clip on a project's own page: the whole picture, nothing cut off.
 .project-clip {
   overflow: hidden;

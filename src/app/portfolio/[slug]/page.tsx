@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clip } from "@/components/Clip";
 import { ContactBand } from "@/components/ContactBand";
+import { LiveProject } from "@/components/LiveProject";
 import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -28,16 +29,25 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProjectPage(props: Props) {
   const { name, kind, blurb, href, page, clip } = await projectOf(props);
+  const film = (
+    <div className="project-clip">
+      <Clip file={clip} name={name} first wide />
+    </div>
+  );
   return (
     <>
       <section className="page-intro stack-6 rise">
         <p className="eyebrow">{kind}</p>
         <h1 className="page-title stroke">{name}</h1>
         <p className="lead quiet measure-narrow">{blurb}</p>
-        <div className="project-clip">
-          <Clip file={clip} name={name} first wide />
-        </div>
-        {href ? null : <p className="quiet">This is a private build, not public yet. I can show it on request.</p>}
+        {page.live ? (
+          <LiveProject name={name} live={page.live}>
+            {film}
+          </LiveProject>
+        ) : (
+          film
+        )}
+        {href || page.live ? null : <p className="quiet">This is a private build, not public yet. I can show it on request.</p>}
       </section>
       <section aria-labelledby="project-about" className="section stack-6">
         <h2 id="project-about" className="heading">
