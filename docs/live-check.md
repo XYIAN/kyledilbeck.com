@@ -35,3 +35,17 @@ seen. A row that could not be looked at is named as not looked at. Real phones a
 ## What each release adds to it
 
 The pull request of a release names its new and changed cards, so that rows 2 to 8 can be filled in from it.
+
+### The release after 2027-01-01
+
+Each line stands for the rows above it names, and is looked at in all four sizes.
+
+| Rows | Right when |
+|---|---|
+| 1 | Four featured cards in this order: Gatewright, Beak Mode, Pharos, XY Color Lab |
+| 1 | Side by side: one on the phone, two on tablet and desktop, four on ultrawide with the middle two in line with the heading |
+| 2 | Featured 4, All 9, Client sites 3, My own work 6. The line under them: "Featured: 4 of 9 projects" |
+| 3 | All shows eight: the four, then Motion Lab, Juan Ruiz Sourcing, Mumbo Beatz, Bluon. "Show 1 more project" brings Open source |
+| 4 | Five clips play, each once its card is on the screen: Gatewright, Beak Mode, Pharos, XY Color Lab, Motion Lab. Beak Mode's is twelve seconds long and ends in the dark blue night |
+| 4 to 7 | New cards: Beak Mode and XY Color Lab |
+| 8 | New pages: `/portfolio/beak-mode/` and `/portfolio/xy-color-lab/`, and the share picture of each |

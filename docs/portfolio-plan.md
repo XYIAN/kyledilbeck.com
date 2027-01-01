@@ -164,13 +164,5 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
 | Open source | My own work | None | A collection, so it comes last |
 
-**The next release, with Pharos or without.** The release of 2026-12-31 (pull request 143) left Pharos out with a revert that is
-only on `production` (`a09108b`). A plain merge of `development` into `production` would now stop at conflicts, or leave parts of
-Pharos out without a word. So:
-
-1. Start the release branch at `development` and run `git merge -s ours origin/production`. It keeps the files of `development` as
-   they are and marks the revert as dealt with. First check that `git log --no-merges origin/development..origin/production` shows
-   only commits of a release, because a fix made on `production` alone would be lost.
-2. With Pharos: check that `/portfolio/pharos/` is in the build. Without: take out its card, page, clips, pictures, tests and
-   changelog line in a commit on the release branch, and check that the build does not name it.
-3. Put these steps in the text of that pull request.
+**A release is a plain merge again.** The release of 2026-12-31 left Pharos out with a revert that is only on `production`
+(`a09108b`). The release of 2027-01-01 dealt with it, so `development` merges into `production` without special steps.
