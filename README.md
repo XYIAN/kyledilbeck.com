@@ -24,7 +24,7 @@ Node 26 (`nvm use` reads `.nvmrc`; Node 24 or newer works). The first browser-te
 ## Layout
 
 - `src/content/site.ts`: all wording (summary, roles, skills). Edit content here.
-- `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md).
+- `src/content/projects.ts`: the portfolio cards and their order. Design: [docs/portfolio-plan.md](docs/portfolio-plan.md). What a press on one opens: [docs/card-dialog.md](docs/card-dialog.md).
 - `src/app/portfolio/[slug]/`: a page per project. Design: [docs/project-pages.md](docs/project-pages.md).
 - A link shows the top of the page it opens; Back returns to where you were. Design: [docs/top-of-page.md](docs/top-of-page.md).
 - `src/content/tools.ts`: where each tool was used, for the popups. Design: [docs/tool-popups.md](docs/tool-popups.md).

@@ -1,6 +1,7 @@
 // Checks the static export in `out/`. Run `npm run build` first.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8");
@@ -69,10 +70,10 @@ test("Book a Call links to Calendly on every page, and the HTML does not load Ca
 test("the portrait is on the home page and shipped images carry no metadata", () => {
   assert.match(read("index.html"), /<img[^>]+alt="Portrait of Kyle Dilbeck"/);
   const dir = new URL("../out/images/", import.meta.url);
-  const files = readdirSync(dir);
+  const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
   assert.ok(files.length > 0, "no images exported");
   for (const f of files) {
-    const bytes = readFileSync(new URL(f, dir)).toString("latin1");
+    const bytes = readFileSync(f).toString("latin1");
     assert.doesNotMatch(bytes, /Exif|GPS|xmpmeta|photoshop/i, `${f} still carries metadata`);
   }
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "../support/fixtures";
 
 // Design: docs/project-pages.md.
-test("a card leads to the project's page, and its clip button still works on the card", async ({ page, calendlyRequests, cspViolations }) => {
+test("a card leads to the project's page through its dialog, and its clip button still works on the card", async ({ page, calendlyRequests, cspViolations }) => {
   void calendlyRequests;
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -17,6 +17,7 @@ test("a card leads to the project's page, and its clip button still works on the
   await blurb.scrollIntoViewIfNeeded();
   const text = (await blurb.boundingBox())!;
   await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
+  await page.getByRole("dialog").getByRole("link", { name: "Its own page" }).click();
   await expect(page).toHaveURL(/\/portfolio\/gatewright\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gatewright");
   await page.getByRole("main").getByRole("link", { name: "All projects" }).click();

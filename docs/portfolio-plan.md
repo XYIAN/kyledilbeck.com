@@ -133,7 +133,7 @@ A card is published as soon as it is pushed, because this repository is public. 
 | Still | `<name>.webp`, the first picture of the clip, at most 40,000 bytes |
 | Label (`kind`) | "My own game", "My own project": up to 20 characters |
 | Text (`blurb`) | One or two sentences, up to 130 characters. What it is and what it is built with. Each word true today |
-| Address (`href`) | If anyone can open it, the card links to it. If not, it says "Private build, shown on request" |
+| Address (`href`) | If anyone can open it, the card and its dialog link to it. If not, it says "Private build, shown on request" |
 | Page (`page`) | Its own page on this site, in plain words: [project-pages.md](project-pages.md) |
 | `category` | `"own"` or `"client"` |
 | `released` | Year and month, and where that date comes from |
@@ -159,3 +159,14 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
 | Open source | My own work | None | A collection, so it comes last |
+
+**The next release, with Pharos or without.** The release of 2026-12-31 (pull request 143) left Pharos out with a revert that is
+only on `production` (`a09108b`). A plain merge of `development` into `production` would now stop at conflicts, or leave parts of
+Pharos out without a word. So:
+
+1. Start the release branch at `development` and run `git merge -s ours origin/production`. It keeps the files of `development` as
+   they are and marks the revert as dealt with. First check that `git log --no-merges origin/development..origin/production` shows
+   only commits of a release, because a fix made on `production` alone would be lost.
+2. With Pharos: check that `/portfolio/pharos/` is in the build. Without: take out its card, page, clips, pictures, tests and
+   changelog line in a commit on the release branch, and check that the build does not name it.
+3. Put these steps in the text of that pull request.
