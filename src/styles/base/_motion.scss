@@ -84,6 +84,15 @@
     transition: transform var(--motion-turn) var(--ease-out);
   }
 
+  // The sides change places when the card stands on its edge: `--ease-out` is half way there after an eighth of its time.
+  .work-back {
+    transition: visibility 0s calc(var(--motion-turn) / 8);
+  }
+
+  .work-front {
+    transition: transform var(--motion-quick) var(--ease-out), opacity 0s calc(var(--motion-turn) / 8);
+  }
+
   .work-card[data-seen] .work-hint svg {
     animation: beckon var(--motion-slow) var(--ease-out);
   }
