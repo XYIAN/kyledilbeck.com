@@ -5,6 +5,8 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 
 ## Unreleased
 
+- **Changed:** on a very wide screen the portfolio shows four projects side by side.
+
 ## 2027-01-01
 
 - **Added:** a project card turns to a short summary, and a press opens the project with its pictures.

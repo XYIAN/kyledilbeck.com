@@ -25,7 +25,8 @@ An earlier version of this plan had a limit of six own builds, no filter, and ca
 | All, or a category | 8 | Adds the next 8, until all are shown |
 
 The numbers are the same on a phone and on a desk. Two cards fit side by side on a desk, so 4 cards are two rows (about 1.2
-laptop screens) and about 2 phone screens. 8 cards are about 4 phone screens.
+laptop screens) and about 2 phone screens. 8 cards are about 4 phone screens. On an ultrawide screen four stand side by side
+([screen-sizes.md](screen-sizes.md)).
 
 ## Why cards are held back
 

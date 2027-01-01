@@ -7,7 +7,7 @@ const sizes = [
   { name: "phone", width: 390, height: 844, touch: true, work: 1, services: 1, badge: "bar" },
   { name: "tablet", width: 768, height: 1024, touch: true, work: 2, services: 2, badge: "bar" },
   { name: "desktop", width: 1440, height: 900, touch: false, work: 2, services: 3, badge: "beside" },
-  { name: "ultrawide", width: 2560, height: 1080, touch: false, work: 2, services: 3, badge: "beside" },
+  { name: "ultrawide", width: 2560, height: 1080, touch: false, work: 4, services: 3, badge: "beside" },
 ] as const;
 
 /** Every page a visitor can reach: those of the sitemap, and the two it leaves out. */
@@ -72,6 +72,31 @@ for (const size of sizes) {
       expect(seen.main).toBeLessThanOrEqual(1024);
       expect(seen.off).toBeLessThanOrEqual(1);
     });
+
+    if (size.name === "ultrawide")
+      test("the middle two of four cards stand in line with the heading, as large as on a desktop, and clear of Book a Call", async ({ page }) => {
+        const boxes = () => page.locator(".work-card:visible").evaluateAll((all) => all.slice(0, 4).map((c) => c.getBoundingClientRect()).map(({ left, right, width }) => ({ left, right, width })));
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto("/portfolio/");
+        const desktop = (await boxes())[0].width;
+        // The narrowest screen with four, and the one most of these tests use.
+        for (const width of [2304, 2560]) {
+          await page.setViewportSize({ width, height: 1080 });
+          expect(await columns(page, "ul:has(> .work-card)")).toBe(4);
+          const [first, second, third, fourth] = await boxes();
+          for (const card of [first, second, third, fourth]) expect(Math.abs(card.width - desktop)).toBeLessThan(1);
+          const line = await page.locator(".site-header .page-shell").evaluate((e) => {
+            const [box, style] = [e.getBoundingClientRect(), getComputedStyle(e)];
+            return { left: box.left + parseFloat(style.paddingLeft), right: box.right - parseFloat(style.paddingRight) };
+          });
+          expect(Math.abs(second.left - line.left)).toBeLessThan(1);
+          expect(Math.abs(third.right - line.right)).toBeLessThan(1);
+          expect(first.left).toBeGreaterThan(0);
+          expect(fourth.right).toBeLessThanOrEqual((await page.locator(".calendly-badge-content").boundingBox())!.x);
+        }
+        await page.setViewportSize({ width: 2303, height: 1080 });
+        expect(await columns(page, "ul:has(> .work-card)")).toBe(2);
+      });
 
     if (size.touch)
       test("everything to press is at least 44 px each way", async ({ page }) => {
