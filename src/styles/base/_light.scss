@@ -1,3 +1,5 @@
+@use "../screens";
+
 // "Studio light": still light in the theme's main colour behind the page and the portrait. Drawn from theme tokens, so a new
 // theme lights itself. Nothing here moves; see _motion.
 // The light may reach past the edge of the screen; the page may not get wider for it. With only one of
@@ -138,6 +140,16 @@ body::before {
   // Nobody could bring them back.
   @media (scripting: none) {
     display: block;
+  }
+}
+
+// Portfolio cards
+// In fours on an ultrawide screen: each side reaches out by half the page and half a gap, which is one card and one gap. So
+// the middle two stay where two stood. Design: docs/screen-sizes.md.
+.work-list {
+  @include screens.from("ultrawide") {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: calc((100% + var(--gap-grid)) / -2);
   }
 }
 

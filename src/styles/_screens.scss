@@ -8,6 +8,7 @@ $screens: (
   "split": 56rem,
   "desktop": 64rem,
   "beside": 84rem,
+  "ultrawide": 144rem,
 );
 
 @mixin from($name) {
