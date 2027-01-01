@@ -30,6 +30,8 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
 
     test("every card says at rest that it opens", async ({ page }) => {
       await page.goto("/portfolio/?show=all");
+      // "All" starts with eight cards: the rest come with "Show more".
+      await page.getByRole("button", { name: /^Show \d+ more projects?$/ }).click();
       const hints = page.locator(".work-hint");
       await expect(hints).toHaveCount(await page.locator(".work-card").count());
       for (const hint of await hints.all()) {
@@ -40,7 +42,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
     });
 
     test("a press on a card opens its project, and nothing runs off the screen", async ({ page }) => {
-      await page.goto("/portfolio/");
+      await page.goto("/portfolio/?show=all");
       await open(page, "Motion Lab");
       await expect(page.locator("canvas.warp")).toBeVisible();
       const box = (await dialog(page).boundingBox())!;
@@ -62,7 +64,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
 
 test("a mouse turns the card and the way out turns it back", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no mouse");
-  await page.goto("/portfolio/");
+  await page.goto("/portfolio/?show=all");
   await words(page, "Mumbo Beatz").hover({ force: true });
   await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(true);
   await expect(card(page, "Mumbo Beatz").locator(".work-back")).toContainText("Click for details");
@@ -110,7 +112,7 @@ test("a mouse on a clip leaves the card alone, so its button can be pressed", as
 });
 
 test("the keyboard turns the card too, and a finger never does", async ({ page, isMobile }) => {
-  await page.goto("/portfolio/");
+  await page.goto("/portfolio/?show=all");
   if (isMobile) {
     await words(page, "Mumbo Beatz").scrollIntoViewIfNeeded();
     const at = (await words(page, "Mumbo Beatz").boundingBox())!;
@@ -159,7 +161,7 @@ for (const [way, act] of [
 test("previous and next go through the cards that show, and closing returns to the card that was pressed without moving the page", async ({ page }) => {
   await page.goto("/portfolio/?show=client");
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, "Juan Ruiz Sourcing");
+  await open(page, "Mumbo Beatz");
   const at = await page.evaluate(() => scrollY);
   await expect(dialog(page).getByRole("status").last()).toHaveText(/2 of 3$/);
   await dialog(page).getByRole("button", { name: /^Next/ }).click();
@@ -167,15 +169,15 @@ test("previous and next go through the cards that show, and closing returns to t
   await expect(dialog(page).getByRole("button", { name: /^Next/ })).toHaveAttribute("aria-disabled", "true");
   await dialog(page).getByRole("button", { name: /^Previous/ }).click();
   await dialog(page).getByRole("button", { name: /^Previous/ }).click();
-  await expect(title(page)).toHaveText("Mumbo Beatz");
+  await expect(title(page)).toHaveText("Juan Ruiz Sourcing");
   await page.keyboard.press("Escape");
-  await expect(link(page, "Juan Ruiz Sourcing")).toBeFocused();
+  await expect(link(page, "Mumbo Beatz")).toBeFocused();
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => scrollY)).toBe(at);
 });
 
 test("the links lead to its page, its site and its code", async ({ page }) => {
-  await page.goto("/portfolio/");
+  await page.goto("/portfolio/?show=all");
   await open(page, "Mumbo Beatz");
   await expect(dialog(page).getByRole("link", { name: "Open the site" })).toHaveAttribute("href", "https://mumbobeatz.com");
   await expect(dialog(page).getByRole("link", { name: "Code on GitHub" })).toHaveAttribute("href", "https://github.com/XYIANSoftware/mumbo-web");
@@ -190,7 +192,7 @@ test("the links lead to its page, its site and its code", async ({ page }) => {
 test("the pictures: buttons, arrow keys, a count, and nothing fetched before it is near", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => asked.push(new URL(r.url()).pathname));
-  await page.goto("/portfolio/");
+  await page.goto("/portfolio/?show=all");
   const extra = () => asked.filter((a) => a.startsWith("/images/projects/"));
   await page.waitForTimeout(500);
   expect(extra()).toEqual([]);
@@ -241,7 +243,7 @@ test("without JavaScript a card is still a link", async ({ browser, baseURL }) =
 for (const colorScheme of ["dark", "light"] as const)
   test(`no axe violations: the turned card and the open project (${colorScheme})`, async ({ page, cspViolations }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    await page.goto("/portfolio/");
+    await page.goto("/portfolio/?show=all");
     const violations = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude(".calendly-badge-widget").analyze()).violations;
     await card(page, "Mumbo Beatz").evaluate((c) => c.setAttribute("data-turned", ""));
     expect(await violations()).toEqual([]);
@@ -254,7 +256,7 @@ for (const colorScheme of ["dark", "light"] as const)
 test("with motion the card turns and grows, moving only transform and opacity", async ({ page, isMobile }) => {
   test.skip(isMobile, "the turn needs a mouse");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/portfolio/");
+  await page.goto("/portfolio/?show=all");
   await words(page, "Mumbo Beatz").hover({ force: true });
   await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(true);
   await expect.poll(() => card(page, "Mumbo Beatz").locator(".work-turn").evaluate((t) => new DOMMatrix(getComputedStyle(t).transform).m11)).toBeCloseTo(-1, 1);

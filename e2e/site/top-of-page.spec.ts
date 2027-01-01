@@ -55,9 +55,9 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
       test("Portfolio opens at the top from a project's page, and that page from a card", async ({ page }) => {
         await page.goto("/portfolio/");
         await scrollTo(page, 200);
-        await page.locator('a[href="/portfolio/motion-lab/"]').first().evaluate((a: HTMLElement) => a.click());
+        await page.locator('a[href="/portfolio/pharos/"]').first().evaluate((a: HTMLElement) => a.click());
         await page.locator("dialog.project").getByRole("link", { name: "Its own page" }).click();
-        await expectTop(page, "Motion Lab");
+        await expectTop(page, "Pharos");
         await scrollTo(page, 100);
         await toPortfolio(page);
         await expectTop(page, "Featured Work");

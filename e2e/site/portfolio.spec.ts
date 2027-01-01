@@ -4,9 +4,11 @@ import { expect, test } from "../support/fixtures";
 import { topLink } from "../support/menu";
 
 // Design: docs/portfolio-plan.md.
-const FEATURED = ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing"];
-const CLIENT = ["Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon"];
-const OWN = ["Gatewright", "Motion Lab", "Pharos", "Open source"];
+const FEATURED = ["Gatewright", "Beak Mode", "Pharos", "XY Color Lab"];
+const CLIENT = ["Juan Ruiz Sourcing", "Mumbo Beatz", "Bluon"];
+const OWN = [...FEATURED, "Motion Lab", "Open source"];
+/** "All" starts with eight. */
+const EIGHT = [...FEATURED, "Motion Lab", ...CLIENT];
 const shown = (page: Page) => page.locator(".work-card h2:visible");
 const titles = (page: Page) => shown(page).allInnerTexts();
 const buttons = (page: Page) => page.getByRole("group", { name: "Show projects" }).getByRole("button");
@@ -17,8 +19,8 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   void calendlyRequests;
   await page.goto("/portfolio/");
   expect(await titles(page)).toEqual(FEATURED);
-  await expect(line(page)).toHaveText("Featured: 4 of 7 projects");
-  const names = ["Featured 4 projects", "All 7 projects", "Client sites 3 projects", "My own work 4 projects"];
+  await expect(line(page)).toHaveText("Featured: 4 of 9 projects");
+  const names = ["Featured 4 projects", "All 9 projects", "Client sites 3 projects", "My own work 6 projects"];
   await expect(buttons(page)).toHaveCount(names.length);
   for (const [i, name] of names.entries()) {
     await expect(buttons(page).nth(i)).toHaveAccessibleName(name);
@@ -31,7 +33,7 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   await expect(button(page, "Client sites")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Featured")).toHaveAttribute("aria-pressed", "false");
   await button(page, "All").click();
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Bluon", "Open source"]);
+  expect(await titles(page)).toEqual(EIGHT);
   expect(cspViolations).toEqual([]);
 });
 
@@ -85,7 +87,7 @@ test("without JavaScript all cards show, and no buttons that do nothing", async 
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto("/portfolio/");
-  await expect(page.locator(".work-card:visible")).toHaveCount(7);
+  await expect(page.locator(".work-card:visible")).toHaveCount(9);
   await expect(buttons(page)).toHaveCount(0);
   await expect(line(page)).toBeHidden();
   await context.close();
@@ -98,27 +100,24 @@ test("a card that is not shown fetches nothing, and a running clip pauses when i
     if (/\/(clips|images\/work)/.test(r.url())) asked.push(new URL(r.url()).pathname);
   });
   await page.setViewportSize({ width: 1280, height: 3000 }); // Everything is on the screen, so only the view decides.
-  // Today's cards outside the opening view are drawings. So take Featured from two cards with files, in the page's HTML.
-  await page.route("**/portfolio/", async (route) => {
-    const answer = await route.fetch();
-    const html = (await answer.text()).replace("</head>", "<style id=held>.work-card:nth-child(2), .work-card:nth-child(3) { display: none }</style></head>");
-    await route.fulfill({ response: answer, body: html });
-  });
   await page.goto("/portfolio/");
   const runs = () => page.locator("video").first().evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0);
+  const fetched = (name: string) => asked.filter((a) => a.includes(name)).length;
   await expect.poll(runs).toBe(true);
+  expect([fetched("motion-lab"), fetched("mumbo")]).toEqual([0, 0]);
   await button(page, "Client sites").click();
   await expect.poll(runs).toBe(false);
+  await expect.poll(() => fetched("mumbo")).toBe(1);
   await button(page, "Featured").click();
   await expect.poll(runs).toBe(true);
-  expect(asked.filter((a) => /motion-lab|mumbo/.test(a))).toEqual([]);
-  await page.evaluate(() => document.getElementById("held")!.remove());
-  await expect.poll(() => asked.filter((a) => /motion-lab|mumbo/.test(a)).length).toBeGreaterThanOrEqual(3);
+  expect(fetched("motion-lab")).toBe(0);
+  await button(page, "All").click();
+  await expect.poll(() => fetched("motion-lab")).toBeGreaterThanOrEqual(2); // The still and the clip.
 });
 
 const more = (page: Page) => page.getByRole("button", { name: /^Show \d+ more projects?$/ });
 
-/** The page with fewer cards at a time, so that the seven real cards are enough to see "Show more" at work. */
+/** The page with fewer cards at a time, so that the nine real cards are enough to see "Show more" at work. */
 async function openInSteps(page: Page, step: number, address = "/portfolio/") {
   await page.route(/\/portfolio\/(\?.*)?$/, async (route) => {
     if (route.request().resourceType() !== "document") return route.continue(); // Next.js asks for the page ahead of time.
@@ -135,14 +134,18 @@ async function openInSteps(page: Page, step: number, address = "/portfolio/") {
 test("Show more on the opening view brings the other cards below, and the focus goes to the first of them", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
   await page.goto("/portfolio/");
-  await expect(more(page)).toHaveAccessibleName("Show 3 more projects");
+  await expect(more(page)).toHaveAccessibleName("Show 4 more projects");
   await more(page).focus();
   await page.keyboard.press("Enter");
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Bluon", "Open source"]);
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeInViewport();
-  await expect(line(page)).toHaveText("All: 7 of 7 projects");
+  expect(await titles(page)).toEqual(EIGHT);
+  await expect(page.getByRole("heading", { name: "Motion Lab" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Motion Lab" })).toBeInViewport();
+  await expect(line(page)).toHaveText("All: 8 of 9 projects");
   await expect(button(page, "All")).toHaveAttribute("aria-pressed", "true");
+  await expect(more(page)).toHaveAccessibleName("Show 1 more project");
+  await more(page).click();
+  await expect(page.getByRole("heading", { name: "Open source" })).toBeFocused();
+  await expect(line(page)).toHaveText("All: 9 of 9 projects");
   await expect(more(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\?show=all$/);
   // Nothing more to show in a category either.
@@ -153,19 +156,21 @@ test("Show more on the opening view brings the other cards below, and the focus 
 test("Show more adds a few at a time until all are there, and a switch starts again", async ({ page, calendlyRequests }) => {
   void calendlyRequests;
   await openInSteps(page, 2, "/portfolio/?show=all");
-  await expect(line(page)).toHaveText("All: 2 of 7 projects");
+  await expect(line(page)).toHaveText("All: 2 of 9 projects");
   await more(page).click();
   expect(await titles(page)).toEqual(FEATURED);
-  await expect(line(page)).toHaveText("All: 4 of 7 projects");
-  await expect(page.getByRole("heading", { name: "Mumbo Beatz" })).toBeFocused();
+  await expect(line(page)).toHaveText("All: 4 of 9 projects");
+  await expect(page.getByRole("heading", { name: "Pharos" })).toBeFocused();
   await button(page, "My own work").click();
-  await expect(line(page)).toHaveText("My own work: 2 of 4 projects");
+  await expect(line(page)).toHaveText("My own work: 2 of 6 projects");
+  await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
+  await more(page).click();
   await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
   await more(page).click();
   expect(await titles(page)).toEqual(OWN);
   await expect(more(page)).toHaveCount(0);
   await button(page, "All").click();
-  await expect(line(page)).toHaveText("All: 2 of 7 projects");
+  await expect(line(page)).toHaveText("All: 2 of 9 projects");
 });
 
 test("a card held back fetches nothing until Show more brings it", async ({ page, calendlyRequests }) => {
@@ -175,15 +180,15 @@ test("a card held back fetches nothing until Show more brings it", async ({ page
   const client = () => asked.filter((a) => /work-(mumbo|juan)/.test(a)).length;
   await page.setViewportSize({ width: 1280, height: 3000 });
   await openInSteps(page, 1, "/portfolio/?show=own");
-  await expect(line(page)).toHaveText("My own work: 1 of 4 projects");
+  await expect(line(page)).toHaveText("My own work: 1 of 6 projects");
   await page.waitForTimeout(1500);
   // The page opened on Featured for a moment, so count from here.
   asked.length = 0;
   await page.waitForTimeout(500);
   expect(client()).toBe(0);
-  expect(await page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, false, false]);
+  expect(await page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, false, false, false, false]);
   await more(page).click();
-  await expect.poll(() => page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, true, false]);
+  await expect.poll(() => page.locator("video").evaluateAll((all) => all.map((v) => !(v as HTMLVideoElement).paused))).toEqual([true, true, false, false, false]);
 });
 
 test("without JavaScript there is no Show more", async ({ browser, baseURL }) => {
@@ -201,7 +206,7 @@ test("new cards rise once, those that stay do not move, and with motion off noth
   const moving = () => page.locator(".work-card:visible").evaluateAll((all) => all.map((c) => getComputedStyle(c).animationName !== "none"));
   expect(await moving()).toEqual([false, false, false, false]);
   await button(page, "All").click();
-  expect(await moving()).toEqual([false, false, false, false, true, true, true]);
+  expect(await moving()).toEqual([false, false, false, false, true, true, true, true]);
   await page.getByRole("contentinfo").getByRole("button", { name: "Stop animations" }).evaluate((b: HTMLElement) => b.click());
   await button(page, "Client sites").click();
   expect(await moving()).toEqual([false, false, false]);
