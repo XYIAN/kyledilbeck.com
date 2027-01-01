@@ -6,6 +6,7 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 ## Unreleased
 
 - **Added:** a card and a page for Beak Mode.
+- **Added:** a card and a page for XY Color Lab.
 
 ## 2027-01-01
 

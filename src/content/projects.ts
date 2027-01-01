@@ -104,6 +104,20 @@ export const projects: readonly Project[] = [
       ],
     },
   },
+  { name: "XY Color Lab", category: "own", released: "2027-01", picture: { clip: "xy-color-lab" }, kind: "My own project", blurb: "Choose a picture and get its main colors, each with its codes. Made with Next.js, and the picture never leaves your device.", back: "Choose a picture, press a color, and read it as HEX, RGB, HSL or OKLCH.",
+    page: {
+      slug: "xy-color-lab",
+      about: [
+        "It finds up to five main colors in a picture, the one that fills the most of it first. Press a color to see its codes.",
+        "The palette is there again when you come back, and one button forgets it. The clip shows it with two pictures drawn for the film.",
+      ],
+      shows: [
+        { name: "Nothing is sent", text: "The browser reads the picture itself. The picture is not kept, and the colors stay on your device." },
+        { name: "The math by hand", text: "Finding the main colors and writing each one four ways is the lab's own code, not a library's." },
+        { name: "More than color", text: "The open color also has a thicker edge and the word Open under it, and the keyboard reaches every color." },
+      ],
+    },
+  },
   { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first.", back: "The old PHP site became React pages with a Node server, laid out for phones first." },
   { name: "Open source", category: "own", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software.", back: "The code behind some of these projects, and small examples anyone can read and run." },
 ];
