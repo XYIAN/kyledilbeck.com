@@ -73,7 +73,7 @@ export const projects: readonly Project[] = [
   },
   { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
   { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
-  { name: "Pharos", category: "own", released: "2026-12", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
+  { name: "Pharos", category: "own", released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
     pictures: [
       { file: "pharos-page.webp", alt: "A finished page: a made-up name, two buttons with links, and streaks of light behind them" },
     ],
