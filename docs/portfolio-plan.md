@@ -146,7 +146,9 @@ Tests already check file sizes, the video formats, the missing sound track and t
 
 ## What Kyle confirmed (2026-12-30)
 
-- **Featured at the start, in this order:** Gatewright, Motion Lab, Mumbo Beatz, Juan Ruiz Sourcing.
+- **Featured at the start, in this order:** Gatewright, Beak Mode, Pharos, XY Color Lab. Kyle, 2027-01-01: "Gatewright, Beak Mode,
+  Pharos, XY Color Lab (Recommended)". Motion Lab, Mumbo Beatz and Juan Ruiz Sourcing were featured until then. They stand under
+  All and in their category, by date.
 - **The buttons:** Featured, All, Client sites, My own work.
 - **Categories and dates:** all six as below. The dates only order cards without a rank, and visitors never see them.
 
