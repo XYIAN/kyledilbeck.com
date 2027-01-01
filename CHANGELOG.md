@@ -5,6 +5,8 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 
 ## Unreleased
 
+- **Added:** a card and a page for Beak Mode.
+
 ## 2027-01-01
 
 - **Added:** a project card turns to a short summary, and a press opens the project with its pictures.

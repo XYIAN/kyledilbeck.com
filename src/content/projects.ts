@@ -90,6 +90,20 @@ export const projects: readonly Project[] = [
       ],
     },
   },
+  { name: "Beak Mode", category: "own", released: "2027-01", picture: { clip: "beak-mode" }, kind: "My own game", blurb: "A small bird eats to fly and races a sparrow through three hoops. A browser game built with Svelte and TypeScript.", back: "Eat to fill the flight meter, then beat a sparrow through three hoops to win a feather.",
+    page: {
+      slug: "beak-mode",
+      about: [
+        "You are Pip, a small hungry bird. Food fills the flight meter, and flying uses it up.",
+        "At the birdbath a sparrow waits for a race through three hoops. Be first through the last one and Pip wins a feather.",
+      ],
+      shows: [
+        { name: "One rule you can see", text: "The feathers of the meter show how much flight is left, and a mark shows how much a takeoff needs." },
+        { name: "A rival in the air", text: "The sparrow flies the same three hoops at the same time, so you always see who is ahead." },
+        { name: "Hints where you need them", text: "The keys stand along the bottom of the screen, and one short line says what to try next." },
+      ],
+    },
+  },
   { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first.", back: "The old PHP site became React pages with a Node server, laid out for phones first." },
   { name: "Open source", category: "own", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software.", back: "The code behind some of these projects, and small examples anyone can read and run." },
 ];

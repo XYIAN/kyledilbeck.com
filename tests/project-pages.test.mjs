@@ -10,9 +10,9 @@ const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8"
 const words = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const withPage = projects.filter((p) => p.page);
 
-test("Gatewright, Motion Lab and Pharos have a page", () => {
+test("Gatewright, Motion Lab, Pharos and Beak Mode have a page", () => {
   const slugs = withPage.map((p) => p.page.slug);
-  for (const slug of ["gatewright", "motion-lab", "pharos"]) assert.ok(slugs.includes(slug), slug);
+  for (const slug of ["gatewright", "motion-lab", "pharos", "beak-mode"]) assert.ok(slugs.includes(slug), slug);
   assert.equal(new Set(slugs).size, slugs.length, "a slug is used twice");
   for (const p of withPage) {
     assert.match(p.page.slug, /^[a-z]+(-[a-z]+)*$/);
