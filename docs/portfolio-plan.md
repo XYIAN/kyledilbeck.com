@@ -155,7 +155,7 @@ Tests already check file sizes, the video formats, the missing sound track and t
 | Gatewright | My own work | 2026-12 | Card went live on 2026-12-30 |
 | Motion Lab | My own work | 2026-12 | Card went live on 2026-12-30 |
 | Pharos | My own work | 2027-01 | Card goes live with the release of 2027-01-01. Its clip was filmed on 2026-12-31 from the builder in American English |
-| Beak Mode | My own work | 2027-01 | The month its card is made: set it to the month the card goes live. **Waits for its new trailer:** the three files in `public/clips/` are missing on purpose, so the tests of the clips stay red until then |
+| Beak Mode | My own work | 2027-01 | The month its card is made: set it to the month the card goes live. Its clip was filmed on 2027-01-01, with the dark blue night Kyle chose in it |
 | Juan Ruiz Sourcing | Client sites | 2025-08 | First commit of its public code. The launch day is not known |
 | Mumbo Beatz | Client sites | 2025-06 | First commit of its public code. The launch day is not known |
 | Bluon | Client sites | 2023-02 | End of the contract on this site's timeline |
