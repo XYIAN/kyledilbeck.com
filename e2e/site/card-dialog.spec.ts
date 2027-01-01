@@ -97,16 +97,44 @@ test("only the side that faces the visitor is there", async ({ page, isMobile })
   }
 });
 
-test("a mouse on a clip leaves the card alone, so its button can be pressed", async ({ page, isMobile }) => {
+// With motion the card leans under the mouse, and that is when it once turned by itself. So both, and after the lean.
+for (const reducedMotion of ["no-preference", "reduce"] as const)
+  for (const way of ["placed there", "from above", "from the side", "from the words"] as const)
+    test(`a mouse on a clip keeps the card on its front, and its button works: ${way}, motion ${reducedMotion}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "a phone has no mouse");
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/portfolio/");
+      for (const name of ["Gatewright", "Beak Mode"]) {
+        const button = card(page, name).getByRole("button", { includeHidden: true });
+        // At once: the page glides, and then the places measured here are old.
+        await card(page, name).evaluate((c) => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 120, behavior: "instant" }));
+        await expect(button).toHaveAccessibleName(reducedMotion === "reduce" ? /^Play/ : /^Pause/);
+        const box = (await card(page, name).boundingBox())!;
+        const at = (await button.boundingBox())!;
+        const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+        if (way === "from the words") {
+          await page.mouse.move(box.x + 60, box.y + box.height - 40);
+          await expect.poll(() => turned(page, name)).toBe(true);
+        } else if (way === "from above") await page.mouse.move(x, box.y - 20);
+        else if (way === "from the side") await page.mouse.move(box.x - 10, y);
+        await page.mouse.move(x, y, { steps: way === "placed there" ? 1 : 20 });
+        await page.waitForTimeout(700); // The lean and the turn take up to half a second.
+        expect(await turned(page, name)).toBe(false);
+        // The mouse itself, not button.click(): that would look for a way around whatever lies on top.
+        await page.mouse.down();
+        await page.mouse.up();
+        await expect(button).toHaveAccessibleName(reducedMotion === "reduce" ? /^Pause/ : /^Play/);
+        await expect(dialog(page)).toBeHidden();
+        await words(page, name).hover({ force: true });
+        await expect.poll(() => turned(page, name)).toBe(true);
+        await page.mouse.move(5, 5);
+        await expect.poll(() => turned(page, name)).toBe(false);
+      }
+    });
+
+test("a press on a clip, beside its button, opens the project", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no mouse");
   await page.goto("/portfolio/");
-  await card(page, "Gatewright").locator(".clip").hover();
-  await page.waitForTimeout(200);
-  expect(await turned(page, "Gatewright")).toBe(false);
-  await card(page, "Gatewright").getByRole("button", { name: "Play the clip of Gatewright" }).click();
-  await expect(card(page, "Gatewright").getByRole("button", { name: "Pause the clip of Gatewright" })).toBeVisible();
-  await expect(dialog(page)).toBeHidden();
-  // Anywhere else on the clip opens the project.
   await card(page, "Gatewright").locator(".clip").click({ position: { x: 40, y: 40 } });
   await expect(title(page)).toHaveText("Gatewright");
 });
