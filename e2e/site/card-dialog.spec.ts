@@ -30,6 +30,8 @@ for (const [size, width, height] of [["phone", 390, 844], ["tablet", 768, 1024],
 
     test("every card says at rest that it opens", async ({ page }) => {
       await page.goto("/portfolio/?show=all");
+      // "All" starts with eight cards: the rest come with "Show more".
+      await page.getByRole("button", { name: /^Show \d+ more projects?$/ }).click();
       const hints = page.locator(".work-hint");
       await expect(hints).toHaveCount(await page.locator(".work-card").count());
       for (const hint of await hints.all()) {
