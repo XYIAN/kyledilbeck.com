@@ -42,6 +42,17 @@ test("every card has what the page needs", () => {
   assert.ok(featured >= 1 && featured <= 4, `${featured} cards are featured`);
 });
 
+test("every card has a back, and its extra pictures are there, small, and described", () => {
+  for (const p of projects) {
+    assert.ok(p.back?.length > 20 && p.back.length <= 110, `${p.name}: the back has ${p.back?.length} characters`);
+    for (const { file, alt } of p.pictures ?? []) {
+      const picture = readFileSync(new URL(`../public/images/projects/${file}`, import.meta.url));
+      assert.ok(picture.length <= 60_000, `${file}: ${picture.length} bytes`);
+      assert.ok(alt.length > 10, `${file}: alt`);
+    }
+  }
+});
+
 test("the page shows every card, Kyle's four featured ones first, then the newest", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const titles = [...page.matchAll(/<h2 class="title work-title" tabindex="-1">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));

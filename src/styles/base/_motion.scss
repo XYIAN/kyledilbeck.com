@@ -1,3 +1,5 @@
+@use "../screens";
+
 // Every moving part, in one place. Only transform and opacity move, each runs once, and nothing here
 // applies while motion is off (src/lib/motion.ts): those visitors get the finished, still page. `:where` adds no
 // weight, so these rules win or lose against others as if they stood alone.
@@ -21,6 +23,11 @@
 
   .icon-btn:not(.clip-button):hover svg {
     transform: rotate(20deg) scale(1.08);
+  }
+
+  // An arrow only grows: turned, it would point the wrong way.
+  .slides-row .icon-btn:not(.clip-button):hover svg {
+    transform: scale(1.08);
   }
 
   // Down fast, back up at the normal pace.
@@ -72,6 +79,15 @@
     transform: scale(1.04);
   }
 
+  // A project card turns to its back, and its icon moves once when it is first seen (CardTurn.tsx).
+  .work-turn {
+    transition: transform var(--motion-turn) var(--ease-out);
+  }
+
+  .work-card[data-seen] .work-hint svg {
+    animation: beckon var(--motion-slow) var(--ease-out);
+  }
+
   // Page opening: the words rise in turn, the lamp comes on. Words never start invisible, so a slow
   // phone still shows them at once.
   .rise > * {
@@ -116,7 +132,7 @@
     --popup-from: 100%;
     transform: translateY(var(--popup-from));
 
-    @media (min-width: 48rem) {
+    @include screens.from("tablet") {
       transform: translateY(var(--space-4)) scale(0.96);
       opacity: 0;
     }
@@ -124,6 +140,11 @@
 
   .palette {
     --popup-from: -100%;
+  }
+
+  // The three lines turn into the X.
+  .menu-x path {
+    animation: menu-line var(--motion-popup) var(--ease-out) backwards;
   }
 
   .popup::backdrop {
@@ -156,7 +177,7 @@
     .popup[open] {
       transform: translateY(var(--popup-from));
 
-      @media (min-width: 48rem) {
+      @include screens.from("tablet") {
         transform: translateY(var(--space-4)) scale(0.96);
         opacity: 0;
       }
@@ -254,7 +275,7 @@
       animation-name: grow;
       transform-origin: left;
 
-      @media (min-width: 56rem) {
+      @include screens.from("split") {
         transform-origin: right;
       }
     }
@@ -270,6 +291,19 @@
         animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
       }
     }
+  }
+}
+
+@keyframes beckon {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes menu-line {
+  from {
+    transform: none;
+    opacity: 1;
   }
 }
 

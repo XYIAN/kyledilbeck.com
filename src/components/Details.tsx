@@ -12,6 +12,7 @@ import { TryReact } from "@/components/TryReact";
 import { TryRest } from "@/components/TryRest";
 import { TrySpeed } from "@/components/TrySpeed";
 import { TrySql } from "@/components/TrySql";
+import { type Way, WalkButton } from "@/components/WalkButton";
 import { type ServiceId, site } from "@/content/site";
 import type { TryIt } from "@/content/tools";
 import type { Span } from "@/lib/timeline";
@@ -50,7 +51,6 @@ const OWN_SCROLL = ".popup-code";
 /** Radio buttons use the arrow keys themselves. Switches do not, but a step there would throw away what was built. */
 const OWN_KEYS = `${OWN_SCROLL}, .try`;
 
-type Way = "previous" | "next";
 /** `came` is set by a step, for the direction of the slide. */
 type Shown = { tool: ToolEntry; group: string; stop: Stop; came?: Way } | { service: ServiceEntry };
 
@@ -188,22 +188,7 @@ function Walk({ stop, walk, career, step }: { stop: Stop; walk: ReturnType<typeo
   const button = (way: Way) => {
     const to = walk[way];
     const toJob = to?.job !== stop.job && career.find((j) => j.id === to?.job);
-    return (
-      // Not `disabled` at the ends: that would drop the focus.
-      <button type="button" className="walk-btn" data-way={way} aria-disabled={!to || undefined} onClick={() => step(way)}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d={way === "next" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
-        </svg>
-        <span className="walk-to">
-          <span className="small quiet walk-way">
-            {way === "next" ? "Next" : "Previous"}
-            {toJob ? ` at ${toJob.company}` : null}
-            <span className="sr-only">: </span>
-          </span>
-          <span className="strong">{to?.tool ?? (way === "next" ? "At the end" : "At the start")}</span>
-        </span>
-      </button>
-    );
+    return <WalkButton way={way} to={to?.tool} at={toJob ? toJob.company : undefined} step={step} />;
   };
   return (
     <div className="walk">

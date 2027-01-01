@@ -6,6 +6,7 @@ import { EasterEgg } from "@/components/EasterEgg";
 import { PointerLight } from "@/components/PointerLight";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { TopOfPage } from "@/components/TopOfPage";
 import { Warp } from "@/components/Warp";
 import { motionScript } from "@/lib/motion";
 import { themeScript } from "@/lib/theme";
@@ -33,8 +34,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // data-scroll-behavior: Next.js holds the smooth scrolling while a page changes (docs/top-of-page.md).
     // The script in <head> sets data-theme and data-motion before React starts, hence suppressHydrationWarning (this element only).
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript + ";" + motionScript }} />
       </head>
@@ -48,10 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <div className="booking-bar" />
         <CalendlyBadge />
         <PointerLight />
         <EasterEgg />
         <Warp />
+        <TopOfPage />
       </body>
     </html>
   );

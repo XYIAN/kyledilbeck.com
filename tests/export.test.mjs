@@ -1,6 +1,7 @@
 // Checks the static export in `out/`. Run `npm run build` first.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8");
@@ -69,10 +70,10 @@ test("Book a Call links to Calendly on every page, and the HTML does not load Ca
 test("the portrait is on the home page and shipped images carry no metadata", () => {
   assert.match(read("index.html"), /<img[^>]+alt="Portrait of Kyle Dilbeck"/);
   const dir = new URL("../out/images/", import.meta.url);
-  const files = readdirSync(dir);
+  const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
   assert.ok(files.length > 0, "no images exported");
   for (const f of files) {
-    const bytes = readFileSync(new URL(f, dir)).toString("latin1");
+    const bytes = readFileSync(f).toString("latin1");
     assert.doesNotMatch(bytes, /Exif|GPS|xmpmeta|photoshop/i, `${f} still carries metadata`);
   }
 });
@@ -129,9 +130,11 @@ test("robots, sitemap and canonical links agree with the exported pages", () => 
     assert.equal(tag(html, /<meta name="twitter:title" content="([^"]+)"/), want.title, `${p} twitter:title`);
     assert.equal(tag(html, /<title>([^<]+)<\/title>/), want.title, `${p} <title>`);
     assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), want.canonical ? want.url : undefined, `${p} canonical`);
-    assert.match(html, /<meta property="og:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} og:image`);
+    // A project page has its own picture: tests/project-pages.test.mjs.
+    const picture = p.startsWith("portfolio/") && p !== "portfolio/index.html" ? `${want.url}share.jpg` : "https://kyledilbeck.com/opengraph-image.png";
+    assert.equal(tag(html, /<meta property="og:image" content="([^"]+)"/), picture, `${p} og:image`);
     assert.equal((html.match(/<meta property="og:image"/g) ?? []).length, 1, `${p} has one og:image`);
-    assert.match(html, /<meta name="twitter:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} twitter:image`);
+    assert.equal(tag(html, /<meta name="twitter:image" content="([^"]+)"/), picture, `${p} twitter:image`);
   }
   const notFound = read("404.html");
   assert.doesNotMatch(notFound, /<link rel="canonical"/, "404 canonical");

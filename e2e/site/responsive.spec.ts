@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
+import { topLink } from "../support/menu";
 
 // Small phone, common phones, tablet, laptop, desktop.
 const widths = [320, 375, 390, 430, 768, 1024, 1280];
@@ -15,28 +16,29 @@ for (const width of widths) {
   test.describe(`${width} px`, () => {
     test.beforeEach(({ page }) => page.setViewportSize({ width, height: width < 768 ? 740 : 900 }));
 
-    test("the theme button sits at the right end of the first row of the top bar", async ({ page }) => {
+    test("the buttons sit at the right end of the top bar, which is one row", async ({ page }) => {
       await page.goto("/");
       const header = page.getByRole("banner");
-      const button = await box(header.getByRole("button"));
+      // The theme button, and on a phone the menu button after it.
+      const button = await box(header.getByRole("button").last());
       const name = await box(header.getByRole("link", { name: "Kyle Dilbeck" }));
       const shell = await box(header.locator(".page-shell"));
       expect(Math.abs(button.y + button.height / 2 - (name.y + name.height / 2))).toBeLessThanOrEqual(1);
       expect(shell.x + shell.width - (button.x + button.width)).toBeCloseTo(24, 0);
-      // Two 44px rows on phones, one from 768: padding and the border make up the rest.
-      expect((await box(header)).height).toBeLessThanOrEqual(width < 768 ? 105 : 69);
+      // One 44px row: padding and the border make up the rest.
+      expect((await box(header)).height).toBeLessThanOrEqual(69);
     });
 
     test("top bar and footer links are tall enough to tap", async ({ page }) => {
       await page.goto("/");
-      const links = page.locator("header a, footer a, footer button");
+      const links = page.locator("header a:visible, header button:visible, footer a, footer button");
       expect(await links.count()).toBeGreaterThan(5);
       for (const link of await links.all()) expect((await box(link)).height, await link.innerText()).toBeGreaterThanOrEqual(44);
     });
 
     test("a section link stops below the top bar", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("banner").getByRole("link", { name: "Skills" }).click();
+      await (await topLink(page, "Skills")).click();
       const top = async () => (await box(page.locator("#skills"))).y;
       await expect.poll(top).toBeLessThan(200);
       expect(await top()).toBeGreaterThanOrEqual((await box(page.getByRole("banner"))).height - 1);
@@ -71,7 +73,7 @@ for (const width of widths) {
       // The longest tool name, so the least room beside it.
       await page.locator("#skills").getByRole("button", { name: "Google Search Console", exact: true }).click();
       const close = await box(page.getByRole("dialog").getByRole("button", { name: "Close" }));
-      expect([close.width, close.height]).toEqual([40, 40]);
+      expect([close.width, close.height]).toEqual([44, 44]);
     });
   });
 }

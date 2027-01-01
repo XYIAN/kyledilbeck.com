@@ -24,6 +24,7 @@ export function EasterEgg() {
     let step = 0;
     let taps = 0;
     let last = 0;
+    let done = -TAP_PAUSE;
     const open = () => {
       const leave = showHiddenTheme();
       setFound((f) => ({ flight: (f?.flight ?? 0) + 1, leave: f?.leave ?? leave }));
@@ -40,20 +41,27 @@ export function EasterEgg() {
       }
     };
     const tap = (e: MouseEvent) => {
+      // The hidden theme has wider letters, so a link may slide under a finger that taps on. Those taps do nothing.
+      if (e.timeStamp - done < TAP_PAUSE) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (!(e.target instanceof Element && e.target.closest(".portrait-frame"))) return;
       taps = e.timeStamp - last < TAP_PAUSE ? taps + 1 : 1;
       last = e.timeStamp;
       if (taps === TAPS) {
         taps = 0;
+        done = last;
         open();
       }
     };
     document.addEventListener("keydown", key);
-    document.addEventListener("click", tap);
+    document.addEventListener("click", tap, { capture: true });
     const stop = onEgg(open);
     return () => {
       document.removeEventListener("keydown", key);
-      document.removeEventListener("click", tap);
+      document.removeEventListener("click", tap, { capture: true });
       stop();
     };
   }, []);

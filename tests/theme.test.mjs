@@ -72,7 +72,8 @@ test("colours are written only in the palettes, and nothing uses inline styles",
     if (name.startsWith("src/styles/themes/palettes/")) continue;
     const code = readFileSync(file, "utf8").replace("@return rgb(", "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
     assert.doesNotMatch(code, /#[0-9a-f]{3}(?:[0-9a-f]{3}(?:[0-9a-f]{2})?)?\b|\b(?:rgb|hsl|oklch|oklab|lab|lch)a?\(/i, `${name} has a colour literal`);
-    assert.doesNotMatch(code, /\bstyle=\{/, `${name} has an inline style`);
+    // The share picture is drawn at build time and knows no stylesheet. Its colors come from the palette all the same.
+    if (!name.endsWith("/share.jpg/route.tsx")) assert.doesNotMatch(code, /\bstyle=\{/, `${name} has an inline style`);
     assert.doesNotMatch(code, /(?:bg|text|border|ring)-(?:background|surface|foreground|muted|line|accent)\b/, `${name} uses a removed colour utility`);
   }
 });

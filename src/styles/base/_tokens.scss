@@ -1,3 +1,5 @@
+@use "../screens";
+
 // Every size on the site. No colours here (those are in ../themes).
 :root {
   // Type scale. The large steps grow with the window between the two limits.
@@ -56,9 +58,10 @@
   // Controls.
   --control-padding-y: 0.6rem;
   --control-padding-x: 1.15rem;
-  --header-space: 7rem; // Kept free above a section you jump to: two rows on phones.
+  --header-space: 5rem; // Kept free above a section you jump to.
   --badge-space: 5rem; // Kept free under the footer for the floating Book a Call.
-  --icon-button: 2.5rem;
+  --icon-button: 2.75rem;
+  --booking-bar: 68px; // Calendly fixes its button in pixels: 45 high, 15 from the edge.
   --icon-size: 1.25rem;
   --touch-target: 2.75rem;
   --chip-padding-y: var(--space-1);
@@ -66,6 +69,7 @@
 
   // Popup: a sheet on phones, a box from 48rem up.
   --popup-width: 36rem;
+  --popup-wide: 60rem;
   --popup-height: 85dvh;
   --popup-steady: min(54rem, var(--popup-height));
   --walk-height: 12.5rem;
@@ -115,6 +119,7 @@
   // Motion.
   --motion-quick: 220ms;
   --motion-popup: 380ms;
+  --motion-turn: 500ms;
   --motion-slow: 800ms;
   --motion-lamp: 1400ms;
   --motion-step: 70ms;
@@ -131,10 +136,15 @@
   --motion-arrive: 320ms;
 }
 
-// From 48rem the top bar is one row.
-@media (min-width: 48rem) {
+@include screens.from("tablet") {
   :root {
-    --header-space: 5rem;
     --consent-space: 7rem; // The bar has Book a Call inside it.
+  }
+}
+
+// Without JavaScript the links of a phone stand on a second row of the top bar.
+@media (scripting: none) and (max-width: 47.99rem) {
+  :root {
+    --header-space: 7rem;
   }
 }
