@@ -4,9 +4,11 @@ import { expect, test } from "../support/fixtures";
 import { topLink } from "../support/menu";
 
 // Design: docs/portfolio-plan.md.
-const FEATURED = ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing"];
-const CLIENT = ["Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon"];
-const OWN = ["Gatewright", "Motion Lab", "Pharos", "Beak Mode", "XY Color Lab", "Open source"];
+const FEATURED = ["Gatewright", "Beak Mode", "Pharos", "XY Color Lab"];
+const CLIENT = ["Juan Ruiz Sourcing", "Mumbo Beatz", "Bluon"];
+const OWN = [...FEATURED, "Motion Lab", "Open source"];
+/** "All" starts with eight. */
+const EIGHT = [...FEATURED, "Motion Lab", ...CLIENT];
 const shown = (page: Page) => page.locator(".work-card h2:visible");
 const titles = (page: Page) => shown(page).allInnerTexts();
 const buttons = (page: Page) => page.getByRole("group", { name: "Show projects" }).getByRole("button");
@@ -31,7 +33,7 @@ test("the page opens on the featured cards, and each button shows its own", asyn
   await expect(button(page, "Client sites")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Featured")).toHaveAttribute("aria-pressed", "false");
   await button(page, "All").click();
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Beak Mode", "XY Color Lab", "Bluon"]);
+  expect(await titles(page)).toEqual(EIGHT);
   expect(cspViolations).toEqual([]);
 });
 
@@ -98,22 +100,19 @@ test("a card that is not shown fetches nothing, and a running clip pauses when i
     if (/\/(clips|images\/work)/.test(r.url())) asked.push(new URL(r.url()).pathname);
   });
   await page.setViewportSize({ width: 1280, height: 3000 }); // Everything is on the screen, so only the view decides.
-  // Today's cards outside the opening view are drawings. So take Featured from two cards with files, in the page's HTML.
-  await page.route("**/portfolio/", async (route) => {
-    const answer = await route.fetch();
-    const html = (await answer.text()).replace("</head>", "<style id=held>.work-card:nth-child(2), .work-card:nth-child(3) { display: none }</style></head>");
-    await route.fulfill({ response: answer, body: html });
-  });
   await page.goto("/portfolio/");
   const runs = () => page.locator("video").first().evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0);
+  const fetched = (name: string) => asked.filter((a) => a.includes(name)).length;
   await expect.poll(runs).toBe(true);
+  expect([fetched("motion-lab"), fetched("mumbo")]).toEqual([0, 0]);
   await button(page, "Client sites").click();
   await expect.poll(runs).toBe(false);
+  await expect.poll(() => fetched("mumbo")).toBe(1);
   await button(page, "Featured").click();
   await expect.poll(runs).toBe(true);
-  expect(asked.filter((a) => /motion-lab|mumbo/.test(a))).toEqual([]);
-  await page.evaluate(() => document.getElementById("held")!.remove());
-  await expect.poll(() => asked.filter((a) => /motion-lab|mumbo/.test(a)).length).toBeGreaterThanOrEqual(3);
+  expect(fetched("motion-lab")).toBe(0);
+  await button(page, "All").click();
+  await expect.poll(() => fetched("motion-lab")).toBeGreaterThanOrEqual(2); // The still and the clip.
 });
 
 const more = (page: Page) => page.getByRole("button", { name: /^Show \d+ more projects?$/ });
@@ -138,9 +137,9 @@ test("Show more on the opening view brings the other cards below, and the focus 
   await expect(more(page)).toHaveAccessibleName("Show 4 more projects");
   await more(page).focus();
   await page.keyboard.press("Enter");
-  expect(await titles(page)).toEqual([...FEATURED, "Pharos", "Beak Mode", "XY Color Lab", "Bluon"]);
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Pharos" })).toBeInViewport();
+  expect(await titles(page)).toEqual(EIGHT);
+  await expect(page.getByRole("heading", { name: "Motion Lab" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Motion Lab" })).toBeInViewport();
   await expect(line(page)).toHaveText("All: 8 of 9 projects");
   await expect(button(page, "All")).toHaveAttribute("aria-pressed", "true");
   await expect(more(page)).toHaveAccessibleName("Show 1 more project");
@@ -161,7 +160,7 @@ test("Show more adds a few at a time until all are there, and a switch starts ag
   await more(page).click();
   expect(await titles(page)).toEqual(FEATURED);
   await expect(line(page)).toHaveText("All: 4 of 9 projects");
-  await expect(page.getByRole("heading", { name: "Mumbo Beatz" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Pharos" })).toBeFocused();
   await button(page, "My own work").click();
   await expect(line(page)).toHaveText("My own work: 2 of 6 projects");
   await expect(more(page)).toHaveAccessibleName("Show 2 more projects");
