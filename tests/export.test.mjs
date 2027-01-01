@@ -1,13 +1,14 @@
 // Checks the static export in `out/`. Run `npm run build` first.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8");
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
 
 test("every route is exported as its own HTML file", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html", "404.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "portfolio/pharos/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html", "404.html"]) {
     assert.ok(existsSync(new URL(`../out/${p}`, import.meta.url)), `${p} is missing`);
   }
 });
@@ -21,7 +22,7 @@ test("home page is prerendered with the main sections", () => {
 
 // Guards the privacy problems found on the old WordPress page.
 test("no age, no phone number, one contact address", () => {
-  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"]) {
+  for (const p of ["index.html", "contact/index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "portfolio/pharos/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"]) {
     const t = text(read(p));
     assert.doesNotMatch(t, /\bAge\s*:/i, `${p} shows an age`);
     assert.doesNotMatch(t, /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/, `${p} shows a phone number`);
@@ -69,10 +70,10 @@ test("Book a Call links to Calendly on every page, and the HTML does not load Ca
 test("the portrait is on the home page and shipped images carry no metadata", () => {
   assert.match(read("index.html"), /<img[^>]+alt="Portrait of Kyle Dilbeck"/);
   const dir = new URL("../out/images/", import.meta.url);
-  const files = readdirSync(dir);
+  const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
   assert.ok(files.length > 0, "no images exported");
   for (const f of files) {
-    const bytes = readFileSync(new URL(f, dir)).toString("latin1");
+    const bytes = readFileSync(f).toString("latin1");
     assert.doesNotMatch(bytes, /Exif|GPS|xmpmeta|photoshop/i, `${f} still carries metadata`);
   }
 });
@@ -99,12 +100,12 @@ test("Booking embeds the scheduler lazily and Meeting confirmation is not indexe
   assert.match(text(done), /Thank you for scheduling a meeting/);
 });
 
-const pages = ["index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "contact/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"];
+const pages = ["index.html", "portfolio/index.html", "portfolio/gatewright/index.html", "portfolio/motion-lab/index.html", "portfolio/pharos/index.html", "contact/index.html", "booking/index.html", "built/index.html", "privacy/index.html", "meeting-confirmation/index.html"];
 
 test("robots, sitemap and canonical links agree with the exported pages", () => {
   assert.match(read("robots.txt"), /Sitemap: https:\/\/kyledilbeck\.com\/sitemap\.xml/);
   const locs = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/built/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/", "https://kyledilbeck.com/portfolio/gatewright/", "https://kyledilbeck.com/portfolio/motion-lab/", "https://kyledilbeck.com/privacy/"]);
+  assert.deepEqual(locs.sort(), ["https://kyledilbeck.com/", "https://kyledilbeck.com/booking/", "https://kyledilbeck.com/built/", "https://kyledilbeck.com/contact/", "https://kyledilbeck.com/portfolio/", "https://kyledilbeck.com/portfolio/gatewright/", "https://kyledilbeck.com/portfolio/motion-lab/", "https://kyledilbeck.com/portfolio/pharos/", "https://kyledilbeck.com/privacy/"]);
   // Each page's own link-preview data: og:url, og:title and Twitter title name that page, not the
   // home page; indexable pages have a canonical link, noindex pages and the 404 page have none.
   const expected = {
@@ -112,6 +113,7 @@ test("robots, sitemap and canonical links agree with the exported pages", () => 
     "portfolio/index.html": { url: "https://kyledilbeck.com/portfolio/", title: "Portfolio | Kyle Dilbeck", canonical: true },
     "portfolio/gatewright/index.html": { url: "https://kyledilbeck.com/portfolio/gatewright/", title: "Gatewright | Kyle Dilbeck", canonical: true },
     "portfolio/motion-lab/index.html": { url: "https://kyledilbeck.com/portfolio/motion-lab/", title: "Motion Lab | Kyle Dilbeck", canonical: true },
+    "portfolio/pharos/index.html": { url: "https://kyledilbeck.com/portfolio/pharos/", title: "Pharos | Kyle Dilbeck", canonical: true },
     "contact/index.html": { url: "https://kyledilbeck.com/contact/", title: "Contact | Kyle Dilbeck", canonical: true },
     "booking/index.html": { url: "https://kyledilbeck.com/booking/", title: "Booking | Kyle Dilbeck", canonical: true },
     "built/index.html": { url: "https://kyledilbeck.com/built/", title: "How this site is built | Kyle Dilbeck", canonical: true },
@@ -127,9 +129,11 @@ test("robots, sitemap and canonical links agree with the exported pages", () => 
     assert.equal(tag(html, /<meta name="twitter:title" content="([^"]+)"/), want.title, `${p} twitter:title`);
     assert.equal(tag(html, /<title>([^<]+)<\/title>/), want.title, `${p} <title>`);
     assert.equal(tag(html, /<link rel="canonical" href="([^"]+)"/), want.canonical ? want.url : undefined, `${p} canonical`);
-    assert.match(html, /<meta property="og:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} og:image`);
+    // A project page has its own picture: tests/project-pages.test.mjs.
+    const picture = p.startsWith("portfolio/") && p !== "portfolio/index.html" ? `${want.url}share.jpg` : "https://kyledilbeck.com/opengraph-image.png";
+    assert.equal(tag(html, /<meta property="og:image" content="([^"]+)"/), picture, `${p} og:image`);
     assert.equal((html.match(/<meta property="og:image"/g) ?? []).length, 1, `${p} has one og:image`);
-    assert.match(html, /<meta name="twitter:image" content="https:\/\/kyledilbeck\.com\/opengraph-image\.png/, `${p} twitter:image`);
+    assert.equal(tag(html, /<meta name="twitter:image" content="([^"]+)"/), picture, `${p} twitter:image`);
   }
   const notFound = read("404.html");
   assert.doesNotMatch(notFound, /<link rel="canonical"/, "404 canonical");

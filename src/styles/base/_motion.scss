@@ -25,6 +25,11 @@
     transform: rotate(20deg) scale(1.08);
   }
 
+  // An arrow only grows: turned, it would point the wrong way.
+  .slides-row .icon-btn:not(.clip-button):hover svg {
+    transform: scale(1.08);
+  }
+
   // Down fast, back up at the normal pace.
   .btn:active,
   .chip-btn:active,
@@ -72,6 +77,24 @@
   .card-lift:hover .work-picture img:not(.clip-still),
   .card-lift:hover .work-picture svg {
     transform: scale(1.04);
+  }
+
+  // A project card turns to its back, and its icon moves once when it is first seen (CardTurn.tsx).
+  .work-turn {
+    transition: transform var(--motion-turn) var(--ease-out);
+  }
+
+  // The sides change places when the card stands on its edge: `--ease-out` is half way there after an eighth of its time.
+  .work-back {
+    transition: visibility 0s calc(var(--motion-turn) / 8);
+  }
+
+  .work-front {
+    transition: transform var(--motion-quick) var(--ease-out), opacity 0s calc(var(--motion-turn) / 8);
+  }
+
+  .work-card[data-seen] .work-hint svg {
+    animation: beckon var(--motion-slow) var(--ease-out);
   }
 
   // Page opening: the words rise in turn, the lamp comes on. Words never start invisible, so a slow
@@ -277,6 +300,12 @@
         animation-range: entry #{$i * 1rem} entry #{8rem + $i * 3rem};
       }
     }
+  }
+}
+
+@keyframes beckon {
+  40% {
+    transform: scale(1.35);
   }
 }
 

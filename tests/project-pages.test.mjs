@@ -2,15 +2,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { projects } from "../src/content/projects.ts";
 
 const read = (p) => readFileSync(new URL(`../out/${p}`, import.meta.url), "utf8");
 const words = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const withPage = projects.filter((p) => p.page);
 
-test("Gatewright and Motion Lab have a page", () => {
+test("Gatewright, Motion Lab and Pharos have a page", () => {
   const slugs = withPage.map((p) => p.page.slug);
-  for (const slug of ["gatewright", "motion-lab"]) assert.ok(slugs.includes(slug), slug);
+  for (const slug of ["gatewright", "motion-lab", "pharos"]) assert.ok(slugs.includes(slug), slug);
   assert.equal(new Set(slugs).size, slugs.length, "a slug is used twice");
   for (const p of withPage) {
     assert.match(p.page.slug, /^[a-z]+(-[a-z]+)*$/);
@@ -37,4 +39,33 @@ test("a page says what the project is, what it shows, and that a private build i
 test("each card with a page leads there", () => {
   const list = read("portfolio/index.html");
   for (const p of withPage) assert.match(list, new RegExp(`<a [^>]*href="/portfolio/${p.page.slug}/"`), p.name);
+});
+
+test("a link to a project page shows that project's own picture", async () => {
+  for (const p of withPage) {
+    const { slug } = p.page;
+    const html = read(`portfolio/${slug}/index.html`);
+    const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+    const url = meta("og:image");
+    assert.equal(url, `https://kyledilbeck.com/portfolio/${slug}/share.jpg`, p.name);
+    assert.equal(meta("twitter:image"), url, p.name);
+    assert.equal(meta("twitter:card"), "summary_large_image", p.name);
+    assert.deepEqual([meta("og:image:width"), meta("og:image:height"), meta("og:image:type")], ["1200", "630", "image/jpeg"], p.name);
+    for (const key of ["og:image:alt", "twitter:image:alt"]) assert.ok(meta(key)?.includes(p.name), `${p.name}: ${key}`);
+
+    const share = readFileSync(new URL(`../out/portfolio/${slug}/share.jpg`, import.meta.url));
+    const { format, width, height } = await sharp(share).metadata();
+    assert.deepEqual([format, width, height], ["jpeg", 1200, 630], p.name);
+    assert.ok(share.length <= 300_000, `${p.name}: the share picture has ${share.length} bytes`);
+    // Above the band with the name it is this project's still, and no other's.
+    const top = { left: 0, top: 0, width: 1200, height: 380 };
+    const seen = await sharp(share).extract(top).removeAlpha().raw().toBuffer();
+    for (const other of withPage) {
+      const clip = fileURLToPath(new URL(`../public/clips/${other.picture.clip}.webp`, import.meta.url));
+      const still = await sharp(await sharp(clip).resize(1200, 675).toBuffer()).extract(top).removeAlpha().raw().toBuffer();
+      const apart = seen.reduce((sum, v, i) => sum + Math.abs(v - still[i]), 0) / seen.length;
+      if (other === p) assert.ok(apart < 4, `${p.name}: the share picture is not its still (${apart.toFixed(1)} apart)`);
+      else assert.ok(apart > 8, `${p.name} shows the still of ${other.name} (${apart.toFixed(1)} apart)`);
+    }
+  }
 });

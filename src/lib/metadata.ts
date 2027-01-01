@@ -3,9 +3,11 @@ import { site } from "@/content/site";
 
 const homeTitle = `${site.name} | ${site.title}`;
 
-// src/app/opengraph-image.png. A page's own openGraph block hides the file-based image on
+export const shareSize = { width: 1200, height: 630 };
+
+// src/app/opengraph-image.png, for every page without a `picture` of its own. A page's own openGraph block hides the file-based image on
 // subpages, so it is named here for every page.
-const card = { url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png", alt: `${site.name}, ${site.title}` };
+const siteCard = { url: "/opengraph-image.png", type: "image/png", alt: `${site.name}, ${site.title}` };
 
 /**
  * Metadata for one page: its own title, description, canonical link and link-preview data
@@ -18,12 +20,16 @@ export function pageMetadata({
   title,
   description,
   index = true,
+  picture = siteCard,
 }: {
   path: string;
   title?: string;
   description: string;
   index?: boolean;
+  /** The page's own share picture, 1200 x 630. */
+  picture?: { url: string; type: string; alt: string };
 }): Metadata {
+  const card = { ...picture, ...shareSize };
   const fullTitle = title ? `${title} | ${site.name}` : homeTitle;
   return {
     ...(title ? { title } : {}),

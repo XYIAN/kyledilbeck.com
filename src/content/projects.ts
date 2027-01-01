@@ -19,14 +19,27 @@ export type ProjectPage = {
   about: readonly string[];
   shows: readonly { name: string; text: string }[];
 };
-type Card = Order & { category: "client" | "own"; kind: string; blurb: string; picture: { image: string } | { art: Art } | { clip: string } };
+type Card = Order & {
+  category: "client" | "own";
+  kind: string;
+  blurb: string;
+  /** The back of the card and the dialog behind it: docs/card-dialog.md. */
+  back: string;
+  /** More pictures for the dialog, in public/images/projects. */
+  pictures?: readonly { file: string; alt: string }[];
+  picture: { image: string } | { art: Art } | { clip: string };
+};
 export type LinkedProject = Card & { name: ProjectName; href: string; source?: string; page?: undefined };
 type PrivateProject = Card & { name: string; href?: undefined; page?: ProjectPage };
 export type ProjectName = "Bluon" | "Mumbo Beatz" | "Juan Ruiz Sourcing" | "Open source";
 
 export type Project = LinkedProject | PrivateProject;
 export const projects: readonly Project[] = [
-  { name: "Gatewright", category: "own", featured: true, rank: 1, released: "2026-12", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine.",
+  { name: "Gatewright", category: "own", featured: true, rank: 1, released: "2026-12", picture: { clip: "gatewright" }, kind: "My own game", blurb: "A space game for the browser, built with Svelte and TypeScript. It draws everything with its own code, without a game engine.", back: "Fly, fight and trade between worlds, then dock at your base and build it up.",
+    pictures: [
+      { file: "gatewright-jump.webp", alt: "Stars stretch into lines around a small ship as it jumps to another world" },
+      { file: "gatewright-arrival.webp", alt: "The ship in front of a large golden planet, with a round radar beside it" },
+    ],
     page: {
       slug: "gatewright",
       about: [
@@ -40,7 +53,11 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.",
+  { name: "Motion Lab", category: "own", featured: true, rank: 2, released: "2026-12", picture: { clip: "motion-lab" }, kind: "My own project", blurb: "Six small pieces on how things move on a screen, built in Svelte without an animation library.", back: "Each piece runs on the page, explains itself and shows its code.",
+    pictures: [
+      { file: "motion-lab-gallery.webp", alt: "A gallery of drawn posters, each of which grows into its own page" },
+      { file: "motion-lab-chart.webp", alt: "A line chart with a small box that shows the values under the pointer" },
+    ],
     page: {
       slug: "motion-lab",
       about: [
@@ -54,10 +71,27 @@ export const projects: readonly Project[] = [
       ],
     },
   },
-  { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify." },
-  { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify." },
-  { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first." },
-  { name: "Open source", category: "own", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software." },
+  { name: "Mumbo Beatz", category: "client", featured: true, rank: 3, released: "2025-06", href: "https://mumbobeatz.com", source: "https://github.com/XYIANSoftware/mumbo-web", picture: { image: "/images/work-mumbo-beatz.webp" }, kind: "XYIAN Software", blurb: "Artist site built with Next.js and deployed on Netlify.", back: "A DJ's own site: his music, events and highlights in one place." },
+  { name: "Juan Ruiz Sourcing", category: "client", featured: true, rank: 4, released: "2025-08", href: "https://juanruiz.work", source: "https://github.com/XYIANSoftware/ruiz-sourcing", picture: { image: "/images/work-juan-ruiz-sourcing.webp" }, kind: "XYIAN Software", blurb: "Consultant's site built with Next.js and deployed on Netlify.", back: "A calm three-page site: who he is, what he does and how to reach him." },
+  { name: "Pharos", category: "own", released: "2027-01", picture: { clip: "pharos" }, kind: "My own project", blurb: "A builder for a one-page link site, made with Next.js. Pick three colors, add your links, and choose what moves behind them.", back: "Four short steps, a preview that follows each choice, and a page that stands alone.",
+    pictures: [
+      { file: "pharos-page.webp", alt: "A finished page: a made-up name, two buttons with links, and streaks of light behind them" },
+    ],
+    page: {
+      slug: "pharos",
+      about: [
+        "It makes one page with your name and your links as buttons, in four short steps: three colors, a background, your name and links, and what lies behind the page.",
+        "A small preview follows each choice. The finished page stands alone in the colors you picked. The clip shows it with a made-up name.",
+      ],
+      shows: [
+        { name: "Words you can read", text: "Pick any background, and the builder decides whether the words on it are light or dark, and says so." },
+        { name: "Moving light, with a way out", text: "Lights, an aurora, a tide or stars can move behind the page. One choice stands still, and a button stops all motion." },
+        { name: "A form in small steps", text: "Each step asks for one thing. Links can be added, moved up or down, and removed." },
+      ],
+    },
+  },
+  { name: "Bluon", category: "client", released: "2023-02", href: "https://bluon.com", picture: { art: "rebuild" }, kind: "Contract", blurb: "Rebuilt the company site from legacy PHP to React and Node, mobile first.", back: "The old PHP site became React pages with a Node server, laid out for phones first." },
+  { name: "Open source", category: "own", href: "https://github.com/XYIAN", picture: { art: "branches" }, kind: "GitHub", blurb: "Public repositories from XYIAN and XYIAN Software.", back: "The code behind some of these projects, and small examples anyone can read and run." },
 ];
 
 /** Featured first, then by rank, then the newest. What is missing comes last, and equals stay as they are in the file. */

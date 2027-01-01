@@ -3,7 +3,7 @@
 Kyle, 2026-12-30, on where a card leads: "A page per project on kyledilbeck.com first". So a build that nobody can open yet
 still has a page to read, and an address to share.
 
-A project in `src/content/projects.ts` may have a `page`. Its card then leads to `/portfolio/<slug>/`.
+A project in `src/content/projects.ts` may have a `page`. Its card then leads to `/portfolio/<slug>/`, through the dialog that a press on the card opens ([card-dialog.md](card-dialog.md)).
 
 | Field | What | Rule |
 |---|---|---|
@@ -24,10 +24,14 @@ A project in `src/content/projects.ts` may have a `page`. Its card then leads to
 
 - **It is as public as a card.** This repository can be read by anyone, so the words are published as soon as they are pushed.
   The table "What a new build delivers" in [portfolio-plan.md](portfolio-plan.md) counts for them too.
-- **The card is pressed anywhere,** except on the button of its clip, which lies above the link.
+- **The card is pressed anywhere,** and opens its dialog, except on the button of its clip, which lies above the link.
 - **The still is fetched first** (`first`), because it is the largest thing on the page.
 - Each page has its own title, description and canonical address, and is in the sitemap.
+- **Each page has its own share picture,** the one LinkedIn or a chat shows for a link (Kyle, 2026-12-31): the still of its clip
+  with the name of the project on it, 1200 x 630, at `/portfolio/<slug>/share.jpg`. The build makes it from the still, so a new
+  still needs no second step and the two cannot drift apart. Nothing else to do for a new project. Pages without a project keep
+  the picture of the whole site, `src/app/opengraph-image.png`.
 - A page needs a clip. A card without one leads where it led before.
 
-Code: `src/app/portfolio/[slug]/page.tsx`, `src/components/Clip.tsx` (`wide`), `src/content/projects.ts`.
+Code: `src/app/portfolio/[slug]/page.tsx`, `src/app/portfolio/[slug]/share.jpg/route.tsx`, `src/components/Clip.tsx` (`wide`), `src/content/projects.ts`.
 Tests: `tests/project-pages.test.mjs`, `e2e/site/project-pages.spec.ts`.

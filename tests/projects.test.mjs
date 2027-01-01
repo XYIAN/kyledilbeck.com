@@ -42,10 +42,21 @@ test("every card has what the page needs", () => {
   assert.ok(featured >= 1 && featured <= 4, `${featured} cards are featured`);
 });
 
-test("the page shows every card, in the order Kyle confirmed on 2026-12-30", () => {
+test("every card has a back, and its extra pictures are there, small, and described", () => {
+  for (const p of projects) {
+    assert.ok(p.back?.length > 20 && p.back.length <= 110, `${p.name}: the back has ${p.back?.length} characters`);
+    for (const { file, alt } of p.pictures ?? []) {
+      const picture = readFileSync(new URL(`../public/images/projects/${file}`, import.meta.url));
+      assert.ok(picture.length <= 60_000, `${file}: ${picture.length} bytes`);
+      assert.ok(alt.length > 10, `${file}: alt`);
+    }
+  }
+});
+
+test("the page shows every card, Kyle's four featured ones first, then the newest", () => {
   const page = readFileSync(new URL("../out/portfolio/index.html", import.meta.url), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
   const titles = [...page.matchAll(/<h2 class="title work-title" tabindex="-1">([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
-  assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Bluon", "Open source"]);
+  assert.deepEqual(titles, ["Gatewright", "Motion Lab", "Mumbo Beatz", "Juan Ruiz Sourcing", "Pharos", "Bluon", "Open source"]);
 });
 
 test("the page opens on the featured cards, and no button can lead to an empty list", () => {
@@ -54,5 +65,5 @@ test("the page opens on the featured cards, and no button can lead to an empty l
   assert.deepEqual(seen(cards), ["Featured: a", "All: a b c", "Client sites: b", "My own work: a c"]);
   assert.deepEqual(seen(cards.filter((c) => c.category === "own")), ["Featured: a", "All: a c", "My own work: a c"]);
   assert.deepEqual(seen([{ name: "b", category: "client" }]), ["All: b", "Client sites: b"]);
-  assert.deepEqual(viewsOf(inOrder(projects)).map((v) => [v.id, v.cards.length]), [["featured", 4], ["all", 6], ["client", 3], ["own", 3]]);
+  assert.deepEqual(viewsOf(inOrder(projects)).map((v) => [v.id, v.cards.length]), [["featured", 4], ["all", 7], ["client", 3], ["own", 4]]);
 });
