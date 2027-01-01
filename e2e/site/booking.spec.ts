@@ -93,11 +93,7 @@ test("Calendly's frames show the page behind them in the dark theme, not a white
   await page.goto("/booking/");
   const inline = page.locator("[data-booking-inline] iframe");
   await expect(inline).toHaveCount(1);
-  await page.locator(".calendly-badge-content").click();
-  const popup = page.locator(".calendly-overlay iframe");
-  for (const frame of [inline, popup]) {
-    await expect(frame).toHaveCSS("color-scheme", "light");
-  }
+  await expect(inline).toHaveCSS("color-scheme", "light");
   await expect(page.frameLocator("[data-booking-inline] iframe").getByText("Stub")).toBeVisible();
   // The stub page has no background, so any colour here is the browser's backdrop.
   const pixel = await inline.evaluate((f) => {
@@ -114,6 +110,9 @@ test("Calendly's frames show the page behind them in the dark theme, not a white
     return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
   }, shot);
   expect(Math.max(...rgb), `colour behind the frame: ${rgb}`).toBeLessThan(80);
+  // The popup comes last: it starts the flying stars, and one of them crossing the pixel looks like a bright backdrop.
+  await page.locator(".calendly-badge-content").click();
+  await expect(page.locator(".calendly-overlay iframe")).toHaveCSS("color-scheme", "light");
 });
 
 test("without Calendly the Booking page still offers the link", async ({ page }) => {
