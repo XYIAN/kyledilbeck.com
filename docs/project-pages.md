@@ -17,7 +17,7 @@ A project in `src/content/projects.ts` may have a `page`. Its card then leads to
 2. The clip, larger than on the card, with the same button and the same rules ([clip-cards.md](clip-cards.md)): silent, only
    while it is on the screen, and a still picture for those who ask for less motion.
 3. "What it is" and "What it shows".
-4. For a build without an address: "This is a private build, not public yet. I can show it on request." No link to its code.
+4. For a build that is live: the app itself, after a press ([live-projects.md](live-projects.md)). For one without an address: "This is a private build, not public yet. I can show it on request." No link to its code.
 5. A link back to the portfolio, and the usual band to get in touch.
 
 ## Rules

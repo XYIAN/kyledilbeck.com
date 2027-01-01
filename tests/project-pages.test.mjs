@@ -28,11 +28,11 @@ test("a page says what the project is, what it shows, and that a private build i
     const html = read(`portfolio/${p.page.slug}/index.html`);
     const t = words(html);
     for (const s of [p.blurb, ...p.page.about, ...p.page.shows.flatMap((s) => [s.name, s.text])]) assert.ok(t.includes(s), `${p.name}: ${s}`);
-    assert.equal(t.includes("This is a private build, not public yet."), !p.href, p.name);
+    assert.equal(t.includes("This is a private build, not public yet."), !p.href && !p.page.live, p.name);
     assert.ok(html.includes(`/clips/${p.picture.clip}.webp`), `${p.name}: the still`);
     // Without JavaScript the still is there, and a private build leads nowhere else.
     const main = html.slice(html.indexOf("<main"), html.indexOf("contact-band"));
-    if (!p.href) assert.deepEqual([...main.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), ["/portfolio/"], p.name);
+    if (!p.href) assert.deepEqual([...main.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), [...(p.page.live ? [p.page.live.url] : []), "/portfolio/"], p.name);
   }
 });
 
