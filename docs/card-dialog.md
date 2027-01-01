@@ -17,6 +17,7 @@ rest, at every size. The icon moves once when the card first comes into view. Th
 - **Not over a clip:** a mouse on a playing clip leaves the card as it is. Otherwise nobody could reach its Pause button.
 - **It is an extra.** Screen readers skip the back, and everything on it is in the dialog too.
 - **Motion off:** the back is there at once, nothing turns.
+- **The side turned away is hidden** by the stylesheet, not only by `backface-visibility`: WebKit 27 painted it, mirrored.
 
 ## The dialog (`src/components/ProjectDialog.tsx`)
 

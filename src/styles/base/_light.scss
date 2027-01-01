@@ -182,12 +182,23 @@ body::before {
   justify-content: center;
   overflow: hidden;
   border-color: var(--accent-text);
+  visibility: hidden;
   transform: rotateY(180deg);
   cursor: pointer;
 }
 
 .work-card[data-turned] .work-turn {
   transform: rotateY(180deg);
+}
+
+// The side that is turned away is hidden here as well: WebKit 27 paints it, mirrored, in spite of `backface-visibility`.
+// The front keeps its place for the keyboard's focus, so it only turns transparent.
+.work-card[data-turned] .work-back {
+  visibility: visible;
+}
+
+.work-card[data-turned] .work-front {
+  opacity: 0;
 }
 
 // The link with the focus is on the other side.
