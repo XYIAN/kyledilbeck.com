@@ -75,6 +75,26 @@ test("a mouse turns the card and the way out turns it back", async ({ page, isMo
   await expect.poll(() => turned(page, "Mumbo Beatz")).toBe(false);
 });
 
+// Safari's engine paints a face that is turned away. So the stylesheet hides it, and does not trust `backface-visibility`.
+test("only the side that faces the visitor is there", async ({ page, isMobile }) => {
+  await page.goto("/portfolio/?show=all");
+  const front = (name: string) => card(page, name).locator(".work-front");
+  const back = (name: string) => card(page, name).locator(".work-back");
+  await expect(page.locator(".work-back")).toHaveCount(await page.locator(".work-card").count());
+  for (const face of await page.locator(".work-back").all()) await expect(face).toBeHidden();
+  await expect(front("Mumbo Beatz")).toHaveCSS("opacity", "1");
+  if (isMobile) return; // Nothing turns on a phone.
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await words(page, "Mumbo Beatz").hover({ force: true });
+    await expect(back("Mumbo Beatz")).toBeVisible();
+    await expect(front("Mumbo Beatz")).toHaveCSS("opacity", "0");
+    await page.getByRole("heading", { level: 1 }).hover();
+    await expect(back("Mumbo Beatz")).toBeHidden();
+    await expect(front("Mumbo Beatz")).toHaveCSS("opacity", "1");
+  }
+});
+
 test("a mouse on a clip leaves the card alone, so its button can be pressed", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no mouse");
   await page.goto("/portfolio/");
