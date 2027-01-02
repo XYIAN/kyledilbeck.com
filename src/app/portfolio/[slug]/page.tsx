@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Clip } from "@/components/Clip";
 import { ContactBand } from "@/components/ContactBand";
 import { projects } from "@/content/projects";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, sharePicture } from "@/lib/metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +22,7 @@ async function projectOf({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { name, blurb, page } = await projectOf(props);
   const path = `/portfolio/${page.slug}/`;
-  const picture = { url: `${path}share.jpg`, type: "image/jpeg", alt: `The first picture of the clip of ${name}, with its name and kyledilbeck.com` };
+  const picture = sharePicture(path, `The first picture of the clip of ${name}, with its name and kyledilbeck.com`);
   return pageMetadata({ path, title: name, description: blurb, picture });
 }
 

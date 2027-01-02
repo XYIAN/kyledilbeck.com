@@ -23,7 +23,8 @@ The link pictures follow at the next build.
 | `public/icons/icon-192.png`, `icon-512.png` | Android's home screen | The same |
 | `public/icons/maskable-512.png` | Android, cut to a circle or another shape | The same, with the mark inside the middle that is never cut |
 
-- **It can be read at 16 pixels:** the covered pixels stand out at least 3 to 1 from a light and from a dark tab bar.
+- **It can be read at 16 pixels:** `icon.svg` stands out at least 4 to 1 from a light and from a dark tab bar. `favicon.ico` has one
+  blue for both, so there it is 2.5 to 3.4 to 1, with thicker letters at 16 pixels.
 - `src/app/manifest.ts` names the site and its Android icons. It opens in the browser as always, not as an app.
 - The tab follows the device, not the theme a visitor chose on the site.
 
