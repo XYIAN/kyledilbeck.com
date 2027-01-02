@@ -10,6 +10,7 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 - **Added:** a card and a page for XY Color Lab.
 - **Changed:** Portfolio opens with Gatewright, Beak Mode, Pharos and XY Color Lab. The other projects are under All.
 - **Changed:** on a very wide screen the portfolio shows four projects side by side.
+- **Fixed:** a mouse reaches the Pause button of a clip on a project card. The card turned over before.
 
 ## 2027-01-01
 

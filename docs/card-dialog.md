@@ -11,10 +11,13 @@ rest, at every size. The icon moves once when the card first comes into view. Th
 
 ## The flip (`src/components/CardTurn.tsx`)
 
-- **Who gets it:** a mouse over the card, or the keyboard on its link. A finger never turns a card.
+- **Who gets it:** a mouse over the words of a card (over all of it where there is no clip), or the keyboard on its link. A finger never turns a card.
 - **What is on the back:** the name, `back` (one or two short sentences, up to 110 characters) and "Click for details".
 - **It turns back** when the mouse or the focus leaves, and on Escape. After Escape it stays on its front until then.
-- **Not over a clip:** a mouse on a playing clip leaves the card as it is. Otherwise nobody could reach its Pause button.
+- **Not over a clip:** there a card shows its front, and a turned one turns back as the mouse gets there. Otherwise nobody could
+  reach its Pause button. Where the mouse is decides, not the element under it: a card leans toward the mouse, and the half that
+  leans away lies behind `.work-turn`, which then took the mouse, turned the card and covered the button (live on 2027-01-01).
+  For the same reason `.work-turn` itself takes no mouse; its two sides do.
 - **It is an extra.** Screen readers skip the back, and everything on it is in the dialog too.
 - **Motion off:** the back is there at once, nothing turns.
 - **The side turned away is hidden** by the stylesheet, not only by `backface-visibility`: WebKit 27 painted it, mirrored.
