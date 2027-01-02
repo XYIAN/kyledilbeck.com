@@ -5,6 +5,8 @@ the lines under its date. What came before 2026-12-31 is in the history of the m
 
 ## Unreleased
 
+## 2027-01-02
+
 - **Added:** a check on the host that sends a mail when one of our sites is down and when it is back. No visitor sees it.
 - **Changed:** on a very wide screen the portfolio shows four projects side by side.
 - **Changed:** the icon in the browser tab is the KD mark without a background. It is navy on a light tab bar, light blue on a dark one.
