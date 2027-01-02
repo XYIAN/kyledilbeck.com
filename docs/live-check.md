@@ -49,3 +49,4 @@ Each line stands for the rows above it names, and is looked at in all four sizes
 | 4 | Five clips play, each once its card is on the screen: Gatewright, Beak Mode, Pharos, XY Color Lab, Motion Lab. Beak Mode's is twelve seconds long and ends in the dark blue night |
 | 4 to 7 | New cards: Beak Mode and XY Color Lab |
 | 8 | New pages: `/portfolio/beak-mode/` and `/portfolio/xy-color-lab/`, and the share picture of each |
+| 8 | On `/portfolio/xy-color-lab/` Try it here puts the real app in the place of the clip, and a picture chosen there gives its colors. On a phone only Open full screen is there. Both the card and the page say that it is live, not "on request" |

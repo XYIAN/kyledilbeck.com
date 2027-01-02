@@ -39,7 +39,7 @@ const parts: { name: string; text: ReactNode[] }[] = [
   {
     name: "Trying a project",
     text: [
-      "Some projects can be used right on their page. Nothing of them is loaded until you press “Try it here” or “Open full screen”. Then the app comes from its own address, hosted by Netlify, which can see your internet address (IP address) and the time, like any web host. The app can keep its own settings in your browser. They are not sent to me.",
+      "Some projects can be used right on their page. Nothing of them is loaded until you press “Try it here” or “Open full screen”. Then the app comes from its own address, hosted by Netlify, which can see your internet address (IP address) and the time, like any web host. The app can keep its settings and what you made with it in your browser. They are not sent to me.",
     ],
   },
   {

@@ -35,6 +35,15 @@ Motion Lab, Pharos and Ophion follow as each goes online. Games stay on the play
 - **Not told who asks:** the frame sends no referrer.
 - **Privacy page:** "Trying a project" says all this in plain words ([privacy-page.md](privacy-page.md)).
 
+## Before a release: the real app in the frame
+
+The tests use a stand-in, because no test leaves the computer. On `localhost` the real app refuses the frame, and that is right:
+it names `https://kyledilbeck.com` only. So look at it once by hand, with the local build served under that address inside a test
+browser (Playwright's `page.route`), and press Try it here. After the release look at the live page again.
+
+Also see what the app keeps in the browser and which addresses it asks: the privacy page has to match. XY Color Lab keeps the
+colors it found and the chosen theme and motion, sets no cookie, and asks no other address (2027-01-01).
+
 ## Keyboard and screen readers
 
 After the press the focus goes to the region around the app. The next stop is "Skip the app", then the app itself.
