@@ -20,7 +20,8 @@ Phone 390 x 844, tablet 768 x 1024, desktop 1440 x 900, ultrawide 2560 x 1080. R
 | 9 | The top bar | On a phone the menu button opens the links. From tablet up the links stand in the bar |
 | 10 | The browser's console | No error of ours, on the list and on each new page |
 
-Once, at any size: the share picture `/portfolio/<slug>/share.jpg` of each new page shows that project and its name.
+Once, at any size: the share picture `/portfolio/<slug>/share.jpg` of each new page shows that project and its name. `/share.jpg`
+and `/portfolio/share.jpg` show the home page's and the portfolio's. The tab has the KD mark without a background.
 
 ## Do not
 

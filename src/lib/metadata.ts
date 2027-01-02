@@ -5,9 +5,11 @@ const homeTitle = `${site.name} | ${site.title}`;
 
 export const shareSize = { width: 1200, height: 630 };
 
-// src/app/opengraph-image.png, for every page without a `picture` of its own. A page's own openGraph block hides the file-based image on
-// subpages, so it is named here for every page.
-const siteCard = { url: "/opengraph-image.png", type: "image/png", alt: `${site.name}, ${site.title}` };
+/** The link picture of a page that ends in `share.jpg/route.tsx`. Design: docs/icon-and-link-pictures.md. */
+export const sharePicture = (path: string, alt: string) => ({ url: `${path}share.jpg`, type: "image/jpeg", alt });
+
+// The home page's, for every page without a `picture` of its own.
+const siteCard = sharePicture("/", `${site.name}, ${site.title}, beside pictures of three projects`);
 
 /**
  * Metadata for one page: its own title, description, canonical link and link-preview data
@@ -27,7 +29,7 @@ export function pageMetadata({
   description: string;
   index?: boolean;
   /** The page's own share picture, 1200 x 630. */
-  picture?: { url: string; type: string; alt: string };
+  picture?: ReturnType<typeof sharePicture>;
 }): Metadata {
   const card = { ...picture, ...shareSize };
   const fullTitle = title ? `${title} | ${site.name}` : homeTitle;

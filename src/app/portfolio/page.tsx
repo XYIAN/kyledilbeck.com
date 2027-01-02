@@ -10,12 +10,13 @@ import { WorkHint } from "@/components/WorkHint";
 import { WorkList } from "@/components/WorkList";
 import { inOrder, type Project, projects, viewsOf } from "@/content/projects";
 import { site } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, sharePicture } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   path: "/portfolio/",
   title: "Portfolio",
   description: `Featured work by ${site.name}.`,
+  picture: sharePicture("/portfolio/", `Featured Work by ${site.name}, beside pictures of four projects`),
 });
 
 const list = inOrder(projects);
