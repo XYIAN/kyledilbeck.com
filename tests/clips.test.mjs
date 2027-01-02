@@ -26,7 +26,7 @@ test("a build without an address says so and leads to no other site", () => {
   assert.equal(cards.length, projects.length);
   inOrder(projects).forEach((p, i) => {
     assert.ok(cards[i].includes(p.name));
-    assert.equal(cards[i].includes("Private build, shown on request"), !p.href, p.name);
+    assert.equal(cards[i].includes("Private build, shown on request"), !p.href && !p.page?.live, p.name);
     const [link, ...others] = [...cards[i].split("</li>")[0].matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(link, p.page ? `/portfolio/${p.page.slug}/` : p.href, p.name);
     assert.deepEqual(others, [], p.name);

@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { projects } from "../src/content/projects.ts";
 
 const out = join(import.meta.dirname, "..", "out");
 
@@ -27,6 +28,9 @@ export function inlineScripts(html) {
 
 export const sha256 = (text) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
+// The live apps (docs/live-projects.md). On every page: a visitor who comes from another page of this site keeps the policy of the first.
+const apps = [...new Set(projects.flatMap((p) => (p.page?.live ? new URL(p.page.live.url).origin : [])))];
+
 export function policy(hashes) {
   return [
     "default-src 'self'",
@@ -36,7 +40,7 @@ export function policy(hashes) {
     "font-src 'self'",
     // Google Analytics (src/lib/analytics.ts).
     "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-    "frame-src https://calendly.com",
+    ["frame-src https://calendly.com", ...apps].join(" "),
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
