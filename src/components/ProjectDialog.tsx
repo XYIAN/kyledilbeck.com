@@ -137,7 +137,7 @@ export function ProjectDialog({ projects }: { projects: readonly Project[] }) {
                 ))}
               </ul>
             ) : null}
-            {project.href ? null : <p className="small quiet">Private build, shown on request</p>}
+            {project.href ? null : <p className="small quiet">{project.page?.live ? "Live, try it on its page" : "Private build, shown on request"}</p>}
             <p className="link-row">
               {project.page ? <Link href={`/portfolio/${project.page.slug}/`}>Its own page</Link> : null}
               {project.href ? (

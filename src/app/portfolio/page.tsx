@@ -49,7 +49,7 @@ function WorkCard({ project: p, first }: { project: Project; first: boolean }) {
             )}
           </h2>
           <p className="quiet">{p.blurb}</p>
-          {p.href ? null : <p className="small quiet">Private build, shown on request</p>}
+          {p.href ? null : <p className="small quiet">{p.page?.live ? "Live, try it on its page" : "Private build, shown on request"}</p>}
           <WorkHint />
         </div>
       </div>
