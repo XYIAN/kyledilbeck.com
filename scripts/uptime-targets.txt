@@ -1,0 +1,6 @@
+# What scripts/uptime-check.sh asks, one public address per line. No key, token or password in an address.
+https://kyledilbeck.com/
+https://play.kyledilbeck.com/
+https://xyian.com/
+https://holistickas.com/
+https://mobile-salon.netlify.app/

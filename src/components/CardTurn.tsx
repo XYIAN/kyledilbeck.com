@@ -18,10 +18,18 @@ export function CardTurn() {
       delete card?.dataset.turned;
       delete card?.dataset.flat;
     };
-    const over = (e: PointerEvent) => {
+    /** By place, not by the element under the mouse: on a turned or leaning card that is another one. The list item never moves. */
+    const onClip = (card: HTMLElement, e: PointerEvent) => {
+      const clip = card.querySelector<HTMLElement>(".work-front .clip");
+      return clip !== null && e.clientY < card.getBoundingClientRect().top + clip.offsetHeight;
+    };
+    const point = (e: PointerEvent) => {
       const card = cardOf(e.target);
-      // A clip keeps the card on its front, or nobody could reach its Pause button.
-      if (card && e.pointerType === "mouse" && !(e.target as Element).closest(".clip")) turn(card);
+      if (!card || e.pointerType !== "mouse") return;
+      if (!onClip(card, e)) turn(card);
+      // A clip keeps the card on its front, or nobody could reach its Pause button. Only a mouse that moves turns a card back:
+      // one that lies still while the page scrolls under it must not undo what the keyboard did.
+      else if (e.type === "pointermove") delete card.dataset.turned;
     };
     const out = (e: PointerEvent) => {
       const card = cardOf(e.target);
@@ -50,7 +58,8 @@ export function CardTurn() {
         card.dataset.flat = ""; // Until the mouse or the focus has left.
       }
     };
-    document.addEventListener("pointerover", over);
+    document.addEventListener("pointerover", point);
+    document.addEventListener("pointermove", point);
     document.addEventListener("pointerout", out);
     document.addEventListener("focusin", focus);
     document.addEventListener("focusout", blur);
@@ -70,7 +79,8 @@ export function CardTurn() {
     for (const hint of document.querySelectorAll(`${CARD} .work-hint`)) screen.observe(hint);
     return () => {
       screen.disconnect();
-      document.removeEventListener("pointerover", over);
+      document.removeEventListener("pointerover", point);
+      document.removeEventListener("pointermove", point);
       document.removeEventListener("pointerout", out);
       document.removeEventListener("focusin", focus);
       document.removeEventListener("focusout", blur);

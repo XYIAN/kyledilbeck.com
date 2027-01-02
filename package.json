@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
+    "icons": "node scripts/icons.mjs",
     "preview": "npx --yes serve out",
     "e2e": "playwright test -c e2e/playwright.config.ts"
   },

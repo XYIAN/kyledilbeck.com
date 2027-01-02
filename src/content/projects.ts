@@ -12,12 +12,22 @@ type Order = {
   /** Year and month, "2026-12": first public, or for a private build the month its card went live. */
   released?: string;
 };
+/** An app that can be tried on its project's page. Design and rules: docs/live-projects.md. */
+export type LiveApp = {
+  /** Its own address, with the slash at the end. The page's policy allows frames from here (scripts/csp.mjs). */
+  url: string;
+  /** The name of the frame for a screen reader. */
+  title: string;
+  /** In pixels. */
+  height: number;
+};
 /** A project's own page, /portfolio/<slug>/. It needs a clip. Design: docs/project-pages.md. */
 export type ProjectPage = {
   /** Never changes once it was live. */
   slug: string;
   about: readonly string[];
   shows: readonly { name: string; text: string }[];
+  live?: LiveApp;
 };
 type Card = Order & {
   category: "client" | "own";
@@ -107,6 +117,7 @@ export const projects: readonly Project[] = [
   { name: "XY Color Lab", category: "own", featured: true, rank: 4, released: "2027-01", picture: { clip: "xy-color-lab" }, kind: "My own project", blurb: "Choose a picture and get its main colors, each with its codes. Made with Next.js, and the picture never leaves your device.", back: "Choose a picture, press a color, and read it as HEX, RGB, HSL or OKLCH.",
     page: {
       slug: "xy-color-lab",
+      live: { url: "https://xy-color-lab.netlify.app/", title: "XY Color Lab, the live app", height: 760 },
       about: [
         "It finds up to five main colors in a picture, the one that fills the most of it first. Press a color to see its codes.",
         "The palette is there again when you come back, and one button forgets it. The clip shows it with two pictures drawn for the film.",

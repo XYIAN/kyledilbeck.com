@@ -10,12 +10,13 @@ import { WorkHint } from "@/components/WorkHint";
 import { WorkList } from "@/components/WorkList";
 import { inOrder, type Project, projects, viewsOf } from "@/content/projects";
 import { site } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, sharePicture } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   path: "/portfolio/",
   title: "Portfolio",
   description: `Featured work by ${site.name}.`,
+  picture: sharePicture("/portfolio/", `Featured Work by ${site.name}, beside pictures of four projects`),
 });
 
 const list = inOrder(projects);
@@ -49,7 +50,7 @@ function WorkCard({ project: p, first }: { project: Project; first: boolean }) {
             )}
           </h2>
           <p className="quiet">{p.blurb}</p>
-          {p.href ? null : <p className="small quiet">Private build, shown on request</p>}
+          {p.href ? null : <p className="small quiet">{p.page?.live ? "Live, try it on its page" : "Private build, shown on request"}</p>}
           <WorkHint />
         </div>
       </div>
