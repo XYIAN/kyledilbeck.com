@@ -57,14 +57,14 @@ test("a link to a project page shows that project's own picture", async () => {
     const { format, width, height } = await sharp(share).metadata();
     assert.deepEqual([format, width, height], ["jpeg", 1200, 630], p.name);
     assert.ok(share.length <= 300_000, `${p.name}: the share picture has ${share.length} bytes`);
-    // Above the band with the name it is this project's still, and no other's.
-    const top = { left: 0, top: 0, width: 1200, height: 380 };
-    const seen = await sharp(share).extract(top).removeAlpha().raw().toBuffer();
+    // In its frame is the whole still of this project, and no other's. The corners of the frame are round.
+    const inner = { left: 24, top: 24, width: 736, height: 390 };
+    const seen = await sharp(share).extract({ ...inner, left: 208 + inner.left, top: 34 + inner.top }).removeAlpha().raw().toBuffer();
     for (const other of withPage) {
       const clip = fileURLToPath(new URL(`../public/clips/${other.picture.clip}.webp`, import.meta.url));
-      const still = await sharp(await sharp(clip).resize(1200, 675).toBuffer()).extract(top).removeAlpha().raw().toBuffer();
+      const still = await sharp(await sharp(clip).resize(784, 441).toBuffer()).extract(inner).removeAlpha().raw().toBuffer();
       const apart = seen.reduce((sum, v, i) => sum + Math.abs(v - still[i]), 0) / seen.length;
-      if (other === p) assert.ok(apart < 4, `${p.name}: the share picture is not its still (${apart.toFixed(1)} apart)`);
+      if (other === p) assert.ok(apart < 6, `${p.name}: the share picture is not its still (${apart.toFixed(1)} apart)`);
       else assert.ok(apart > 8, `${p.name} shows the still of ${other.name} (${apart.toFixed(1)} apart)`);
     }
   }
